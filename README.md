@@ -1,0 +1,36 @@
+# Commandos (working title)
+
+A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
+
+**Status:** Phase 0 (foundation) is in place. There is no gameplay yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+
+## Requirements
+
+- Godot 4.8 (standard build, not .NET)
+- Git with Git LFS, which stores models, textures and audio
+- Blender 5.3, only for editing files in `art_source/`
+
+## Open and run
+
+Import `project.godot` in the Godot project manager, then press F5. The main scene is currently empty.
+
+## Run the tests
+
+From the project folder, using the Godot console executable:
+
+```
+godot --headless --path . --script res://tests/run_tests.gd
+```
+
+The exit code is 0 when everything passes and 1 otherwise. On a fresh clone, run `godot --headless --path . --import` once first.
+
+To add a test, create `tests/test_<topic>.gd` that extends `Node`, with methods whose names start with `test_`. Use plain `assert()`. Any logged error fails the test.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Game design](docs/GAME_DESIGN.md) | What the player does, and the rules of the game |
+| [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) | Structure, systems and recorded decisions |
+| [Development roadmap](docs/DEVELOPMENT_ROADMAP.md) | Phases and what "done" means for each |
+| [Asset guidelines](docs/ASSET_GUIDELINES.md) | Getting models, textures and audio into the game |

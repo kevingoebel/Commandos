@@ -1,0 +1,78 @@
+# Game design
+
+This document describes the intended game. The [roadmap](DEVELOPMENT_ROADMAP.md) shows what exists today.
+
+## Vision
+
+The player controls specialised Allied operatives who infiltrate enemy-held locations, sabotage installations, rescue prisoners and gather intelligence. The aim is the depth, atmosphere and freedom of Commandos 2.
+
+Gameplay quality, modular systems and flexible level design come before visual complexity.
+
+## Pillars
+
+1. **Observe, plan, act.** The player can study a situation before committing.
+2. **Several solutions.** No objective depends on one mandatory sequence of actions.
+3. **Readable enemies.** The player can see why a guard noticed something.
+4. **Specialists.** Each operative opens different routes and methods.
+
+## Controls
+
+| Input | Use |
+|---|---|
+| Mouse | Select operatives, click to move, interact with objects |
+| Keyboard | Camera, stance and abilities |
+
+Movement is click-to-move. Exact key bindings are set in Phase 1.
+
+## Operatives
+
+The game will have six operatives. Several can be in a level at once, and unselected ones stay in the world and remain vulnerable.
+
+Everyone can walk, run, crouch and use basic interactions.
+
+**Green Beret (first operative):** climbing, swimming, melee combat, stealth takedowns, and carrying and hiding bodies.
+
+The other five are still to be designed.
+
+## Stealth
+
+- **Vision:** guards see in a cone that walls block. The near part sees everyone. The far part misses crouching operatives.
+- **Hearing:** actions make noise with a radius. Running is loud and crouching is nearly silent.
+- **Suspicion:** builds while a guard can see something and fades when they cannot.
+- **Bodies:** a guard who finds a body raises the alert, so bodies are worth hiding.
+- **Alarm:** guards can raise an alarm that affects the whole level.
+
+### Guard behaviour
+
+| State | What the player sees |
+|---|---|
+| Idle / Patrol | Standing guard or following a route |
+| Suspicious | Stops and looks |
+| Investigate | Walks to what was seen or heard |
+| Alert | Warns others and may raise the alarm |
+| Combat | Attacks |
+| Search | Checks around the last known position |
+| Return to patrol | Walks back to the route |
+
+## Missions
+
+- Missions have primary and secondary objectives, and conditions for failure and success.
+- Objectives describe an outcome, such as "the radio is disabled", not a method.
+- The player can save during a mission.
+
+The first mission must be winnable in at least three clearly different ways.
+
+## Levels
+
+Levels are large European wartime locations with several buildings, interiors, roofs, multiple entrances, hiding places, hazards and patrols.
+
+## Interface
+
+Selected operative, health, abilities, inventory, interaction prompts, objectives and a pause menu.
+
+## Open questions
+
+- Who are the other five operatives?
+- What is the setting and story of the first mission?
+- What happens when one operative dies: does the mission fail, or continue without them?
+- What is the final title? "Commandos" is an existing game series, so a public release needs a different name.
