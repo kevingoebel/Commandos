@@ -19,10 +19,16 @@ Gameplay quality, modular systems and flexible level design come before visual c
 
 | Input | Use |
 |---|---|
-| Mouse | Select operatives, click to move, interact with objects |
-| Keyboard | Camera, stance and abilities |
+| Click | Walk to a point, or select an operative |
+| Double-click | Run. A crouching operative stands up first |
+| C | Crouch or stand |
+| 1 to 6 | Select an operative |
+| W A S D or arrow keys | Move the camera |
+| Q / E, or drag with the middle mouse button | Rotate the camera. Dragging also tilts it |
+| Mouse wheel | Zoom |
+| F | Move the camera to the selected operative |
 
-Movement is click-to-move. Exact key bindings are set in Phase 1.
+All of these can be changed in the Input Map in the project settings.
 
 ## Operatives
 

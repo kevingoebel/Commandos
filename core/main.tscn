@@ -1,5 +1,26 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://levels/test/courtyard.tscn" id="1"]
+[ext_resource type="Script" path="res://camera/tactical_camera.gd" id="2"]
+[ext_resource type="Script" path="res://core/player_controller.gd" id="3"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="4"]
+
 [node name="Main" type="Node3D"]
 
 [node name="World" type="Node3D" parent="."]
+
+[node name="Courtyard" parent="World" instance=ExtResource("1")]
+
+[node name="TacticalCamera" type="Camera3D" parent="."]
+physics_interpolation_mode = 2
+script = ExtResource("2")
+bounds = Rect2(-19, -19, 38, 38)
+
+[node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("3")
+camera = NodePath("../TacticalCamera")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" parent="UI" node_paths=PackedStringArray("player_controller") instance=ExtResource("4")]
+player_controller = NodePath("../../PlayerController")

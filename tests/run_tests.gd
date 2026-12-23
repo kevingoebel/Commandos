@@ -2,7 +2,7 @@ extends SceneTree
 ## Runs every test_* method in every tests/test_*.gd file.
 ## A test fails if it logs any engine or script error, so plain assert() is enough.
 ##
-## godot --headless --path . --script res://tests/run_tests.gd
+## godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
 
 const TEST_DIR := "res://tests/"
 const TIMEOUT_SECONDS := 60.0
@@ -19,9 +19,16 @@ class ErrorCounter extends Logger:
 
 
 func _initialize() -> void:
-	# A test awaiting a signal that never fires would otherwise hang forever.
-	create_timer(TIMEOUT_SECONDS).timeout.connect(_on_timeout)
 	_run()
+
+
+## A test awaiting a signal that never fires would otherwise hang forever.
+## Uses real time, because --fixed-fps makes game time run faster.
+func _process(_delta: float) -> bool:
+	if Time.get_ticks_msec() > TIMEOUT_SECONDS * 1000.0:
+		print("FAIL  timed out after %d seconds" % TIMEOUT_SECONDS)
+		quit(1)
+	return false
 
 
 func _run() -> void:
@@ -60,8 +67,3 @@ func _run() -> void:
 	print("%d passed, %d failed" % [passed, failed])
 	OS.remove_logger(errors)
 	quit(0 if failed == 0 and passed > 0 else 1)
-
-
-func _on_timeout() -> void:
-	print("FAIL  timed out after %d seconds" % TIMEOUT_SECONDS)
-	quit(1)

@@ -5,8 +5,15 @@ The design below is approved. Only the parts listed under "What exists now" are 
 ## What exists now
 
 - `project.godot`: engine settings and layer names
-- `core/main.tscn`: the main scene, with an empty `World` node
-- `tests/`: the test runner and project checks
+- `core/main.tscn`: the main scene, which holds the test level, camera, player controller and HUD
+- `core/player_controller.gd`: selection and orders
+- `camera/tactical_camera.gd`: pan, rotate, zoom and keeping out of geometry
+- `actors/operatives/`: the operative scene, `CharacterData` (name and speeds so far) and the Green Beret's data
+- `ui/hud.tscn`: selected operative, stance and controls
+- `levels/test/courtyard.tscn`: the movement test level
+- `tests/`: the test runner, and tests for the project, movement and controls
+
+The state machine is added in Phase 3, when operatives first need more than moving and standing still.
 
 ## Folders
 
@@ -47,7 +54,9 @@ Operative / Enemy (CharacterBody3D)
 
 **Orders.** `PlayerController` is the only place that reads gameplay input. It gives orders to the selected operative.
 
-**Navigation.** Doors, ladders, windows and water are links or regions on named navigation layers. A character's abilities set the layers on their `NavigationAgent3D`, so pathfinding only returns routes they can take. When an agent reaches a link, a traversal state takes over until they are across.
+**Navigation.** Doors, ladders, windows and water are links or regions on named navigation layers. A character's abilities set the layers on their `NavigationAgent3D`, so pathfinding only returns routes they can take. After changing level geometry, select the `NavigationRegion3D` and press **Bake NavigationMesh**. When an agent reaches a link, a traversal state takes over until they are across.
+
+**Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it; Phase 2's storey hiding deals with that.
 
 **Interaction.** An `Interactable` component declares its prompt, duration, and required ability or item. Unconscious and dead enemies use the same component.
 
@@ -108,6 +117,8 @@ Objects whose state must be saved have a permanent ID from the day they are intr
 | 6 | Jolt physics, set explicitly | The project does not depend on the engine's default |
 | 7 | Blender files are exported to `.glb`; direct `.blend` import is off | Opening the project does not require Blender |
 | 8 | A small built-in test runner instead of an add-on | Avoids a dependency |
+| 9 | Operatives pass through each other | They cannot block each other in doorways |
+| 10 | Navigation cells are 0.1 m, not the default 0.25 m | Keeps ordinary doorways passable. Every navigation mesh must use the same size |
 
 ## Main risks
 

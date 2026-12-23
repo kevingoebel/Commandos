@@ -2,7 +2,7 @@
 
 A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
 
-**Status:** Phase 0 (foundation) is in place. There is no gameplay yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Phase 1 (movement) is ready to playtest: you can move two operatives around a grey-box courtyard. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 
@@ -12,17 +12,17 @@ A 3D real-time tactical stealth game set in World War II, inspired by Commandos 
 
 ## Open and run
 
-Import `project.godot` in the Godot project manager, then press F5. The main scene is currently empty.
+Import `project.godot` in the Godot project manager, then press F5. The controls are shown on screen and listed in the [game design](docs/GAME_DESIGN.md#controls).
 
 ## Run the tests
 
 From the project folder, using the Godot console executable:
 
 ```
-godot --headless --path . --script res://tests/run_tests.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
 ```
 
-The exit code is 0 when everything passes and 1 otherwise. On a fresh clone, run `godot --headless --path . --import` once first.
+`--fixed-fps 60` runs game time as fast as the computer allows. The exit code is 0 when everything passes and 1 otherwise. On a fresh clone, run `godot --headless --path . --import` once first.
 
 To add a test, create `tests/test_<topic>.gd` that extends `Node`, with methods whose names start with `test_`. Use plain `assert()`. Any logged error fails the test.
 

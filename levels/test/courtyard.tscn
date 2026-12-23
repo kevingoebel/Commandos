@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/operatives/operative.tscn" id="1"]
+[ext_resource type="Resource" path="res://actors/operatives/green_beret/green_beret.tres" id="2"]
+[ext_resource type="Resource" path="res://levels/test/second_operative.tres" id="3"]
+[ext_resource type="NavigationMesh" path="res://levels/test/courtyard_navmesh.tres" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.42, 0.41, 0.37, 1)
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.6, 0.57, 0.52, 1)
+
+[sub_resource type="StandardMaterial3D" id="prop"]
+albedo_color = Color(0.5, 0.39, 0.27, 1)
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 2
+ssao_enabled = true
+
+[node name="Courtyard" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -35, 0)
+shadow_enabled = true
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("4")
+
+[node name="Geometry" type="CSGCombiner3D" parent="Navigation"]
+use_collision = true
+
+[node name="Ground" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(0, -0.5, 0)
+size = Vector3(40, 1, 40)
+material = SubResource("ground")
+
+[node name="WallNorth" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(0, 1.5, -19.75)
+size = Vector3(40, 3, 0.5)
+material = SubResource("wall")
+
+[node name="WallSouth" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(0, 1.5, 19.75)
+size = Vector3(40, 3, 0.5)
+material = SubResource("wall")
+
+[node name="WallWest" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(-19.75, 1.5, 0)
+size = Vector3(0.5, 3, 40)
+material = SubResource("wall")
+
+[node name="WallEast" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(19.75, 1.5, 0)
+size = Vector3(0.5, 3, 40)
+material = SubResource("wall")
+
+[node name="Building" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(0, 3.5, -4)
+size = Vector3(10, 7, 8)
+material = SubResource("wall")
+
+[node name="LowWall" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(-9, 0.6, 6)
+size = Vector3(6, 1.2, 0.4)
+material = SubResource("wall")
+
+[node name="CrateA" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(4, 0.6, 5)
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("prop")
+
+[node name="CrateB" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(5.5, 0.5, 5.6)
+size = Vector3(1, 1, 1)
+material = SubResource("prop")
+
+[node name="Platform" type="CSGBox3D" parent="Navigation/Geometry"]
+position = Vector3(14, 0.75, 9.5)
+size = Vector3(4, 1.5, 3)
+material = SubResource("prop")
+
+[node name="Ramp" type="CSGPolygon3D" parent="Navigation/Geometry"]
+position = Vector3(7, 0, 11)
+polygon = PackedVector2Array(0, 0, 5, 0, 5, 1.5)
+depth = 3.0
+material = SubResource("prop")
+
+[node name="Operatives" type="Node3D" parent="."]
+
+[node name="GreenBeret" parent="Operatives" instance=ExtResource("1")]
+position = Vector3(-3, 0, 10)
+data = ExtResource("2")
+
+[node name="SecondOperative" parent="Operatives" instance=ExtResource("1")]
+position = Vector3(0, 0, 11)
+data = ExtResource("3")

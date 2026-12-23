@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://actors/operatives/character_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Test operative"
+walk_speed = 1.8
+run_speed = 4.0
+crouch_speed = 1.0
