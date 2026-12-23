@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://abilities/whistle/whistle.gd" id="1"]
+
+[node name="Whistle" type="Node"]
+script = ExtResource("1")
+id = &"whistle"
+display_name = "Whistle"
+input_action = &"ability_whistle"

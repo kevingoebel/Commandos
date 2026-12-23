@@ -18,6 +18,9 @@ var _notices: Array[String] = []
 
 func _load_main() -> void:
 	_main = (load("res://core/main.tscn") as PackedScene).instantiate()
+	# The house without guards, whichever level the main scene shows.
+	_main.get_node("World").get_child(0).free()
+	_main.get_node("World").add_child((load("res://levels/test/house.tscn") as PackedScene).instantiate())
 	add_child(_main)
 	_house = _main.get_node("World/House/Navigation/House")
 	_camera = _main.get_node("TacticalCamera")

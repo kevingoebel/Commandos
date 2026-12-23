@@ -1,5 +1,5 @@
 class_name Operative
-extends CharacterBody3D
+extends Actor
 ## A playable character. Carries out orders and never reads input itself.
 ## How it moves is decided by its current state.
 
@@ -11,7 +11,6 @@ signal notice(text: String)
 const STANDING_HEIGHT := 1.8
 const CROUCHING_HEIGHT := 1.1
 const CHEST_HEIGHT := 1.0
-const TURN_SPEED := 12.0
 const WORLD_LAYER := 1
 ## Navigation layers that need no climbing or swimming: walk and door.
 const WALKING_LAYERS := 0b11
@@ -38,26 +37,25 @@ var searching: ItemContainer:
 
 var _target: Interactable
 var _target_point := Vector3.ZERO
+var _visible_height := STANDING_HEIGHT
 
 @onready var inventory: Inventory = $Inventory
 @onready var abilities: Node = $Abilities
-@onready var states: StateMachine = $StateMachine
 @onready var ground_state: GroundState = $StateMachine/Ground
 @onready var traverse_state: TraverseState = $StateMachine/Traverse
 @onready var swim_state: SwimState = $StateMachine/Swim
-@onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 @onready var _model: Node3D = $Model
 @onready var _selection_ring: Node3D = $SelectionRing
 
 
 func _ready() -> void:
+	super()
 	inventory.capacity = data.inventory_slots
 	for scene: PackedScene in data.abilities:
 		var ability: Ability = scene.instantiate()
 		abilities.add_child(ability)
 		_agent.navigation_layers |= ability.navigation_layers
-	_agent.link_reached.connect(_on_link_reached)
 	states.changed.connect(stance_changed.emit)
 
 
@@ -104,6 +102,24 @@ func walking_distance(to: Vector3) -> float:
 	return length
 
 
+## Crouching and swimming operatives are harder to see.
+func is_low() -> bool:
+	return crouching or states.current == swim_state
+
+
+func head_position() -> Vector3:
+	return global_position + Vector3.UP * (_visible_height - 0.15)
+
+
+func chest_position() -> Vector3:
+	return global_position + Vector3.UP * _visible_height * 0.55
+
+
+## Guards within the radius may hear it.
+func make_noise(radius: float) -> void:
+	Events.noise_made.emit(chest_position(), radius)
+
+
 ## Crosses a ladder, window or climbable wall, and stays on the other side.
 func traverse(link: TraversalLink, entry: Vector3, exit_point: Vector3) -> void:
 	order_move(exit_point, running)
@@ -122,26 +138,17 @@ func show_selected(selected: bool) -> void:
 
 # --- Used by the states ---
 
-## Horizontal direction to the next point of the path, or zero at the destination.
-func path_direction() -> Vector3:
-	if _agent.is_navigation_finished():
-		return Vector3.ZERO
-	var direction := _agent.get_next_path_position() - global_position
-	direction.y = 0.0
-	return direction.normalized()
-
-
-func face(direction: Vector3, delta: float) -> void:
-	if direction:
-		# Models face +Z.
-		var facing := atan2(direction.x, direction.z)
-		rotation.y = lerp_angle(rotation.y, facing, 1.0 - exp(-TURN_SPEED * delta))
-
-
 func ground_speed() -> float:
 	if crouching:
 		return data.crouch_speed
 	return data.run_speed if running else data.walk_speed
+
+
+## How far footsteps carry.
+func footstep_noise() -> float:
+	if crouching:
+		return 0.0
+	return data.run_noise if running else data.walk_noise
 
 
 func standing_height() -> float:
@@ -154,6 +161,7 @@ func set_pose(height: float, sink: float) -> void:
 	_collision.position.y = height / 2.0 - sink
 	_model.scale.y = height / STANDING_HEIGHT
 	_model.position.y = -sink
+	_visible_height = height - sink
 
 
 func water_here() -> Water:
@@ -196,9 +204,7 @@ func _move_to(destination: Vector3, run: bool) -> void:
 
 
 func _on_link_reached(details: Dictionary) -> void:
-	var link := (details["owner"] as Node).get_parent()
-	if link is Door:
-		(link as Door).set_open(true)
-	elif link is TraversalLink:
-		traverse_state.start(link as TraversalLink,
-				details["link_entry_position"], details["link_exit_position"])
+	super(details)
+	var link := (details["owner"] as Node).get_parent() as TraversalLink
+	if link:
+		traverse_state.start(link, details["link_entry_position"], details["link_exit_position"])

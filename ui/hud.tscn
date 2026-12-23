@@ -75,7 +75,7 @@ theme_override_constants/margin_bottom = 12
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Click: walk, use or select     Double-click: run     C: crouch     1-6: select     I: inventory
-WASD: move camera     Q / E or middle mouse: rotate     Wheel: zoom     F: find operative"
+WASD: move camera     Q / E or middle mouse: rotate     Wheel: zoom     F: find operative     V: vision cones"
 
 [node name="InventoryPanel" parent="." instance=ExtResource("2")]
 unique_name_in_owner = true

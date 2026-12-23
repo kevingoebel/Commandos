@@ -14,6 +14,8 @@ var selected: Operative
 ## The object under the mouse, if it can be used.
 var hovered: Interactable
 
+var _vision_cones_shown := true
+
 
 func _ready() -> void:
 	select_index(0)
@@ -50,11 +52,16 @@ func select_index(index: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_vision_cones"):
+		_show_vision_cones(not _vision_cones_shown)
 	for i in MAX_OPERATIVES:
 		if event.is_action_pressed("select_operative_%d" % (i + 1)):
 			select_index(i)
 	if not selected:
 		return
+	for ability: Ability in selected.abilities.get_children():
+		if ability.input_action and event.is_action_pressed(ability.input_action):
+			ability.activate(selected)
 	if event.is_action_pressed("toggle_crouch"):
 		selected.toggle_crouch()
 	elif event.is_action_pressed("camera_focus"):
@@ -62,6 +69,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.is_action_pressed("order"):
 		var click := event as InputEventMouseButton
 		_order_at(click.position, click.double_click)
+
+
+func _show_vision_cones(shown: bool) -> void:
+	_vision_cones_shown = shown
+	for cone: VisionCone in get_tree().get_nodes_in_group("vision_cones"):
+		cone.visible = shown
 
 
 func _pick(screen_position: Vector2) -> Dictionary:

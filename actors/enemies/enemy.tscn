@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy.gd" id="1"]
+[ext_resource type="Script" path="res://core/state_machine.gd" id="2"]
+[ext_resource type="Script" path="res://stealth/perception.gd" id="3"]
+[ext_resource type="Script" path="res://stealth/vision_cone.gd" id="4"]
+[ext_resource type="Resource" path="res://actors/enemies/sentry/sentry.tres" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/states/idle_state.gd" id="s_idle"]
+[ext_resource type="Script" path="res://actors/enemies/states/patrol_state.gd" id="s_patrol"]
+[ext_resource type="Script" path="res://actors/enemies/states/suspicious_state.gd" id="s_suspicious"]
+[ext_resource type="Script" path="res://actors/enemies/states/investigate_state.gd" id="s_investigate"]
+[ext_resource type="Script" path="res://actors/enemies/states/alert_state.gd" id="s_alert"]
+[ext_resource type="Script" path="res://actors/enemies/states/combat_state.gd" id="s_combat"]
+[ext_resource type="Script" path="res://actors/enemies/states/search_state.gd" id="s_search"]
+[ext_resource type="Script" path="res://actors/enemies/states/return_state.gd" id="s_return"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="body_material"]
+albedo_color = Color(0.36, 0.4, 0.44, 1)
+
+[sub_resource type="CapsuleMesh" id="body_mesh"]
+material = SubResource("body_material")
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="face_material"]
+albedo_color = Color(0.85, 0.68, 0.55, 1)
+
+[sub_resource type="BoxMesh" id="face_mesh"]
+material = SubResource("face_material")
+size = Vector3(0.3, 0.2, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="cone_material"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+
+[node name="Enemy" type="CharacterBody3D" groups=["actors", "enemies"]]
+collision_layer = 4
+floor_snap_length = 0.3
+script = ExtResource("1")
+data = ExtResource("5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("shape")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+navigation_layers = 3
+path_desired_distance = 0.3
+target_desired_distance = 0.2
+
+[node name="Perception" type="Node3D" parent="."]
+position = Vector3(0, 1.65, 0)
+script = ExtResource("3")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("current")]
+script = ExtResource("2")
+current = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("s_idle")
+
+[node name="Patrol" type="Node" parent="StateMachine"]
+script = ExtResource("s_patrol")
+
+[node name="Suspicious" type="Node" parent="StateMachine"]
+script = ExtResource("s_suspicious")
+
+[node name="Investigate" type="Node" parent="StateMachine"]
+script = ExtResource("s_investigate")
+
+[node name="Alert" type="Node" parent="StateMachine"]
+script = ExtResource("s_alert")
+
+[node name="Combat" type="Node" parent="StateMachine"]
+script = ExtResource("s_combat")
+
+[node name="Search" type="Node" parent="StateMachine"]
+script = ExtResource("s_search")
+
+[node name="Return" type="Node" parent="StateMachine"]
+script = ExtResource("s_return")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("body_mesh")
+
+[node name="Face" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.55, 0.27)
+mesh = SubResource("face_mesh")
+
+[node name="Indicator" type="Label3D" parent="."]
+position = Vector3(0, 2.3, 0)
+billboard = 1
+pixel_size = 0.01
+font_size = 96
+outline_size = 24
+
+[node name="VisionCone" type="MeshInstance3D" parent="." groups=["vision_cones"] node_paths=PackedStringArray("enemy")]
+cast_shadow = 0
+material_override = SubResource("cone_material")
+script = ExtResource("4")
+enemy = NodePath("..")

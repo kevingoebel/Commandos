@@ -59,9 +59,17 @@ func _on_stance_changed() -> void:
 func _show_abilities() -> void:
 	var names := PackedStringArray()
 	for ability: Ability in _operative.abilities.get_children():
-		names.append(ability.display_name)
+		names.append(ability.display_name + _key_hint(ability.input_action))
 	_abilities_label.text = ", ".join(names)
 	_abilities_label.visible = not names.is_empty()
+
+
+## The key for an action, such as " (T)".
+func _key_hint(action: StringName) -> String:
+	if not action:
+		return ""
+	var key := InputMap.action_get_events(action)[0] as InputEventKey
+	return " (%s)" % OS.get_keycode_string(key.physical_keycode)
 
 
 func _on_notice(text: String) -> void:

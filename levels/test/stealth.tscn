@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/test/house.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://actors/enemies/enemy.tscn" id="3"]
+[ext_resource type="Script" path="res://levels/components/patrol_route.gd" id="4"]
+[ext_resource type="Script" path="res://levels/components/patrol_point.gd" id="5"]
+[ext_resource type="NavigationMesh" path="res://levels/test/stealth_navmesh.tres" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="crate"]
+albedo_color = Color(0.5, 0.39, 0.27, 1)
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.6, 0.58, 0.54, 1)
+
+[sub_resource type="StandardMaterial3D" id="hedge"]
+albedo_color = Color(0.2, 0.32, 0.16, 1)
+
+[node name="Stealth" instance=ExtResource("1")]
+
+[node name="Navigation" parent="." index="2"]
+navigation_mesh = ExtResource("2")
+
+[node name="Hedge" type="CSGBox3D" parent="Navigation"]
+position = Vector3(13, 1, 16.5)
+use_collision = true
+size = Vector3(0.8, 2, 7)
+material = SubResource("hedge")
+
+[node name="LowWallEast" type="CSGBox3D" parent="Navigation"]
+position = Vector3(9, 0.6, 9)
+use_collision = true
+size = Vector3(5, 1.2, 0.4)
+material = SubResource("stone")
+
+[node name="LowWallWest" type="CSGBox3D" parent="Navigation"]
+position = Vector3(-3, 0.6, 9)
+use_collision = true
+size = Vector3(5, 1.2, 0.4)
+material = SubResource("stone")
+
+[node name="LowWallNorth" type="CSGBox3D" parent="Navigation"]
+position = Vector3(10.5, 0.6, -9)
+use_collision = true
+size = Vector3(0.4, 1.2, 5)
+material = SubResource("stone")
+
+[node name="CrateFront" type="CSGBox3D" parent="Navigation"]
+position = Vector3(4, 1, 4)
+use_collision = true
+size = Vector3(2, 2, 2)
+material = SubResource("crate")
+
+[node name="CrateSide" type="CSGBox3D" parent="Navigation"]
+position = Vector3(12, 1, 1)
+use_collision = true
+size = Vector3(2, 2, 2)
+material = SubResource("crate")
+
+[node name="CrateBack" type="CSGBox3D" parent="Navigation"]
+position = Vector3(2, 1, -13)
+use_collision = true
+size = Vector3(3, 2, 1.5)
+material = SubResource("crate")
+
+[node name="CrateSouth" type="CSGBox3D" parent="Navigation"]
+position = Vector3(1, 0.6, 15)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("crate")
+
+[node name="GreenBeret" parent="Operatives" index="0"]
+position = Vector3(16, 0, 17)
+
+[node name="SecondOperative" parent="Operatives" index="1"]
+position = Vector3(17.5, 0, 16)
+
+[node name="Routes" type="Node3D" parent="."]
+
+[node name="AroundHouse" type="Node3D" parent="Routes"]
+script = ExtResource("4")
+
+[node name="Point1" type="Marker3D" parent="Routes/AroundHouse"]
+position = Vector3(8, 0, 4)
+script = ExtResource("5")
+wait_seconds = 2
+
+[node name="Point2" type="Marker3D" parent="Routes/AroundHouse"]
+position = Vector3(8, 0, -10)
+script = ExtResource("5")
+
+[node name="Point3" type="Marker3D" parent="Routes/AroundHouse"]
+position = Vector3(-7, 0, -10)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("5")
+wait_seconds = 3
+
+[node name="Point4" type="Marker3D" parent="Routes/AroundHouse"]
+position = Vector3(-7, 0, 4)
+script = ExtResource("5")
+
+[node name="SouthYard" type="Node3D" parent="Routes"]
+script = ExtResource("4")
+back_and_forth = true
+
+[node name="Point1" type="Marker3D" parent="Routes/SouthYard"]
+position = Vector3(-6, 0, 12)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("5")
+wait_seconds = 3
+
+[node name="Point2" type="Marker3D" parent="Routes/SouthYard"]
+position = Vector3(8, 0, 12)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("5")
+wait_seconds = 2
+
+[node name="InsideHouse" type="Node3D" parent="Routes"]
+script = ExtResource("4")
+back_and_forth = true
+
+[node name="Point1" type="Marker3D" parent="Routes/InsideHouse"]
+position = Vector3(-1, 0, -1)
+script = ExtResource("5")
+wait_seconds = 3
+
+[node name="Point2" type="Marker3D" parent="Routes/InsideHouse"]
+position = Vector3(-2.5, 3, -5.5)
+script = ExtResource("5")
+
+[node name="Point3" type="Marker3D" parent="Routes/InsideHouse"]
+position = Vector3(-1.5, 3, 0)
+script = ExtResource("5")
+wait_seconds = 4
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="HouseGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+position = Vector3(8, 0, 4)
+rotation_degrees = Vector3(0, 180, 0)
+route = NodePath("../../Routes/AroundHouse")
+
+[node name="YardGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+position = Vector3(-6, 0, 12)
+rotation_degrees = Vector3(0, 90, 0)
+route = NodePath("../../Routes/SouthYard")
+
+[node name="IndoorGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+position = Vector3(-1, 0, -1)
+route = NodePath("../../Routes/InsideHouse")
+
+[node name="RiverGuard" parent="Enemies" instance=ExtResource("3")]
+position = Vector3(-16, 0, -3)
+

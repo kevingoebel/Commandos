@@ -36,7 +36,7 @@ material = SubResource("ring_material")
 inner_radius = 0.5
 outer_radius = 0.6
 
-[node name="Operative" type="CharacterBody3D" groups=["operatives"]]
+[node name="Operative" type="CharacterBody3D" groups=["actors", "operatives"]]
 collision_layer = 2
 floor_snap_length = 0.3
 script = ExtResource("1")

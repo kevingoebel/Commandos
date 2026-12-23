@@ -11,6 +11,11 @@ extends Resource
 @export var climb_speed := 1.5
 @export var swim_speed := 1.3
 
+@export_group("Noise (m)")
+## How far footsteps carry. Crouching is silent.
+@export var walk_noise := 2.5
+@export var run_noise := 9.0
+
 @export_group("Equipment")
 @export var inventory_slots := 8
 

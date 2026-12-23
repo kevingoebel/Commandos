@@ -24,6 +24,8 @@ Gameplay quality, modular systems and flexible level design come before visual c
 | C | Crouch or stand |
 | 1 to 6 | Select an operative |
 | I | Open or close the inventory |
+| T | Whistle (Green Beret) |
+| V | Show or hide the vision cones of all guards |
 | W A S D or arrow keys | Move the camera |
 | Q / E, or drag with the middle mouse button | Rotate the camera. Dragging also tilts it |
 | Mouse wheel | Zoom |
@@ -37,7 +39,7 @@ The game will have six operatives. Several can be in a level at once, and unsele
 
 Everyone can walk, run, crouch, use objects, climb ladders and climb through windows.
 
-**Green Beret (first operative):** climbing walls, swimming, melee combat, stealth takedowns, and carrying and hiding bodies.
+**Green Beret (first operative):** climbing walls, swimming, whistling to distract guards, melee combat, stealth takedowns, and carrying and hiding bodies.
 
 The other five are still to be designed.
 
@@ -71,9 +73,11 @@ A building opens up when the selected operative goes inside: higher storeys and 
 
 ## Stealth
 
-- **Vision:** guards see in a cone that walls block. The near part sees everyone. The far part misses crouching operatives.
-- **Hearing:** actions make noise with a radius. Running is loud and crouching is nearly silent.
-- **Suspicion:** builds while a guard can see something and fades when they cannot.
+- **Vision:** guards see in a cone that walls and closed doors block. The near part sees everyone. The far part misses crouching and swimming operatives. Low walls hide crouching operatives.
+- **Hearing:** actions make noise with a radius. Running carries 9 m, walking 2.5 m and a whistle 12 m. Crouching is silent. Walls and floors halve these distances.
+- **Suspicion:** builds while a guard can see an operative and fades when they cannot. It builds in a quarter of a second up close and in two seconds at the edge of the cone. Alerted guards are three times as quick.
+- **Signs:** the cone turns from green to yellow to red. A guard shows "?" when suspicious and "!" when alerted.
+- **Calling for help:** a guard who recognises an operative shouts, and guards within 15 m come to search.
 - **Bodies:** a guard who finds a body raises the alert, so bodies are worth hiding.
 - **Alarm:** guards can raise an alarm that affects the whole level.
 

@@ -14,6 +14,6 @@ func _process(_delta: float) -> void:
 	var buildings := get_tree().get_nodes_in_group("buildings")
 	for building: Building in buildings:
 		building.update_view(viewer, to_camera)
-	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
-		operative.visible = not buildings.any(
-				func(building: Building) -> bool: return building.hides(operative.global_position))
+	for actor: Actor in get_tree().get_nodes_in_group("actors"):
+		actor.visible = not buildings.any(
+				func(building: Building) -> bool: return building.hides(actor.global_position))
