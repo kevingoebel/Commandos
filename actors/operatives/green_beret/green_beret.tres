@@ -1,7 +1,10 @@
 [gd_resource type="Resource" script_class="CharacterData" format=3]
 
 [ext_resource type="Script" path="res://actors/operatives/character_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://abilities/climb/climb.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://abilities/swim/swim.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Green Beret"
+abilities = Array[PackedScene]([ExtResource("2"), ExtResource("3")])

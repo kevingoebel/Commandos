@@ -515,6 +515,7 @@ toggle_inventory={
 3d_navigation/layer_4="vault"
 3d_physics/layer_5="sight_blockers"
 3d_navigation/layer_5="swim"
+3d_navigation/layer_6="ladder"
 3d_physics/layer_6="triggers"
 3d_physics/layer_7="water"
 

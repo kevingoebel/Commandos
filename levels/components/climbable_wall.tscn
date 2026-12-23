@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/climbable.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+resource_local_to_scene = true
+size = Vector3(1.2, 3, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="ivy"]
+albedo_color = Color(0.2, 0.38, 0.14, 1)
+
+[sub_resource type="BoxMesh" id="ivy_mesh"]
+material = SubResource("ivy")
+size = Vector3(1.2, 1, 0.12)
+
+[node name="ClimbableWall" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1")
+prompt_text = "Climb wall"
+near_end = Vector3(0, 0, 0.6)
+far_end = Vector3(0, 3, -1.0)
+over_height = 1.05
+focus_height = 1.0
+reach = 0.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("shape")
+
+[node name="Mesh" type="Node3D" parent="."]
+
+[node name="Ivy" type="MeshInstance3D" parent="Mesh"]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("ivy_mesh")
+
+[node name="NavigationLink3D" type="NavigationLink3D" parent="."]
+navigation_layers = 4
+start_position = Vector3(0, 0, 0.6)
+end_position = Vector3(0, 3, -1.0)
+travel_cost = 1000.0

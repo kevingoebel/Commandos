@@ -10,6 +10,7 @@ var _operative: Operative
 
 @onready var _name_label: Label = %NameLabel
 @onready var _stance_label: Label = %StanceLabel
+@onready var _abilities_label: Label = %AbilitiesLabel
 @onready var _prompt: Control = %Prompt
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _notice: Control = %Notice
@@ -40,18 +41,27 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_selection_changed(operative: Operative) -> void:
 	if _operative:
-		_operative.crouching_changed.disconnect(_on_crouching_changed)
+		_operative.stance_changed.disconnect(_on_stance_changed)
 		_operative.notice.disconnect(_on_notice)
 	_operative = operative
-	_operative.crouching_changed.connect(_on_crouching_changed)
+	_operative.stance_changed.connect(_on_stance_changed)
 	_operative.notice.connect(_on_notice)
 	_name_label.text = operative.data.display_name
-	_on_crouching_changed(operative.crouching)
+	_on_stance_changed()
+	_show_abilities()
 	_inventory_panel.show_operative(operative)
 
 
-func _on_crouching_changed(crouching: bool) -> void:
-	_stance_label.text = "Crouching" if crouching else "Standing"
+func _on_stance_changed() -> void:
+	_stance_label.text = _operative.stance()
+
+
+func _show_abilities() -> void:
+	var names := PackedStringArray()
+	for ability: Ability in _operative.abilities.get_children():
+		names.append(ability.display_name)
+	_abilities_label.text = ", ".join(names)
+	_abilities_label.visible = not names.is_empty()
 
 
 func _on_notice(text: String) -> void:

@@ -7,18 +7,18 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `project.godot`: engine settings and layer names
 - `core/main.tscn`: the main scene, which holds the test level, camera, player controller and HUD
 - `core/player_controller.gd`: selection, orders and the object under the mouse
+- `core/state.gd`, `core/state_machine.gd`: states for operatives, and later for enemies
+- `abilities/`: `Ability`, with climb and swim
 - `core/visible_ray.gd`: ray casts that ignore anything hidden from the player
 - `camera/tactical_camera.gd`: pan, rotate, zoom and keeping out of geometry
 - `camera/building_view.gd`: opens the building the selected operative is in
 - `interaction/interactable.gd`: base class for everything an operative can use
 - `inventory/`: `Inventory`, `ItemData` and the items
-- `levels/components/`: `Building`, `Storey`, door, item container and pickup
-- `actors/operatives/`: the operative scene, `CharacterData` (name, speeds and inventory slots so far) and the Green Beret's data
+- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall and water
+- `actors/operatives/`: the operative scene, `CharacterData` (name, speeds, inventory slots and abilities so far) and the Green Beret's data
 - `ui/`: the HUD and the inventory panel
-- `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction. The main scene shows the house
-- `tests/`: the test runner, and tests for the project, movement, controls and house
-
-The state machine is added in Phase 3, when operatives first need more than moving and standing still.
+- `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal. The main scene shows the house
+- `tests/`: the test runner, and tests for the project, movement, controls, house and traversal
 
 ## Folders
 
@@ -59,13 +59,21 @@ Operative / Enemy (CharacterBody3D)
 
 **Orders.** `PlayerController` is the only place that reads gameplay input. It gives orders to the selected operative.
 
-**Navigation.** Doors, ladders, windows and water are links or regions on named navigation layers. A character's abilities set the layers on their `NavigationAgent3D`, so pathfinding only returns routes they can take. After changing level geometry, select the `NavigationRegion3D` and press **Bake NavigationMesh**. When an operative reaches a door link, the door opens and they walk on. Ladders and windows will use traversal states.
+**Navigation.** Doors, ladders, windows and water are links or regions on named navigation layers. A character's abilities set the layers on their `NavigationAgent3D`, so pathfinding only returns routes they can take. After changing level geometry, select the `NavigationRegion3D` and press **Bake NavigationMesh**. When an operative reaches a door link, the door opens and they walk on. Ladders, windows and climbable walls are `TraversalLink`s: a state moves the operative along fixed points until they are across.
+
+Special routes and water have a travel cost of 1000, so ordinary orders avoid them when any normal route exists. Use travel cost for this, because the enter cost of a link has no effect in Godot 4.8.
 
 The mesh allows steps of up to 0.1 m, because that is what a character body can climb. Anything higher needs a ramp as its collision shape, including stairs.
 
+**States.** `StateMachine` runs one child `State` at a time. An operative is on the ground, crossing a `TraversalLink`, or swimming.
+
+**Abilities.** An ability is a scene listed in `CharacterData`. It has an ID, a name and the navigation layers it opens up. Abilities the player triggers, such as takedowns, extend `Ability` in Phase 5.
+
+**Water.** `Water` is a rectangle with its own navigation region. It must lie at most 0.2 m below its banks, or the two meshes do not join. Swimming ignores collisions, so do not put obstacles in the water yet.
+
 **Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it.
 
-**Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Required abilities are added in Phase 3 with the ability system. Unconscious and dead enemies will carry an `Interactable` as a child.
+**Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Unconscious and dead enemies will carry an `Interactable` as a child.
 
 **Doors.** A door cuts a gap in the navigation mesh and bridges it with a link. Locking a door turns the link off, so pathfinding treats it as a wall.
 
@@ -86,7 +94,7 @@ Hidden structure keeps casting shadows, so the lighting inside stays right. Mous
 
 All operatives share one scene. A `CharacterData` resource holds the name, portrait, model, animations, speeds, health, melee values, abilities and starting equipment.
 
-Each ability is a scene with the same interface: can it be used, start, cancel, finished. The HUD builds its buttons from the operative's ability list.
+Each ability is a scene. The HUD lists the abilities of the selected operative. From Phase 5, abilities that the player triggers share one interface (can it be used, start, cancel, finished) and get a button.
 
 Rules:
 
@@ -110,7 +118,7 @@ Objects whose state must be saved have a permanent ID from the day they are intr
 | 3 | enemies | climb |
 | 4 | interactables | vault |
 | 5 | sight_blockers | swim |
-| 6 | triggers | |
+| 6 | triggers | ladder |
 | 7 | water | |
 
 ## Conventions
@@ -136,6 +144,7 @@ Objects whose state must be saved have a permanent ID from the day they are intr
 | 9 | Operatives pass through each other | They cannot block each other in doorways |
 | 10 | Navigation cells are 0.1 m, not the default 0.25 m | Keeps ordinary doorways passable. Every navigation mesh must use the same size |
 | 11 | Buildings open around the selected operative only | The player learns what is inside by going in |
+| 12 | Ordinary orders avoid ladders, windows, climbs and water | In a stealth game, the player should choose when to be exposed |
 
 ## Main risks
 
@@ -143,6 +152,6 @@ Objects whose state must be saved have a permanent ID from the day they are intr
 |---|---|
 | Seeing inside multi-storey buildings | Works in the Phase 2 test house. Inner walls can still block the view from low angles |
 | Amount of character animation | One shared skeleton and animation set |
-| Moving across ladders, windows and doors | Dedicated states, each with a test level |
+| Moving across ladders, windows and doors | Works in the test house. Needs real animations in Phase 8 |
 | Detection that feels unfair | Visible cones and suspicion, with values in data files |
 | Many guards at once | Measure with 50 guards in Phase 4 |

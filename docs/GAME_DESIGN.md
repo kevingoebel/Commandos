@@ -35,9 +35,9 @@ All of these can be changed in the Input Map in the project settings.
 
 The game will have six operatives. Several can be in a level at once, and unselected ones stay in the world and remain vulnerable.
 
-Everyone can walk, run, crouch and use basic interactions.
+Everyone can walk, run, crouch, use objects, climb ladders and climb through windows.
 
-**Green Beret (first operative):** climbing, swimming, melee combat, stealth takedowns, and carrying and hiding bodies.
+**Green Beret (first operative):** climbing walls, swimming, melee combat, stealth takedowns, and carrying and hiding bodies.
 
 The other five are still to be designed.
 
@@ -49,6 +49,21 @@ The other five are still to be designed.
 - Searching a container shows its items next to the operative's own. Clicking an item moves it across. Moving away ends the search.
 - Each operative has a limited number of inventory slots. The Green Beret has eight.
 - The game does not pause while the inventory is open.
+
+## Getting around
+
+| Route | Who |
+|---|---|
+| Doors and stairs | Everyone |
+| Windows with a frame | Everyone |
+| Ladders | Everyone |
+| Climbable walls, such as ivy | Operatives who can climb walls |
+| Water | Operatives who can swim, on the surface only |
+
+- Clicking a ladder, window or climbable wall always uses it, starting from the end that is the shortest walk away.
+- An ordinary move order prefers doors and stairs, however long the walk. It uses another route only when there is no other way. The player therefore decides when to take a risk.
+- A climb cannot be interrupted. A new order is carried out afterwards.
+- Swimming operatives cannot crouch, but can pick up things within reach.
 
 ## Buildings
 

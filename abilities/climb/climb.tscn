@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://abilities/ability.gd" id="1"]
+
+[node name="Climb" type="Node"]
+script = ExtResource("1")
+id = &"climb"
+display_name = "Climb walls"
+navigation_layers = 4

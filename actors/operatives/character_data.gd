@@ -8,6 +8,11 @@ extends Resource
 @export var walk_speed := 2.2
 @export var run_speed := 5.0
 @export var crouch_speed := 1.2
+@export var climb_speed := 1.5
+@export var swim_speed := 1.3
 
 @export_group("Equipment")
 @export var inventory_slots := 8
+
+@export_group("Abilities")
+@export var abilities: Array[PackedScene] = []

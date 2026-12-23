@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/water.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+transparency = 1
+albedo_color = Color(0.13, 0.27, 0.32, 0.8)
+roughness = 0.1
+
+[sub_resource type="PlaneMesh" id="surface"]
+material = SubResource("material")
+size = Vector2(1, 1)
+
+[node name="Water" type="StaticBody3D" groups=["water"]]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, -0.05, 0)
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("surface")
+
+[node name="SwimArea" type="NavigationRegion3D" parent="."]
+navigation_layers = 16
+travel_cost = 1000.0
+
+[node name="Bed" type="NavigationObstacle3D" parent="."]
+affect_navigation_mesh = true
+avoidance_enabled = false

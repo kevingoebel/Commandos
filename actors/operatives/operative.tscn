@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://actors/operatives/operative.gd" id="1"]
 [ext_resource type="Script" path="res://inventory/inventory.gd" id="2"]
+[ext_resource type="Script" path="res://core/state_machine.gd" id="3"]
+[ext_resource type="Script" path="res://actors/operatives/states/ground_state.gd" id="4"]
+[ext_resource type="Script" path="res://actors/operatives/states/traverse_state.gd" id="5"]
+[ext_resource type="Script" path="res://actors/operatives/states/swim_state.gd" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 resource_local_to_scene = true
@@ -42,12 +46,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("shape")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
-navigation_layers = 3
+navigation_layers = 43
 path_desired_distance = 0.3
 target_desired_distance = 0.2
 
 [node name="Inventory" type="Node" parent="."]
 script = ExtResource("2")
+
+[node name="Abilities" type="Node" parent="."]
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("current")]
+script = ExtResource("3")
+current = NodePath("Ground")
+
+[node name="Ground" type="Node" parent="StateMachine"]
+script = ExtResource("4")
+
+[node name="Traverse" type="Node" parent="StateMachine"]
+script = ExtResource("5")
+
+[node name="Swim" type="Node" parent="StateMachine"]
+script = ExtResource("6")
 
 [node name="Model" type="Node3D" parent="."]
 

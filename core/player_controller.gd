@@ -8,7 +8,7 @@ const PICK_DISTANCE := 500.0
 const MAX_OPERATIVES := 6
 
 @export var camera: TacticalCamera
-@export_flags_3d_physics var pick_mask := 0b1011
+@export_flags_3d_physics var pick_mask := 0b1001011
 
 var selected: Operative
 ## The object under the mouse, if it can be used.
@@ -56,7 +56,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not selected:
 		return
 	if event.is_action_pressed("toggle_crouch"):
-		selected.crouching = not selected.crouching
+		selected.toggle_crouch()
 	elif event.is_action_pressed("camera_focus"):
 		camera.focus_on(selected.global_position)
 	elif event is InputEventMouseButton and event.is_action_pressed("order"):

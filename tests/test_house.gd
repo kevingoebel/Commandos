@@ -1,19 +1,5 @@
-extends Node
+extends "res://tests/house_test.gd"
 ## Doors, containers, items and storey hiding in the two-storey test house.
-
-const HALL := Vector3(-1, 0, -2)
-const STOREROOM := Vector3(3, 0, -1)
-const BEDROOM := Vector3(3, 3, -4)
-const KEY: ItemData = preload("res://inventory/items/storeroom_key.tres")
-const ROSTER: ItemData = preload("res://inventory/items/guard_roster.tres")
-const MANIFEST: ItemData = preload("res://inventory/items/supply_manifest.tres")
-
-var _main: Node
-var _house: Node3D
-var _camera: TacticalCamera
-var _controller: PlayerController
-var _operative: Operative
-var _notices: Array[String] = []
 
 
 func test_searching_the_whole_house() -> void:
@@ -44,6 +30,7 @@ func test_walking_through_opens_the_door() -> void:
 
 func test_locked_door_keeps_operatives_out() -> void:
 	await _load_main()
+	_remove_storeroom_windows()
 	await _go(STOREROOM)
 	assert(_operative.global_position.distance_to(STOREROOM) > 1.0)
 	_operative.inventory.add(KEY)
@@ -66,6 +53,7 @@ func test_door_closes_again() -> void:
 
 func test_cannot_reach_through_walls() -> void:
 	await _load_main()
+	_remove_storeroom_windows()
 	# Directly outside the wall that the storeroom crate stands against.
 	_operative.global_position = Vector3(5.5, 0, -5)
 	await _use("GroundFloor/StoreroomCrate")
@@ -158,64 +146,14 @@ func test_prompt_follows_the_mouse() -> void:
 func test_save_ids_are_unique() -> void:
 	await _load_main()
 	var seen: Array[StringName] = []
-	for node: Node in _house.find_children("*", "StaticBody3D", true, false):
-		var interactable := node as Interactable
-		if interactable:
-			assert(interactable.save_id != &"" and not seen.has(interactable.save_id), str(node.name))
-			seen.append(interactable.save_id)
-	assert(seen.size() == 7)
+	for node: Node in _main.get_node("World").find_children("*", "StaticBody3D", true, false):
+		if node is Interactable and not node is TraversalLink:
+			var id := (node as Interactable).save_id
+			assert(id != &"" and not seen.has(id), str(node.name))
+			seen.append(id)
+	assert(seen.size() == 8, str(seen))
 
 
-func _load_main() -> void:
-	_main = (load("res://core/main.tscn") as PackedScene).instantiate()
-	add_child(_main)
-	_house = _main.get_node("World/House/Navigation/House")
-	_camera = _main.get_node("TacticalCamera")
-	_controller = _main.get_node("PlayerController")
-	_operative = _main.get_node("World/House/Operatives/GreenBeret")
-	_notices.clear()
-	_operative.notice.connect(_notices.append)
-	await _wait(10)
-
-
-func _use(path: String) -> void:
-	_operative.order_interact(_house.get_node(path) as Interactable, true)
-	await _until_arrived()
-
-
-func _go(destination: Vector3) -> void:
-	_operative.order_move(destination, true)
-	await _until_arrived()
-
-
-func _until_arrived() -> void:
-	var agent: NavigationAgent3D = _operative.get_node("NavigationAgent3D")
-	for i in 900:
-		await get_tree().physics_frame
-		if agent.is_navigation_finished():
-			# Long enough for a door to finish swinging.
-			await _wait(25)
-			return
-	assert(false, "Still walking at %s" % _operative.global_position)
-
-
-func _wait(physics_frames: int) -> void:
-	for i in physics_frames:
-		await get_tree().physics_frame
-
-
-func _panel() -> InventoryPanel:
-	return _main.get_node("UI/HUD").get_node("%InventoryPanel")
-
-
-func _press_item_button(item_name: String) -> void:
-	for button: Button in _panel().find_children("*", "Button", true, false):
-		if button.text == item_name:
-			button.pressed.emit()
-			return
-	assert(false, "No button for %s" % item_name)
-
-
-func _is_shown(path: String) -> bool:
-	var geometry: GeometryInstance3D = _house.get_node(path)
-	return geometry.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+func _remove_storeroom_windows() -> void:
+	for path: String in ["GroundFloor/SouthWindow", "GroundFloor/NorthWindow"]:
+		_house.get_node(path).free()

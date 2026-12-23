@@ -2,7 +2,7 @@
 
 A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
 
-**Status:** Phase 2 (interaction) is ready to playtest: you can search a two-storey house. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Phase 3 (traversal) is ready to playtest: you can get into a two-storey house by doors, windows, the roof or a climbable wall. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 

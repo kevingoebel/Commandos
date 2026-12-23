@@ -13,6 +13,11 @@
 [ext_resource type="Resource" path="res://inventory/items/guard_roster.tres" id="11"]
 [ext_resource type="Resource" path="res://inventory/items/supply_manifest.tres" id="12"]
 [ext_resource type="Script" path="res://inventory/item_data.gd" id="13"]
+[ext_resource type="PackedScene" path="res://levels/components/window.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://levels/components/ladder.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://levels/components/climbable_wall.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://levels/components/water.tscn" id="17"]
+[ext_resource type="Resource" path="res://inventory/items/radio_codes.tres" id="18"]
 
 [sub_resource type="StandardMaterial3D" id="ground"]
 albedo_color = Color(0.36, 0.4, 0.3, 1)
@@ -50,10 +55,25 @@ shadow_enabled = true
 navigation_mesh = ExtResource("4")
 
 [node name="Ground" type="CSGBox3D" parent="Navigation"]
-position = Vector3(0, -0.5, 0)
+position = Vector3(0, -1.5, 0)
 use_collision = true
-size = Vector3(40, 1, 40)
+size = Vector3(40, 3, 40)
 material = SubResource("ground")
+
+[node name="RiverBed" type="CSGBox3D" parent="Navigation/Ground"]
+operation = 2
+position = Vector3(-11, 1, 0)
+size = Vector3(4, 3, 41)
+material = SubResource("floor")
+
+[node name="River" parent="Navigation" instance=ExtResource("17")]
+position = Vector3(-11, -0.1, 0)
+size = Vector2(4, 40)
+
+[node name="RadioCodes" parent="Navigation" instance=ExtResource("9")]
+position = Vector3(-16, 0, 2)
+item = ExtResource("18")
+save_id = &"yard_radio_codes"
 
 [node name="House" type="Node3D" parent="Navigation" groups=["buildings"]]
 position = Vector3(0, 0, -3)
@@ -106,12 +126,6 @@ position = Vector3(4.85, 1.4, 0)
 rotation_degrees = Vector3(0, 90, 0)
 use_collision = true
 size = Vector3(7.4, 2.8, 0.3)
-material = SubResource("wall")
-
-[node name="Window0" type="CSGBox3D" parent="Navigation/House/GroundFloor/WallEast"]
-position = Vector3(0, 0.1, 0)
-operation = 2
-size = Vector3(1.2, 1, 1)
 material = SubResource("wall")
 
 [node name="WallWest" type="CSGBox3D" parent="Navigation/House/GroundFloor" groups=["outer_walls"]]
@@ -172,13 +186,33 @@ items = Array[ExtResource("13")]([ExtResource("12")])
 position = Vector3(-1.5, 2.4, 0)
 light_color = Color(1, 0.86, 0.66, 1)
 light_energy = 1.5
+shadow_enabled = true
 omni_range = 6.0
 
 [node name="StoreroomLamp" type="OmniLight3D" parent="Navigation/House/GroundFloor"]
 position = Vector3(3, 2.4, 0)
 light_color = Color(1, 0.86, 0.66, 1)
 light_energy = 1.5
+shadow_enabled = true
 omni_range = 6.0
+
+[node name="SouthWindow" parent="Navigation/House/GroundFloor" instance=ExtResource("14")]
+position = Vector3(3, 0, 3.85)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="NorthWindow" parent="Navigation/House/GroundFloor" instance=ExtResource("14")]
+position = Vector3(3, 0, -3.85)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="RoofLadder" parent="Navigation/House/GroundFloor" instance=ExtResource("15")]
+position = Vector3(-5.35, 0, -2)
+rotation_degrees = Vector3(0, -90, 0)
+near_end = Vector3(0, 0, 0.5)
+far_end = Vector3(0, 6, -0.85)
+
+[node name="Ivy" parent="Navigation/House/GroundFloor" instance=ExtResource("16")]
+position = Vector3(5.06, 0, 0)
+rotation_degrees = Vector3(0, 90, 0)
 
 [node name="UpperFloor" type="Node3D" parent="Navigation/House"]
 position = Vector3(0, 3, 0)
@@ -289,13 +323,21 @@ save_id = &"house_guard_roster"
 position = Vector3(-1.5, 2.4, 0)
 light_color = Color(1, 0.86, 0.66, 1)
 light_energy = 1.5
+shadow_enabled = true
 omni_range = 6.0
 
 [node name="BedroomLamp" type="OmniLight3D" parent="Navigation/House/UpperFloor"]
 position = Vector3(3, 2.4, 0)
 light_color = Color(1, 0.86, 0.66, 1)
 light_energy = 1.5
+shadow_enabled = true
 omni_range = 6.0
+
+[node name="HatchLadder" parent="Navigation/House/UpperFloor" instance=ExtResource("15")]
+position = Vector3(0.65, 0, 0.5)
+rotation_degrees = Vector3(0, -90, 0)
+near_end = Vector3(0, 0, 0.55)
+far_end = Vector3(0, 3, 1.65)
 
 [node name="Roof" type="Node3D" parent="Navigation/House"]
 position = Vector3(0, 6, 0)
@@ -305,6 +347,12 @@ script = ExtResource("6")
 position = Vector3(0, -0.1, 0)
 use_collision = true
 size = Vector3(10.6, 0.2, 8.6)
+material = SubResource("roof")
+
+[node name="Hatch" type="CSGBox3D" parent="Navigation/House/Roof/Slab"]
+operation = 2
+position = Vector3(0.1, 0, 0.5)
+size = Vector3(1.1, 1, 1.1)
 material = SubResource("roof")
 
 [node name="Operatives" type="Node3D" parent="."]

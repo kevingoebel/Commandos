@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/traversal_link.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1.2, 1, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.88, 0.86, 0.8, 1)
+
+[sub_resource type="BoxMesh" id="bar"]
+material = SubResource("material")
+size = Vector3(1.4, 0.08, 0.44)
+
+[sub_resource type="BoxMesh" id="post"]
+material = SubResource("material")
+size = Vector3(0.08, 1, 0.36)
+
+[node name="Window" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1")
+prompt_text = "Climb through window"
+over_height = 1.05
+focus_height = 1.0
+reach = 0.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("shape")
+
+[node name="Sill" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.98, 0)
+mesh = SubResource("bar")
+
+[node name="Lintel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.02, 0)
+mesh = SubResource("bar")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.6, 1.5, 0)
+mesh = SubResource("post")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.6, 1.5, 0)
+mesh = SubResource("post")
+
+[node name="NavigationLink3D" type="NavigationLink3D" parent="."]
+navigation_layers = 8
+start_position = Vector3(0, 0, 0.8)
+end_position = Vector3(0, 0, -0.8)
+travel_cost = 1000.0
