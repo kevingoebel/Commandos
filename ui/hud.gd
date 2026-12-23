@@ -1,5 +1,8 @@
 extends Control
-## Shows the selected operative and the controls.
+## Shows the selected operative, prompts, short messages, the inventory and the controls.
+
+const NOTICE_SECONDS := 3.0
+const PROMPT_OFFSET := Vector2(20, 20)
 
 @export var player_controller: PlayerController
 
@@ -7,22 +10,51 @@ var _operative: Operative
 
 @onready var _name_label: Label = %NameLabel
 @onready var _stance_label: Label = %StanceLabel
+@onready var _prompt: Control = %Prompt
+@onready var _prompt_label: Label = %PromptLabel
+@onready var _notice: Control = %Notice
+@onready var _notice_label: Label = %NoticeLabel
+@onready var _notice_timer: Timer = %NoticeTimer
+@onready var _inventory_panel: InventoryPanel = %InventoryPanel
 
 
 func _ready() -> void:
 	player_controller.selection_changed.connect(_on_selection_changed)
+	_notice_timer.timeout.connect(_notice.hide)
 	if player_controller.selected:
 		_on_selection_changed(player_controller.selected)
+
+
+func _process(_delta: float) -> void:
+	var target := player_controller.hovered
+	_prompt.visible = target != null
+	if target:
+		_prompt_label.text = target.prompt()
+		_prompt.position = get_local_mouse_position() + PROMPT_OFFSET
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _operative and event.is_action_pressed("toggle_inventory"):
+		_inventory_panel.toggle()
 
 
 func _on_selection_changed(operative: Operative) -> void:
 	if _operative:
 		_operative.crouching_changed.disconnect(_on_crouching_changed)
+		_operative.notice.disconnect(_on_notice)
 	_operative = operative
 	_operative.crouching_changed.connect(_on_crouching_changed)
+	_operative.notice.connect(_on_notice)
 	_name_label.text = operative.data.display_name
 	_on_crouching_changed(operative.crouching)
+	_inventory_panel.show_operative(operative)
 
 
 func _on_crouching_changed(crouching: bool) -> void:
 	_stance_label.text = "Crouching" if crouching else "Standing"
+
+
+func _on_notice(text: String) -> void:
+	_notice_label.text = text
+	_notice.show()
+	_notice_timer.start(NOTICE_SECONDS)

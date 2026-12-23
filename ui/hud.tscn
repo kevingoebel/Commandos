@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/inventory_panel.tscn" id="2"]
 
 [node name="HUD" type="Control"]
 layout_mode = 3
@@ -67,5 +68,66 @@ theme_override_constants/margin_bottom = 12
 [node name="Label" type="Label" parent="ControlsPanel/Margin"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Click: walk or select     Double-click: run     C: crouch     1-6: select
+text = "Click: walk, use or select     Double-click: run     C: crouch     1-6: select     I: inventory
 WASD: move camera     Q / E or middle mouse: rotate     Wheel: zoom     F: find operative"
+
+[node name="InventoryPanel" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -24.0
+offset_right = -24.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="Notice" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 48.0
+offset_bottom = 48.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="Notice"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+mouse_filter = 2
+
+[node name="NoticeLabel" type="Label" parent="Notice/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="NoticeTimer" type="Timer" parent="Notice"]
+unique_name_in_owner = true
+one_shot = true
+
+[node name="Prompt" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="Prompt"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+mouse_filter = 2
+
+[node name="PromptLabel" type="Label" parent="Prompt/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20

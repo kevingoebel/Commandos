@@ -46,7 +46,16 @@ Prefer simple shapes to exact ones.
 ### Buildings
 
 - Make each storey, and the roof, a separate object so the game can hide the floors above the player.
-- Build from modular pieces on a consistent grid. Phase 2 sets the grid size, door sizes and storey height.
+- Make each outer wall a separate object facing outdoors, so the game can hide the ones nearest the camera.
+- Use these sizes, which match the test house:
+
+| Part | Size |
+|---|---|
+| Storey height, floor to floor | 3.0 m |
+| Floor slab | 0.2 m thick |
+| Wall | 2.8 m high, 0.3 m thick |
+| Doorway | 1.3 m wide, 2.2 m high |
+| Stairs | At least 1.4 m wide and no steeper than 40 degrees, with a ramp as collision |
 
 ### Characters
 

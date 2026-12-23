@@ -6,12 +6,17 @@ The design below is approved. Only the parts listed under "What exists now" are 
 
 - `project.godot`: engine settings and layer names
 - `core/main.tscn`: the main scene, which holds the test level, camera, player controller and HUD
-- `core/player_controller.gd`: selection and orders
+- `core/player_controller.gd`: selection, orders and the object under the mouse
+- `core/visible_ray.gd`: ray casts that ignore anything hidden from the player
 - `camera/tactical_camera.gd`: pan, rotate, zoom and keeping out of geometry
-- `actors/operatives/`: the operative scene, `CharacterData` (name and speeds so far) and the Green Beret's data
-- `ui/hud.tscn`: selected operative, stance and controls
-- `levels/test/courtyard.tscn`: the movement test level
-- `tests/`: the test runner, and tests for the project, movement and controls
+- `camera/building_view.gd`: opens the building the selected operative is in
+- `interaction/interactable.gd`: base class for everything an operative can use
+- `inventory/`: `Inventory`, `ItemData` and the items
+- `levels/components/`: `Building`, `Storey`, door, item container and pickup
+- `actors/operatives/`: the operative scene, `CharacterData` (name, speeds and inventory slots so far) and the Green Beret's data
+- `ui/`: the HUD and the inventory panel
+- `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction. The main scene shows the house
+- `tests/`: the test runner, and tests for the project, movement, controls and house
 
 The state machine is added in Phase 3, when operatives first need more than moving and standing still.
 
@@ -54,17 +59,28 @@ Operative / Enemy (CharacterBody3D)
 
 **Orders.** `PlayerController` is the only place that reads gameplay input. It gives orders to the selected operative.
 
-**Navigation.** Doors, ladders, windows and water are links or regions on named navigation layers. A character's abilities set the layers on their `NavigationAgent3D`, so pathfinding only returns routes they can take. After changing level geometry, select the `NavigationRegion3D` and press **Bake NavigationMesh**. When an agent reaches a link, a traversal state takes over until they are across.
+**Navigation.** Doors, ladders, windows and water are links or regions on named navigation layers. A character's abilities set the layers on their `NavigationAgent3D`, so pathfinding only returns routes they can take. After changing level geometry, select the `NavigationRegion3D` and press **Bake NavigationMesh**. When an operative reaches a door link, the door opens and they walk on. Ladders and windows will use traversal states.
 
-**Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it; Phase 2's storey hiding deals with that.
+The mesh allows steps of up to 0.1 m, because that is what a character body can climb. Anything higher needs a ramp as its collision shape, including stairs.
 
-**Interaction.** An `Interactable` component declares its prompt, duration, and required ability or item. Unconscious and dead enemies use the same component.
+**Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it.
+
+**Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Required abilities are added in Phase 3 with the ability system. Unconscious and dead enemies will carry an `Interactable` as a child.
+
+**Doors.** A door cuts a gap in the navigation mesh and bridges it with a link. Locking a door turns the link off, so pathfinding treats it as a wall.
 
 **Perception.** Each enemy checks distance, then angle, then line of sight, several times per second. Checks are staggered between enemies. Noises are events with a position and a radius.
 
 **Combat.** `Health` tracks alive, unconscious and dead. Weapons are data resources, added with the first weapon.
 
-**Buildings.** Each storey is a separate node. Storeys above the active floor are hidden but keep casting shadows, and mouse picking ignores them.
+**Buildings.** To make a building:
+
+1. Add a node with the `Building` script to the `buildings` group, and set its footprint.
+2. Add a `Storey` child per floor, from the ground up, with the roof last. Place each at its floor level.
+3. Put walls, floors, contents and lamps directly under their storey.
+4. Add outer walls to the `outer_walls` group, with +Z pointing outdoors.
+
+Hidden structure keeps casting shadows, so the lighting inside stays right. Mouse picking and the camera ignore it. Contents and actors on hidden storeys are hidden completely.
 
 ## Characters
 
@@ -119,12 +135,13 @@ Objects whose state must be saved have a permanent ID from the day they are intr
 | 8 | A small built-in test runner instead of an add-on | Avoids a dependency |
 | 9 | Operatives pass through each other | They cannot block each other in doorways |
 | 10 | Navigation cells are 0.1 m, not the default 0.25 m | Keeps ordinary doorways passable. Every navigation mesh must use the same size |
+| 11 | Buildings open around the selected operative only | The player learns what is inside by going in |
 
 ## Main risks
 
 | Risk | Plan |
 |---|---|
-| Seeing inside multi-storey buildings | Prototype in Phase 2 |
+| Seeing inside multi-storey buildings | Works in the Phase 2 test house. Inner walls can still block the view from low angles |
 | Amount of character animation | One shared skeleton and animation set |
 | Moving across ladders, windows and doors | Dedicated states, each with a test level |
 | Detection that feels unfair | Visible cones and suspicion, with values in data files |

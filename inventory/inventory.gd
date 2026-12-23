@@ -1,0 +1,35 @@
+class_name Inventory
+extends Node
+## A list of items carried by an operative or stored in a container.
+
+signal changed
+
+@export var items: Array[ItemData] = []
+## Highest number of items. Zero means unlimited.
+@export var capacity := 0
+
+
+func has(item: ItemData) -> bool:
+	return items.has(item)
+
+
+func is_full() -> bool:
+	return capacity > 0 and items.size() >= capacity
+
+
+## Returns false when there is no room.
+func add(item: ItemData) -> bool:
+	if is_full():
+		return false
+	items.append(item)
+	changed.emit()
+	return true
+
+
+## Returns false, and moves nothing, when the item is not here or the other inventory is full.
+func move_to(other: Inventory, item: ItemData) -> bool:
+	if not has(item) or not other.add(item):
+		return false
+	items.erase(item)
+	changed.emit()
+	return true

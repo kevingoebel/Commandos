@@ -8,15 +8,28 @@ const PICK_DISTANCE := 500.0
 const MAX_OPERATIVES := 6
 
 @export var camera: TacticalCamera
-@export_flags_3d_physics var pick_mask := 0b11
+@export_flags_3d_physics var pick_mask := 0b1011
 
 var selected: Operative
+## The object under the mouse, if it can be used.
+var hovered: Interactable
 
 
 func _ready() -> void:
 	select_index(0)
 	if selected:
 		camera.focus_on(selected.global_position)
+
+
+func _process(_delta: float) -> void:
+	if get_viewport().gui_get_hovered_control():
+		hovered = null
+	else:
+		_hover(get_viewport().get_mouse_position())
+
+
+func _hover(screen_position: Vector2) -> void:
+	hovered = _pick(screen_position).get("collider") as Interactable
 
 
 func select(operative: Operative) -> void:
@@ -51,14 +64,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_order_at(click.position, click.double_click)
 
 
-func _order_at(screen_position: Vector2, run: bool) -> void:
+func _pick(screen_position: Vector2) -> Dictionary:
 	var from := camera.project_ray_origin(screen_position)
 	var to := from + camera.project_ray_normal(screen_position) * PICK_DISTANCE
-	var hit := camera.get_world_3d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters3D.create(from, to, pick_mask))
+	return VisibleRay.cast(camera.get_world_3d(), from, to, pick_mask)
+
+
+func _order_at(screen_position: Vector2, run: bool) -> void:
+	var hit := _pick(screen_position)
 	if hit.is_empty():
 		return
 	if hit["collider"] is Operative:
 		select(hit["collider"] as Operative)
+	elif hit["collider"] is Interactable:
+		selected.order_interact(hit["collider"] as Interactable, run)
 	else:
 		selected.order_move(hit["position"], run)

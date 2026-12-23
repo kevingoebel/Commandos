@@ -5,8 +5,8 @@ One phase at a time. A phase is finished when its "done when" is true, its tests
 | Phase | Builds | Done when | Status |
 |---|---|---|---|
 | 0. Foundation | Git, project settings, folders, documents, test runner | Project opens and tests run without errors | Done |
-| 1. Movement | Camera, selection, walk, run, crouch | You can navigate a grey-box courtyard | Ready for playtest |
-| 2. Interaction | Doors, containers, items, inventory, building storeys | You can search a two-storey house | |
+| 1. Movement | Camera, selection, walk, run, crouch | You can navigate a grey-box courtyard | Done |
+| 2. Interaction | Doors, containers, items, inventory, building storeys | You can search a two-storey house | Ready for playtest |
 | 3. Traversal | Ability system, ladders, windows, climbing, swimming | You can enter a building by three routes | |
 | 4. Stealth and AI | Vision, hearing, patrols, all guard states | You can sneak past, distract and escape guards; 50 guards measured | |
 | 5. Combat | Melee, takedowns, damage, carrying and hiding bodies, alarms | Guards react to bodies and alarms | |

@@ -90,6 +90,4 @@ func _clear_distance(wanted: float) -> float:
 
 
 func _cast(from: Vector3, to: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(from, to, collision_mask)
-	query.hit_back_faces = false
-	return get_world_3d().direct_space_state.intersect_ray(query)
+	return VisibleRay.cast(get_world_3d(), from, to, collision_mask, false)

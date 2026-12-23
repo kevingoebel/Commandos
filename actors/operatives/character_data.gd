@@ -8,3 +8,6 @@ extends Resource
 @export var walk_speed := 2.2
 @export var run_speed := 5.0
 @export var crouch_speed := 1.2
+
+@export_group("Equipment")
+@export var inventory_slots := 8

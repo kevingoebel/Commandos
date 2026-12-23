@@ -1,0 +1,58 @@
+class_name Door
+extends Interactable
+## A hinged door. Operatives open it by clicking it, or by walking through.
+##
+## The doorway is a gap in the navigation mesh, bridged by a link that is off while the door is
+## locked. Bake the navigation mesh again after placing or moving a door.
+
+const OPEN_ANGLE := deg_to_rad(100.0)
+const SWING_SECONDS := 0.3
+
+@export var locked := false
+## Item that unlocks the door. Without one, a locked door stays locked.
+@export var key: ItemData
+
+var is_open := false
+
+var _swing: Tween
+
+@onready var _hinge: Node3D = $Hinge
+@onready var _collision: CollisionShape3D = $CollisionShape3D
+@onready var _link: NavigationLink3D = $NavigationLink3D
+@onready var _closed_shape := _hinge.transform.affine_inverse() * _collision.transform
+
+
+func _ready() -> void:
+	_link.enabled = not locked
+
+
+func prompt() -> String:
+	if locked:
+		return "Unlock door"
+	return "Close door" if is_open else "Open door"
+
+
+func interact(operative: Operative) -> void:
+	if locked:
+		if key == null or not operative.inventory.has(key):
+			operative.notice.emit("The door is locked.")
+			return
+		locked = false
+		_link.enabled = true
+		operative.notice.emit("Unlocked with the %s." % key.display_name.to_lower())
+	set_open(not is_open)
+
+
+func set_open(open: bool) -> void:
+	if is_open == open:
+		return
+	is_open = open
+	if _swing:
+		_swing.kill()
+	_swing = create_tween()
+	_swing.tween_method(_set_angle, _hinge.rotation.y, OPEN_ANGLE if open else 0.0, SWING_SECONDS)
+
+
+func _set_angle(angle: float) -> void:
+	_hinge.rotation.y = angle
+	_collision.transform = _hinge.transform * _closed_shape

@@ -2,7 +2,7 @@
 
 A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
 
-**Status:** Phase 1 (movement) is ready to playtest: you can move two operatives around a grey-box courtyard. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Phase 2 (interaction) is ready to playtest: you can search a two-storey house. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 

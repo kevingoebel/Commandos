@@ -19,10 +19,11 @@ Gameplay quality, modular systems and flexible level design come before visual c
 
 | Input | Use |
 |---|---|
-| Click | Walk to a point, or select an operative |
+| Click | Walk to a point, use an object, or select an operative |
 | Double-click | Run. A crouching operative stands up first |
 | C | Crouch or stand |
 | 1 to 6 | Select an operative |
+| I | Open or close the inventory |
 | W A S D or arrow keys | Move the camera |
 | Q / E, or drag with the middle mouse button | Rotate the camera. Dragging also tilts it |
 | Mouse wheel | Zoom |
@@ -39,6 +40,19 @@ Everyone can walk, run, crouch and use basic interactions.
 **Green Beret (first operative):** climbing, swimming, melee combat, stealth takedowns, and carrying and hiding bodies.
 
 The other five are still to be designed.
+
+## Interaction
+
+- Pointing at an object shows what a click will do, such as "Open door".
+- The operative walks to the object and uses it once within reach. Walls block reaching.
+- Doors open when an operative walks through them. A locked door needs its key, and stays unlocked afterwards.
+- Searching a container shows its items next to the operative's own. Clicking an item moves it across. Moving away ends the search.
+- Each operative has a limited number of inventory slots. The Green Beret has eight.
+- The game does not pause while the inventory is open.
+
+## Buildings
+
+A building opens up when the selected operative goes inside: higher storeys and the walls facing the camera disappear. From outside it stays closed, so the player must go in or look through an opening to know what is there.
 
 ## Stealth
 

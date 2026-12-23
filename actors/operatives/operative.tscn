@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://actors/operatives/operative.gd" id="1"]
+[ext_resource type="Script" path="res://inventory/inventory.gd" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 resource_local_to_scene = true
@@ -41,8 +42,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("shape")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+navigation_layers = 3
 path_desired_distance = 0.3
 target_desired_distance = 0.2
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("2")
 
 [node name="Model" type="Node3D" parent="."]
 

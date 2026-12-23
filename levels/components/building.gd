@@ -1,0 +1,48 @@
+class_name Building
+extends Node3D
+## A building made of Storey children, ordered from the ground up. The roof is the last storey.
+
+## Actors this far below a floor already count as standing on it, so stairs switch in time.
+const FLOOR_TOLERANCE := 0.4
+
+## Area covered by the building, on its local X and Z axes.
+@export var footprint := Rect2(-5.0, -5.0, 10.0, 10.0)
+
+## The highest storey being shown.
+var _top_storey := 0
+
+
+## Opens the building up when the viewer is inside it, and closes it otherwise.
+func update_view(viewer: Vector3, to_camera: Vector3) -> void:
+	var storeys := _storeys()
+	var viewer_storey := _storey_at(viewer)
+	_top_storey = storeys.size() - 1 if viewer_storey < 0 else viewer_storey
+	for i in storeys.size():
+		var is_open := i == viewer_storey
+		storeys[i].update_view(i > _top_storey, to_camera if is_open else Vector3.ZERO)
+
+
+## True when the point is on a storey that is currently hidden.
+func hides(point: Vector3) -> bool:
+	return _storey_at(point) > _top_storey
+
+
+## Index of the storey the point is on, or -1 when it is outside.
+func _storey_at(point: Vector3) -> int:
+	var local := to_local(point)
+	if not footprint.has_point(Vector2(local.x, local.z)):
+		return -1
+	var result := -1
+	var storeys := _storeys()
+	for i in storeys.size():
+		if local.y >= storeys[i].position.y - FLOOR_TOLERANCE:
+			result = i
+	return result
+
+
+func _storeys() -> Array[Storey]:
+	var result: Array[Storey] = []
+	for child: Node in get_children():
+		if child is Storey:
+			result.append(child)
+	return result

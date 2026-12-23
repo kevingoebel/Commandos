@@ -1,5 +1,5 @@
 extends Node
-## Mouse and keyboard input in the main scene, sent through the real input path.
+## Mouse and keyboard input, sent through the real input path.
 
 var _camera: TacticalCamera
 var _controller: PlayerController
@@ -91,6 +91,10 @@ func test_low_walls_do_not_move_the_camera() -> void:
 
 func _load_main() -> void:
 	var main: Node = (load("res://core/main.tscn") as PackedScene).instantiate()
+	# These tests rely on the layout of the courtyard, whichever level the main scene shows.
+	var world: Node = main.get_node("World")
+	world.get_child(0).free()
+	world.add_child((load("res://levels/test/courtyard.tscn") as PackedScene).instantiate())
 	add_child(main)
 	_camera = main.get_node("TacticalCamera")
 	_controller = main.get_node("PlayerController")
