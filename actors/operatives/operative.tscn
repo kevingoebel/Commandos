@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://actors/operatives/states/ground_state.gd" id="4"]
 [ext_resource type="Script" path="res://actors/operatives/states/traverse_state.gd" id="5"]
 [ext_resource type="Script" path="res://actors/operatives/states/swim_state.gd" id="6"]
+[ext_resource type="Script" path="res://actors/operatives/states/attack_state.gd" id="7"]
+[ext_resource type="Script" path="res://actors/operatives/states/dead_state.gd" id="8"]
+[ext_resource type="Script" path="res://actors/shared/health.gd" id="9"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 resource_local_to_scene = true
@@ -67,6 +70,15 @@ script = ExtResource("5")
 
 [node name="Swim" type="Node" parent="StateMachine"]
 script = ExtResource("6")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("7")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("8")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("9")
 
 [node name="Model" type="Node3D" parent="."]
 

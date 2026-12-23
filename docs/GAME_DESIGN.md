@@ -19,12 +19,14 @@ Gameplay quality, modular systems and flexible level design come before visual c
 
 | Input | Use |
 |---|---|
-| Click | Walk to a point, use an object, or select an operative |
+| Click | Walk to a point, use an object, attack a guard, pick up a body, or select an operative |
 | Double-click | Run. A crouching operative stands up first |
 | C | Crouch or stand |
 | 1 to 6 | Select an operative |
 | I | Open or close the inventory |
 | T | Whistle (Green Beret) |
+| G | Put down the body being carried |
+| R | Start again, once all operatives are down |
 | V | Show or hide the vision cones of all guards |
 | W A S D or arrow keys | Move the camera |
 | Q / E, or drag with the middle mouse button | Rotate the camera. Dragging also tilts it |
@@ -78,8 +80,7 @@ A building opens up when the selected operative goes inside: higher storeys and 
 - **Suspicion:** builds while a guard can see an operative and fades when they cannot. It builds in a quarter of a second up close and in two seconds at the edge of the cone. Alerted guards are three times as quick.
 - **Signs:** the cone turns from green to yellow to red. A guard shows "?" when suspicious and "!" when alerted.
 - **Calling for help:** a guard who recognises an operative shouts, and guards within 15 m come to search.
-- **Bodies:** a guard who finds a body raises the alert, so bodies are worth hiding.
-- **Alarm:** guards can raise an alarm that affects the whole level.
+- **Bodies and the alarm:** see [Combat](#combat).
 
 ### Guard behaviour
 
@@ -88,10 +89,25 @@ A building opens up when the selected operative goes inside: higher storeys and 
 | Idle / Patrol | Standing guard or following a route |
 | Suspicious | Stops and looks |
 | Investigate | Walks to what was seen or heard |
-| Alert | Warns others and may raise the alarm |
-| Combat | Attacks |
+| Alert | Warns others. Raises the alarm if the cause is a dead body |
+| Combat | Chases and shoots. Raises the alarm after 4 seconds |
 | Search | Checks around the last known position |
 | Return to patrol | Walks back to the route |
+| Held | In the grip of an operative. Notices nothing |
+| Down | Unconscious or dead |
+
+## Combat
+
+Being seen should be dangerous but survivable. Silence is the stronger weapon.
+
+- **Takedown:** attacking a guard who does not see the operative kills him silently in 1 second. It cannot be interrupted, but being shot dead frees the guard.
+- **Fist fight:** attacking a guard who does see the operative takes three punches and knocks him out. It makes some noise, and a new order ends it.
+- **Guards shoot** at up to 9 m, every 1.2 seconds, for 20 of the operative's 100 health. They only fire at what they can see, so cover stops shots. Other guards hear the shots.
+- **Unconscious guards** wake after 60 seconds, or 4 seconds after another guard finds them. They then search for the attacker.
+- **Bodies** are noticed only in the near part of a cone. Carrying one is slow, and rules out running, crouching, climbing and swimming.
+- **Hiding places** such as haystacks hold two bodies. Guards never find them, and unconscious guards do not wake up there.
+- **Alarm:** raised by a guard who finds a dead body, or who has been fighting for 4 seconds. Every guard comes to search, and recognises operatives twice as fast. It ends after 30 seconds without fighting.
+- **Dead operatives** stay where they fell, and the next living operative is selected. When all are down, the player starts again.
 
 ## Missions
 

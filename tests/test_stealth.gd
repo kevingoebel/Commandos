@@ -1,11 +1,5 @@
-extends Node
-## What guards see, hear and do about it. Plays in the courtyard, where a guard is placed per test.
-
-const POST := Vector3(-14, 0, 14)
-
-var _level: Node3D
-var _operative: Operative
-var _guard: Enemy
+extends "res://tests/guard_test.gd"
+## What guards see, hear and do about it.
 
 
 func test_guard_recognises_operative_in_view() -> void:
@@ -127,7 +121,7 @@ func test_guard_chases() -> void:
 	_operative.order_move(Vector3(14, 0, 14))
 	await _wait(300)
 	assert(_state() == "Combat", _state())
-	assert(_guard.global_position.distance_to(_operative.global_position) < _guard.data.attack_range + 1.0)
+	assert(_guard.global_position.distance_to(_operative.global_position) < _guard.data.weapon.attack_range + 1.0)
 
 
 func test_shouting_brings_nearby_guards_only() -> void:
@@ -185,51 +179,6 @@ func test_guards_in_the_stealth_level_stay_on_duty() -> void:
 	for guard: Enemy in guards:
 		if guard.route:
 			assert(guard.states.current == guard.patrol_state, "%s: %s" % [guard.name, guard.states.current.name])
-
-
-## Places the operative and one guard, who looks along +X by default.
-func _start(operative_at: Vector3, guard_at := POST, facing := Vector3.RIGHT) -> void:
-	_level = (load("res://levels/test/courtyard.tscn") as PackedScene).instantiate()
-	add_child(_level)
-	_level.get_node("Operatives/SecondOperative").free()
-	_operative = _level.get_node("Operatives/GreenBeret")
-	_operative.global_position = operative_at
-	_guard = _add_guard(guard_at, facing)
-	await _wait(5)
-
-
-func _add_guard(at: Vector3, facing: Vector3) -> Enemy:
-	var guard: Enemy = (load("res://actors/enemies/enemy.tscn") as PackedScene).instantiate()
-	guard.position = at
-	guard.rotation.y = atan2(facing.x, facing.z)
-	_level.add_child(guard)
-	return guard
-
-
-func _state() -> String:
-	return _guard.states.current.name
-
-
-func _wait(physics_frames: int) -> void:
-	for i in physics_frames:
-		await get_tree().physics_frame
-
-
-func _until_state(state: String, physics_frames: int) -> void:
-	for i in physics_frames:
-		if _state() == state:
-			return
-		await get_tree().physics_frame
-	assert(false, "Still %s" % _state())
-
-
-func _frames_until_recognised() -> int:
-	for i in 600:
-		if _guard.perception.suspicion >= 1.0:
-			return i
-		await get_tree().physics_frame
-	assert(false, "Never recognised")
-	return 0
 
 
 func _visits(route: PatrolRoute) -> bool:

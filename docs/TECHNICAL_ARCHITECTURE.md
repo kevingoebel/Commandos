@@ -7,22 +7,24 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `project.godot`: engine settings and layer names
 - `core/main.tscn`: the main scene, which holds the test level, camera, player controller and HUD
 - `core/player_controller.gd`: selection, orders and the object under the mouse
-- `core/events.gd`: the `Events` autoload, for noises and shouting
+- `core/events.gd`: the `Events` autoload, for noises, shouting and the alarm
 - `core/state.gd`, `core/state_machine.gd`: states for operatives and enemies
-- `abilities/`: `Ability`, with climb, swim and whistle
-- `actors/shared/actor.gd`: movement shared by operatives and enemies
-- `actors/enemies/`: the guard, its eight states and `EnemyData`
-- `stealth/`: `Perception` (sight and hearing) and `VisionCone`
+- `abilities/`: `Ability`, with climb, swim, whistle, fight, silent takedown and carry bodies
+- `actors/shared/actor.gd`: movement and lying down, shared by operatives and enemies
+- `actors/shared/health.gd`: health, and whether someone is active, unconscious or dead
+- `combat/`: `WeaponData`, the rifle and bullet tracers
+- `actors/enemies/`: the guard, its ten states and `EnemyData`
+- `stealth/`: `Perception` (sight and hearing), `VisionCone` and `Alarm`
 - `core/visible_ray.gd`: ray casts that ignore anything hidden from the player
 - `camera/tactical_camera.gd`: pan, rotate, zoom and keeping out of geometry
 - `camera/building_view.gd`: opens the building the selected operative is in
 - `interaction/interactable.gd`: base class for everything an operative can use
 - `inventory/`: `Inventory`, `ItemData` and the items
-- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water and patrol route
+- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route and hiding place
 - `actors/operatives/`: the operative scene, `CharacterData` (name, speeds, inventory slots and abilities so far) and the Green Beret's data
 - `ui/`: the HUD and the inventory panel
-- `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal, and `stealth.tscn`, which adds guards and cover to the house. The main scene shows `stealth.tscn`
-- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal and stealth
+- `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal, and `stealth.tscn`, which adds guards, cover, haystacks and an alarm to the house. The main scene shows `stealth.tscn`
+- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth and combat
 
 ## Folders
 
@@ -69,7 +71,7 @@ Special routes and water have a travel cost of 1000, so ordinary orders avoid th
 
 The mesh allows steps of up to 0.1 m, because that is what a character body can climb. Anything higher needs a ramp as its collision shape, including stairs.
 
-**States.** `StateMachine` runs one child `State` at a time. An operative is on the ground, crossing a `TraversalLink`, or swimming.
+**States.** `StateMachine` runs one child `State` at a time. An operative is on the ground, crossing a `TraversalLink`, swimming, attacking or dead.
 
 **Abilities.** An ability is a scene listed in `CharacterData`. It has an ID, a name and the navigation layers it opens up. Abilities the player triggers, such as the whistle, extend `Ability`, set an input action and override `activate()`.
 
@@ -77,17 +79,21 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it.
 
-**Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Unconscious and dead enemies will carry an `Interactable` as a child.
+**Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Guards carry one as a child, `EnemyInteraction`, which decides between a takedown, a fist fight and picking up the body.
 
 **Doors.** A door cuts a gap in the navigation mesh and bridges it with a link. Locking a door turns the link off, so pathfinding treats it as a wall.
 
 **Perception.** Each enemy checks distance, then angle, then line of sight, ten times per second. Checks are staggered between enemies. Seeing an operative raises suspicion from 0 to 1. Noises are events with a position and a radius.
 
-**Enemy states.** Idle, Patrol and Return are calm states: they turn to Suspicious when suspicion passes 0.35 or a noise is heard. At full suspicion, every state except Alert and Combat turns to Alert. Combat only chases until Phase 5 adds weapons.
+**Enemy states.** Idle, Patrol and Return are calm states: they turn to Suspicious when suspicion passes 0.35 or a noise is heard. At full suspicion, every state except Alert and Combat turns to Alert. Held and Down switch the senses off.
 
 **Placing guards.** Add `enemy.tscn` to a level and turn it to face its post. For a patrol, add a `PatrolRoute` with `PatrolPoint` children and select it as the guard's route. To make another kind of enemy, duplicate `sentry.tres` and change its values.
 
-**Combat.** `Health` tracks alive, unconscious and dead. Weapons are data resources, added with the first weapon.
+**Combat.** `Health` reports damage and going down through signals. It does not know who it belongs to. A guard's weapon is a `WeaponData` resource, chosen in `EnemyData`. Guards aim at a point they can see at that moment, or do not fire.
+
+**Bodies.** Guards who are down join the `bodies` group, which `Perception` checks. While a guard is carried, `carrier` is set and the operative moves the body along. To add a hiding place, put `hiding_place.tscn` in a level under the `NavigationRegion3D` and bake again.
+
+**Alarm.** Add a plain node with the `Alarm` script to a level that should have an alarm. Without one, guards only warn those nearby.
 
 **Buildings.** To make a building:
 
@@ -102,7 +108,7 @@ Hidden structure keeps casting shadows, so the lighting inside stays right. Mous
 
 All operatives share one scene. A `CharacterData` resource holds the name, portrait, model, animations, speeds, health, melee values, abilities and starting equipment.
 
-Each ability is a scene. The HUD lists the abilities of the selected operative. Abilities that take time, such as takedowns, need a way to cancel, which Phase 5 adds.
+Each ability is a scene. The HUD lists the abilities of the selected operative. Abilities that take time have their own operative state, such as `AttackState`, which decides whether new orders may interrupt it.
 
 Rules:
 

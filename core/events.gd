@@ -7,3 +7,5 @@ signal noise_made(position: Vector3, radius: float)
 ## A guard calls for help. The point is where the trouble is.
 @warning_ignore("unused_signal")
 signal guard_shouted(guard: Enemy, point: Vector3)
+@warning_ignore("unused_signal")
+signal alarm_changed(active: bool)

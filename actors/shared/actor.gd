@@ -1,11 +1,14 @@
 @abstract
 class_name Actor
 extends CharacterBody3D
-## Movement shared by operatives and enemies. What they do is decided by their current state.
+## What operatives and enemies have in common: movement and health. What they do is decided by
+## their current state.
 
 const TURN_SPEED := 12.0
 
 @onready var states: StateMachine = $StateMachine
+@onready var health: Health = $Health
+@onready var _model: Node3D = $Model
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 
 
@@ -36,6 +39,20 @@ func walk(direction: Vector3, speed: float, delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	move_and_slide()
+
+
+func is_down() -> bool:
+	return health.condition != Health.Condition.ACTIVE
+
+
+func lie_down() -> void:
+	_model.rotation.x = -PI / 2.0
+	_model.position = Vector3(0.0, 0.35, 0.9)
+
+
+func stand_up() -> void:
+	_model.rotation.x = 0.0
+	_model.position = Vector3.ZERO
 
 
 func _on_link_reached(details: Dictionary) -> void:

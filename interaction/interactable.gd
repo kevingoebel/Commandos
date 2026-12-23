@@ -22,6 +22,7 @@ extends StaticBody3D
 @abstract func interact(operative: Operative) -> void
 
 
-## The point this operative should reach for. Asked once, when the order is given.
+## The point this operative should reach for. Asked when the order is given, and again and
+## again for things that move.
 func focus_point(_operative: Operative) -> Vector3:
 	return global_position + Vector3.UP * focus_height

@@ -5,6 +5,7 @@ extends Node3D
 ## Seeing an operative builds up suspicion, faster when they are close. At 1 they are recognised.
 
 signal heard_noise(point: Vector3)
+signal saw_body(body: Enemy)
 
 const CHECK_SECONDS := 0.1
 ## Physics layers that block sight: world and sight_blockers.
@@ -17,6 +18,8 @@ const LOW_FACTOR := 1.5
 var data: EnemyData
 var suspicion := 0.0
 var sharpness := 1.0
+## Raised during an alarm.
+var alertness := 1.0
 ## The operative in view, or null.
 var target: Operative
 var last_seen := Vector3.ZERO
@@ -29,49 +32,80 @@ func _ready() -> void:
 	Events.noise_made.connect(_on_noise_made)
 
 
+func set_enabled(enabled: bool) -> void:
+	set_physics_process(enabled)
+	target = null
+	suspicion = 0.0
+
+
 func _physics_process(delta: float) -> void:
 	_until_check -= delta
 	if _until_check <= 0.0:
 		_until_check += CHECK_SECONDS
 		_look()
+		_look_for_bodies()
 
 
 func _look() -> void:
 	target = null
 	var quickest := INF
 	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
+		if operative.is_down():
+			continue
 		var seconds := _seconds_to_recognise(operative)
 		if seconds < quickest:
 			quickest = seconds
 			target = operative
 	if target:
 		last_seen = target.global_position
-		suspicion = minf(suspicion + CHECK_SECONDS * sharpness / quickest, 1.0)
+		suspicion = minf(suspicion + CHECK_SECONDS * sharpness * alertness / quickest, 1.0)
 	else:
 		suspicion = maxf(suspicion - CHECK_SECONDS / data.forget_seconds, 0.0)
 
 
+## Bodies on the ground are only noticed in the near part of the cone.
+func _look_for_bodies() -> void:
+	for body: Enemy in get_tree().get_nodes_in_group("bodies"):
+		var point := body.global_position + Vector3.UP * 0.3
+		if not body.discovered and body.carrier == null \
+				and _is_in_cone(point, data.vision_range * data.near_part) \
+				and not _is_blocked(point, SIGHT_MASK):
+			saw_body.emit(body)
+
+
 ## Returns INF when the operative cannot be seen.
 func _seconds_to_recognise(operative: Operative) -> float:
-	var offset := operative.head_position() - global_position
-	var flat := Vector3(offset.x, 0.0, offset.z)
-	var distance := flat.length()
 	var is_low := operative.is_low()
-	if distance > data.vision_range * (data.near_part if is_low else 1.0):
+	var max_distance := data.vision_range * (data.near_part if is_low else 1.0)
+	if not _is_in_cone(operative.head_position(), max_distance):
 		return INF
-	if flat.angle_to(global_basis.z) > deg_to_rad(data.vision_angle_degrees / 2.0):
+	if visible_point(operative) == Vector3.INF:
 		return INF
-	if absf(atan2(offset.y, distance)) > MAX_ELEVATION:
-		return INF
-	if _is_blocked(operative.head_position(), SIGHT_MASK) \
-			and _is_blocked(operative.chest_position(), SIGHT_MASK):
-		return INF
+	var distance := global_position.distance_to(operative.head_position())
 	var seconds := lerpf(data.recognise_seconds_near, data.recognise_seconds_far,
-			distance / data.vision_range)
+			minf(distance / data.vision_range, 1.0))
 	return seconds * LOW_FACTOR if is_low else seconds
 
 
+func _is_in_cone(point: Vector3, max_distance: float) -> bool:
+	var offset := point - global_position
+	var flat := Vector3(offset.x, 0.0, offset.z)
+	return flat.length() <= max_distance \
+			and flat.angle_to(global_basis.z) <= deg_to_rad(data.vision_angle_degrees / 2.0) \
+			and absf(atan2(offset.y, flat.length())) <= MAX_ELEVATION
+
+
+## The part of the operative that is not behind cover, or INF when all of them is.
+func visible_point(operative: Operative) -> Vector3:
+	for point: Vector3 in [operative.chest_position(), operative.head_position()]:
+		if not _is_blocked(point, SIGHT_MASK):
+			return point
+	return Vector3.INF
+
+
 func _on_noise_made(point: Vector3, radius: float) -> void:
+	if not is_physics_processing():
+		return
 	var reach := radius * data.hearing
 	var distance := global_position.distance_to(point)
 	if distance > reach:

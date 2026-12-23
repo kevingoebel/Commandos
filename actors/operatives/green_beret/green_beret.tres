@@ -4,8 +4,11 @@
 [ext_resource type="PackedScene" path="res://abilities/climb/climb.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://abilities/swim/swim.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://abilities/whistle/whistle.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://abilities/melee/melee.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://abilities/takedown/takedown.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://abilities/carry_bodies/carry_bodies.tscn" id="7"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Green Beret"
-abilities = Array[PackedScene]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+abilities = Array[PackedScene]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])

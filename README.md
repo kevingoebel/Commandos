@@ -2,7 +2,7 @@
 
 A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
 
-**Status:** Phase 4 (stealth and AI) is ready to playtest: you can sneak past, distract and escape guards around a two-storey house. Guards cannot hurt you yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Phase 5 (combat) is ready to playtest: you can silence guards, hide their bodies, and be shot. There are no mission objectives yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 

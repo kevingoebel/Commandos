@@ -125,7 +125,7 @@ func test_abilities_come_from_character_data() -> void:
 	assert(_operative.has_ability(&"climb") and _operative.has_ability(&"swim"))
 	assert(not _second_operative().has_ability(&"climb"))
 	var label: Label = _main.get_node("UI/HUD").get_node("%AbilitiesLabel")
-	assert(label.text == "Climb walls, Swim, Whistle (T)" and label.visible)
+	assert(label.text == "Climb walls, Swim, Whistle (T), Fight, Silent takedown, Carry bodies" and label.visible)
 	_controller.select(_second_operative())
 	assert(not label.visible)
 

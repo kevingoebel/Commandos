@@ -26,7 +26,10 @@ func _process(delta: float) -> void:
 	if _until_update > 0.0 or not is_visible_in_tree():
 		return
 	_until_update = UPDATE_SECONDS
-	_draw_cone()
+	if enemy.states.current is HelplessState:
+		_mesh.clear_surfaces()
+	else:
+		_draw_cone()
 
 
 func _draw_cone() -> void:

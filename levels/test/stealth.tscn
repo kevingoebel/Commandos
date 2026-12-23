@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://actors/enemies/enemy.tscn" id="3"]
 [ext_resource type="Script" path="res://levels/components/patrol_route.gd" id="4"]
 [ext_resource type="Script" path="res://levels/components/patrol_point.gd" id="5"]
+[ext_resource type="PackedScene" path="res://levels/components/hiding_place.tscn" id="6"]
+[ext_resource type="Script" path="res://stealth/alarm.gd" id="7"]
 [ext_resource type="NavigationMesh" path="res://levels/test/stealth_navmesh.tres" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="crate"]
@@ -67,6 +69,14 @@ position = Vector3(1, 0.6, 15)
 use_collision = true
 size = Vector3(1.4, 1.2, 1.4)
 material = SubResource("crate")
+
+[node name="HaystackSouth" parent="Navigation" instance=ExtResource("6")]
+position = Vector3(17, 0, 8)
+save_id = &"yard_haystack_south"
+
+[node name="HaystackNorth" parent="Navigation" instance=ExtResource("6")]
+position = Vector3(-5, 0, -14)
+save_id = &"yard_haystack_north"
 
 [node name="GreenBeret" parent="Operatives" index="0"]
 position = Vector3(16, 0, 17)
@@ -135,19 +145,25 @@ wait_seconds = 4
 [node name="Enemies" type="Node3D" parent="."]
 
 [node name="HouseGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+save_id = &"guard_house"
 position = Vector3(8, 0, 4)
 rotation_degrees = Vector3(0, 180, 0)
 route = NodePath("../../Routes/AroundHouse")
 
 [node name="YardGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+save_id = &"guard_yard"
 position = Vector3(-6, 0, 12)
 rotation_degrees = Vector3(0, 90, 0)
 route = NodePath("../../Routes/SouthYard")
 
 [node name="IndoorGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+save_id = &"guard_indoor"
 position = Vector3(-1, 0, -1)
 route = NodePath("../../Routes/InsideHouse")
 
 [node name="RiverGuard" parent="Enemies" instance=ExtResource("3")]
+save_id = &"guard_river"
 position = Vector3(-16, 0, -3)
 
+[node name="Alarm" type="Node" parent="."]
+script = ExtResource("7")

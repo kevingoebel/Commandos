@@ -3,11 +3,14 @@ extends OperativeState
 ## Standing, crouching, walking and running.
 
 const STEP_SECONDS := 0.4
+const CARRY_HEIGHT := 1.3
 
 var _until_step := 0.0
 
 
 func stance() -> String:
+	if operative.carrying:
+		return "Carrying a body"
 	return "Crouching" if operative.crouching else "Standing"
 
 
@@ -26,6 +29,9 @@ func physics_update(delta: float) -> void:
 		return
 
 	operative.walk(direction, operative.ground_speed(), delta)
+	if operative.carrying:
+		operative.carrying.global_transform = \
+				operative.global_transform.translated(Vector3.UP * CARRY_HEIGHT)
 	operative.face(direction, delta)
 	if direction:
 		_make_footsteps(delta)

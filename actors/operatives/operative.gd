@@ -14,6 +14,7 @@ const CHEST_HEIGHT := 1.0
 const WORLD_LAYER := 1
 ## Navigation layers that need no climbing or swimming: walk and door.
 const WALKING_LAYERS := 0b11
+const CARRYING_SPEED_FACTOR := 0.7
 
 @export var data: CharacterData
 
@@ -35,17 +36,22 @@ var searching: ItemContainer:
 		searching = value
 		searching_changed.emit()
 
+## The guard on this operative's shoulders, if any.
+var carrying: Enemy
+
 var _target: Interactable
 var _target_point := Vector3.ZERO
 var _visible_height := STANDING_HEIGHT
+var _navigation_layers := 0
 
 @onready var inventory: Inventory = $Inventory
 @onready var abilities: Node = $Abilities
 @onready var ground_state: GroundState = $StateMachine/Ground
 @onready var traverse_state: TraverseState = $StateMachine/Traverse
 @onready var swim_state: SwimState = $StateMachine/Swim
+@onready var attack_state: AttackState = $StateMachine/Attack
+@onready var dead_state: DeadState = $StateMachine/Dead
 @onready var _collision: CollisionShape3D = $CollisionShape3D
-@onready var _model: Node3D = $Model
 @onready var _selection_ring: Node3D = $SelectionRing
 
 
@@ -56,7 +62,9 @@ func _ready() -> void:
 		var ability: Ability = scene.instantiate()
 		abilities.add_child(ability)
 		_agent.navigation_layers |= ability.navigation_layers
+	_navigation_layers = _agent.navigation_layers
 	states.changed.connect(stance_changed.emit)
+	health.went_down.connect(_on_went_down)
 
 
 ## Walks or runs to the closest reachable point. Running makes a crouching operative stand up.
@@ -67,13 +75,15 @@ func order_move(destination: Vector3, run := false) -> void:
 
 ## Goes to the object and uses it as soon as it is within reach.
 func order_interact(target: Interactable, run := false) -> void:
+	if is_down():
+		return
 	_target = target
 	_target_point = target.focus_point(self)
 	_move_to(_target_point, run)
 
 
 func toggle_crouch() -> void:
-	if states.current == ground_state:
+	if states.current == ground_state and not carrying:
 		crouching = not crouching
 
 
@@ -129,7 +139,30 @@ func traverse(link: TraversalLink, entry: Vector3, exit_point: Vector3) -> void:
 ## True when there is nothing left to do.
 func is_idle() -> bool:
 	# Asking the agent while climbing would make it plan a route from the middle of the wall.
-	return states.current != traverse_state and _target == null and _agent.is_navigation_finished()
+	return states.current != traverse_state and states.current != attack_state \
+			and _target == null and _agent.is_navigation_finished()
+
+
+## Lifts a body. Carrying is slow, and leaves no hands free for climbing or swimming.
+func pick_up(body: Enemy) -> void:
+	crouching = false
+	running = false
+	carrying = body
+	body.carrier = self
+	_agent.navigation_layers = WALKING_LAYERS
+	stance_changed.emit()
+
+
+## Lays the body down where the operative stands, and returns it.
+func put_down() -> Enemy:
+	var body := carrying
+	if body:
+		carrying = null
+		body.carrier = null
+		body.global_position = global_position
+		_agent.navigation_layers = _navigation_layers
+		stance_changed.emit()
+	return body
 
 
 func show_selected(selected: bool) -> void:
@@ -139,6 +172,8 @@ func show_selected(selected: bool) -> void:
 # --- Used by the states ---
 
 func ground_speed() -> float:
+	if carrying:
+		return data.walk_speed * CARRYING_SPEED_FACTOR
 	if crouching:
 		return data.crouch_speed
 	return data.run_speed if running else data.walk_speed
@@ -176,6 +211,8 @@ func update_interaction() -> void:
 	if not is_instance_valid(_target):
 		_target = null
 		return
+	if _target is EnemyInteraction:
+		_follow_target()
 	if _can_reach(_target):
 		var target := _target
 		order_move(global_position, running)
@@ -183,6 +220,12 @@ func update_interaction() -> void:
 	elif _agent.is_navigation_finished():
 		_target = null
 		notice.emit("I can't reach that.")
+
+
+func _follow_target() -> void:
+	_target_point = _target.focus_point(self)
+	if _agent.target_position.distance_to(_target_point) > 0.5:
+		_agent.target_position = _target_point
 
 
 func _can_reach(target: Interactable) -> bool:
@@ -196,7 +239,12 @@ func _can_reach(target: Interactable) -> bool:
 
 
 func _move_to(destination: Vector3, run: bool) -> void:
+	if is_down():
+		return
 	searching = null
+	run = run and not carrying
+	if states.current == attack_state and attack_state.can_be_interrupted():
+		states.change_to(ground_state)
 	if run:
 		crouching = false
 	running = run
@@ -208,3 +256,10 @@ func _on_link_reached(details: Dictionary) -> void:
 	var link := (details["owner"] as Node).get_parent() as TraversalLink
 	if link:
 		traverse_state.start(link, details["link_entry_position"], details["link_exit_position"])
+
+
+func _on_went_down() -> void:
+	put_down()
+	_target = null
+	searching = null
+	states.change_to(dead_state)

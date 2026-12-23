@@ -3,6 +3,7 @@ extends Node
 ## Turns player input into orders for the selected operative.
 
 signal selection_changed(operative: Operative)
+signal all_operatives_down
 
 const PICK_DISTANCE := 500.0
 const MAX_OPERATIVES := 6
@@ -18,6 +19,8 @@ var _vision_cones_shown := true
 
 
 func _ready() -> void:
+	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
+		operative.health.went_down.connect(_on_operative_down)
 	select_index(0)
 	if selected:
 		camera.focus_on(selected.global_position)
@@ -35,7 +38,7 @@ func _hover(screen_position: Vector2) -> void:
 
 
 func select(operative: Operative) -> void:
-	if operative == selected:
+	if operative == selected or operative.is_down():
 		return
 	if selected:
 		selected.show_selected(false)
@@ -59,16 +62,33 @@ func _unhandled_input(event: InputEvent) -> void:
 			select_index(i)
 	if not selected:
 		return
+	if selected.is_down():
+		# Only possible when nobody is left.
+		if event.is_action_pressed("restart"):
+			get_tree().reload_current_scene()
+		return
 	for ability: Ability in selected.abilities.get_children():
 		if ability.input_action and event.is_action_pressed(ability.input_action):
 			ability.activate(selected)
 	if event.is_action_pressed("toggle_crouch"):
 		selected.toggle_crouch()
+	elif event.is_action_pressed("drop_body"):
+		selected.put_down()
 	elif event.is_action_pressed("camera_focus"):
 		camera.focus_on(selected.global_position)
 	elif event is InputEventMouseButton and event.is_action_pressed("order"):
 		var click := event as InputEventMouseButton
 		_order_at(click.position, click.double_click)
+
+
+func _on_operative_down() -> void:
+	if not selected.is_down():
+		return
+	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
+		if not operative.is_down():
+			select(operative)
+			return
+	all_operatives_down.emit()
 
 
 func _show_vision_cones(shown: bool) -> void:

@@ -1,18 +1,21 @@
 class_name CombatState
 extends EnemyState
-## Chasing an operative and keeping them in sight.
-##
-## shortcut: guards close in and aim but do no damage, until weapons and health exist in Phase 5.
+## Chasing and shooting an operative. A guard who keeps this up long enough raises the alarm.
 
 ## Guards keep running this long to where they last saw the operative.
 const GIVE_UP_SECONDS := 4.0
+## Time for the player to silence the guard.
+const ALARM_SECONDS := 4.0
+const AIM_SECONDS := 0.6
 
 var _unseen := 0.0
+var _until_shot := 0.0
 
 
 func enter() -> void:
 	super()
 	_unseen = 0.0
+	_until_shot = AIM_SECONDS
 
 
 func react() -> bool:
@@ -20,12 +23,18 @@ func react() -> bool:
 
 
 func update(delta: float) -> void:
+	if elapsed >= ALARM_SECONDS:
+		enemy.raise_alarm(enemy.point_of_interest)
+	_until_shot -= delta
 	if enemy.perception.target:
 		_unseen = 0.0
 		enemy.point_of_interest = enemy.perception.last_seen
-		if enemy.global_position.distance_to(enemy.point_of_interest) <= enemy.data.attack_range:
+		if enemy.global_position.distance_to(enemy.point_of_interest) <= enemy.data.weapon.attack_range:
 			enemy.stand_still(delta)
 			enemy.face_point(enemy.point_of_interest, delta)
+			if _until_shot <= 0.0:
+				_until_shot = enemy.data.weapon.seconds_between_attacks
+				enemy.shoot(enemy.perception.target)
 			return
 	else:
 		_unseen += delta

@@ -11,6 +11,9 @@ var _operative: Operative
 @onready var _name_label: Label = %NameLabel
 @onready var _stance_label: Label = %StanceLabel
 @onready var _abilities_label: Label = %AbilitiesLabel
+@onready var _health_bar: ProgressBar = %HealthBar
+@onready var _alarm: Control = %Alarm
+@onready var _failed: Control = %Failed
 @onready var _prompt: Control = %Prompt
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _notice: Control = %Notice
@@ -21,6 +24,8 @@ var _operative: Operative
 
 func _ready() -> void:
 	player_controller.selection_changed.connect(_on_selection_changed)
+	player_controller.all_operatives_down.connect(_failed.show)
+	Events.alarm_changed.connect(_alarm.set_visible)
 	_notice_timer.timeout.connect(_notice.hide)
 	if player_controller.selected:
 		_on_selection_changed(player_controller.selected)
@@ -43,17 +48,25 @@ func _on_selection_changed(operative: Operative) -> void:
 	if _operative:
 		_operative.stance_changed.disconnect(_on_stance_changed)
 		_operative.notice.disconnect(_on_notice)
+		_operative.health.changed.disconnect(_on_health_changed)
 	_operative = operative
 	_operative.stance_changed.connect(_on_stance_changed)
 	_operative.notice.connect(_on_notice)
+	_operative.health.changed.connect(_on_health_changed)
 	_name_label.text = operative.data.display_name
 	_on_stance_changed()
+	_on_health_changed()
 	_show_abilities()
 	_inventory_panel.show_operative(operative)
 
 
 func _on_stance_changed() -> void:
 	_stance_label.text = _operative.stance()
+
+
+func _on_health_changed() -> void:
+	_health_bar.max_value = _operative.health.maximum
+	_health_bar.value = _operative.health.current
 
 
 func _show_abilities() -> void:

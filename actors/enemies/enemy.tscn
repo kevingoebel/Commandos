@@ -13,6 +13,10 @@
 [ext_resource type="Script" path="res://actors/enemies/states/combat_state.gd" id="s_combat"]
 [ext_resource type="Script" path="res://actors/enemies/states/search_state.gd" id="s_search"]
 [ext_resource type="Script" path="res://actors/enemies/states/return_state.gd" id="s_return"]
+[ext_resource type="Script" path="res://actors/enemies/states/held_state.gd" id="s_held"]
+[ext_resource type="Script" path="res://actors/enemies/states/down_state.gd" id="s_down"]
+[ext_resource type="Script" path="res://actors/shared/health.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_interaction.gd" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -87,6 +91,15 @@ script = ExtResource("s_search")
 [node name="Return" type="Node" parent="StateMachine"]
 script = ExtResource("s_return")
 
+[node name="Held" type="Node" parent="StateMachine"]
+script = ExtResource("s_held")
+
+[node name="Down" type="Node" parent="StateMachine"]
+script = ExtResource("s_down")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("6")
+
 [node name="Model" type="Node3D" parent="."]
 
 [node name="Body" type="MeshInstance3D" parent="Model"]
@@ -96,6 +109,16 @@ mesh = SubResource("body_mesh")
 [node name="Face" type="MeshInstance3D" parent="Model"]
 position = Vector3(0, 1.55, 0.27)
 mesh = SubResource("face_mesh")
+
+[node name="Interaction" type="StaticBody3D" parent="Model"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("7")
+reach = 1.3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Interaction"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("shape")
 
 [node name="Indicator" type="Label3D" parent="."]
 position = Vector3(0, 2.3, 0)

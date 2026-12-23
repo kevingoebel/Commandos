@@ -4,6 +4,8 @@ extends Resource
 
 @export var display_name := ""
 
+@export var weapon: WeaponData
+
 @export_group("Movement speed (m/s)")
 @export var walk_speed := 1.6
 @export var run_speed := 4.2
@@ -24,7 +26,6 @@ extends Resource
 @export var hearing := 1.0
 
 @export_group("Reactions")
-@export var attack_range := 7.0
 ## Other guards within this distance come to help.
 @export var shout_range := 15.0
 @export var search_seconds := 15.0

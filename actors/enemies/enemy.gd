@@ -5,9 +5,17 @@ extends Actor
 @export var data: EnemyData
 ## Route to patrol. Without one, the guard stands at its starting position.
 @export var route: PatrolRoute
+## Permanent and unique within a level. Saved games use it, so never change it after release.
+@export var save_id: StringName
 
 ## Where the last interesting thing was seen or heard.
 var point_of_interest := Vector3.ZERO
+
+## The operative carrying this guard, if any.
+var carrier: Operative
+var hidden_away := false
+## True once another guard has seen this one lying down.
+var discovered := false
 
 var _destination := Vector3.INF
 
@@ -16,10 +24,13 @@ var _destination := Vector3.INF
 @onready var patrol_state: PatrolState = $StateMachine/Patrol
 @onready var suspicious_state: EnemyState = $StateMachine/Suspicious
 @onready var investigate_state: EnemyState = $StateMachine/Investigate
-@onready var alert_state: EnemyState = $StateMachine/Alert
+@onready var alert_state: AlertState = $StateMachine/Alert
 @onready var combat_state: EnemyState = $StateMachine/Combat
 @onready var search_state: EnemyState = $StateMachine/Search
 @onready var return_state: EnemyState = $StateMachine/Return
+@onready var held_state: EnemyState = $StateMachine/Held
+@onready var down_state: EnemyState = $StateMachine/Down
+@onready var interaction: EnemyInteraction = $Model/Interaction
 @onready var _indicator: Label3D = $Indicator
 @onready var _home := global_transform
 
@@ -28,6 +39,9 @@ func _ready() -> void:
 	super()
 	perception.data = data
 	perception.heard_noise.connect(_on_heard_noise)
+	perception.saw_body.connect(_on_saw_body)
+	health.hurt.connect(_on_hurt)
+	health.went_down.connect(func() -> void: states.change_to(down_state))
 	states.changed.connect(_on_state_changed)
 	Events.guard_shouted.connect(_on_guard_shouted)
 	if route:
@@ -80,8 +94,50 @@ func duty_direction() -> Vector3:
 	return _home.basis.z
 
 
+## True when this guard currently sees the operative, so they cannot be taken by surprise.
+func is_watching(operative: Operative) -> bool:
+	return perception.target == operative
+
+
+func shoot(operative: Operative) -> void:
+	var muzzle := perception.global_position
+	var aim := perception.visible_point(operative)
+	# The operative may have reached cover since the last look.
+	if aim == Vector3.INF:
+		return
+	Tracer.spawn(get_parent(), muzzle, aim)
+	Events.noise_made.emit(muzzle, data.weapon.noise)
+	operative.health.take_damage(data.weapon.damage, global_position)
+
+
+## Sends every guard in the level to the point.
+func raise_alarm(point: Vector3) -> void:
+	get_tree().call_group("alarm", "raise", point)
+
+
+func hide_away() -> void:
+	hidden_away = true
+	_model.visible = false
+	remove_from_group("bodies")
+
+
 func _on_heard_noise(point: Vector3) -> void:
 	(states.current as EnemyState).hear(point)
+
+
+func _on_saw_body(body: Enemy) -> void:
+	if (states.current as EnemyState).is_hostile():
+		return
+	body.discovered = true
+	point_of_interest = body.global_position
+	alert_state.found_body = body
+	states.change_to(alert_state)
+
+
+func _on_hurt(from: Vector3) -> void:
+	point_of_interest = from
+	if not (states.current as EnemyState).is_hostile():
+		states.change_to(alert_state)
 
 
 func _on_guard_shouted(guard: Enemy, point: Vector3) -> void:
