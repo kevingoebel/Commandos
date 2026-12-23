@@ -34,7 +34,7 @@ func _process(_delta: float) -> void:
 	var target := player_controller.hovered
 	_prompt.visible = target != null
 	if target:
-		_prompt_label.text = target.prompt()
+		_prompt_label.text = target.prompt(_operative)
 		_prompt.position = get_local_mouse_position() + PROMPT_OFFSET
 
 
@@ -55,12 +55,12 @@ func _on_selection_changed(operative: Operative) -> void:
 	_name_label.text = operative.data.display_name
 	_on_stance_changed()
 	_on_health_changed()
-	_show_abilities()
 	_inventory_panel.show_operative(operative)
 
 
 func _on_stance_changed() -> void:
 	_stance_label.text = _operative.stance()
+	_show_abilities()
 
 
 func _on_health_changed() -> void:

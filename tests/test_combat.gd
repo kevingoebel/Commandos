@@ -226,7 +226,7 @@ func test_clicking_a_guard_attacks_him() -> void:
 	controller.set_process(false)
 	controller._hover(controller.camera.unproject_position(guard.global_position + Vector3.UP))
 	assert(controller.hovered == guard.interaction)
-	assert(controller.hovered.prompt() == "Attack")
+	assert(controller.hovered.prompt(controller.selected) == "Attack")
 
 
 func _add_alarm() -> Alarm:

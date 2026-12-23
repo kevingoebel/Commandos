@@ -28,7 +28,7 @@ func _ready() -> void:
 	_update()
 
 
-func prompt() -> String:
+func prompt(_operative: Operative) -> String:
 	return prompt_text
 
 

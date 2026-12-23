@@ -14,8 +14,9 @@ extends StaticBody3D
 @export var reach := 1.5
 
 
-## Short text shown next to the mouse, such as "Open door".
-@abstract func prompt() -> String
+## Short text shown next to the mouse, such as "Open door". It says what a click will do for
+## this operative.
+@abstract func prompt(_operative: Operative) -> String
 
 
 ## Called once, when the operative is within reach.

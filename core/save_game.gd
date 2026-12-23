@@ -5,7 +5,7 @@ extends RefCounted
 ## Every node with a save_id looks after its own state, in save_state() and load_state().
 
 ## Raise this when old files can no longer be read.
-const VERSION := 1
+const VERSION := 2
 
 ## Tests use a file of their own, so they never touch the player's.
 static var path := "user://quicksave.save"

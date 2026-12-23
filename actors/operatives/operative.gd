@@ -61,6 +61,7 @@ var _navigation_layers := 0
 
 func _ready() -> void:
 	super()
+	set_clothes(data.clothes_colour)
 	inventory.capacity = data.inventory_slots
 	for scene: PackedScene in data.abilities:
 		var ability: Ability = scene.instantiate()
@@ -97,7 +98,14 @@ func stance() -> String:
 
 
 func has_ability(id: StringName) -> bool:
-	return abilities.get_children().any(func(ability: Ability) -> bool: return ability.id == id)
+	return get_ability(id) != null
+
+
+func get_ability(id: StringName) -> Ability:
+	for ability: Ability in abilities.get_children():
+		if ability.id == id:
+			return ability
+	return null
 
 
 ## True when this operative's abilities allow a route on the given navigation layers.
@@ -170,7 +178,16 @@ func put_down() -> Enemy:
 	return body
 
 
+func set_clothes(colour: Color) -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	(_model.get_node("Body") as MeshInstance3D).material_override = material
+
+
 func save_state() -> Dictionary:
+	var ability_states := {}
+	for ability: Ability in abilities.get_children():
+		ability_states[ability.id] = ability.save_state()
 	return {
 		"position": global_position,
 		"rotation": rotation.y,
@@ -178,6 +195,7 @@ func save_state() -> Dictionary:
 		"condition": health.condition,
 		"crouching": crouching,
 		"items": inventory.save_state(),
+		"abilities": ability_states,
 		"carrying": carrying.save_id if carrying else &"",
 	}
 
@@ -189,6 +207,9 @@ func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
 	reset_physics_interpolation()
 	inventory.load_state(state["items"])
 	crouching = state["crouching"]
+	for ability: Ability in abilities.get_children():
+		if state["abilities"].has(ability.id):
+			ability.load_state(state["abilities"][ability.id], self)
 	if state["carrying"]:
 		pick_up(nodes[state["carrying"]] as Enemy)
 	health.restore(state["health"], state["condition"])

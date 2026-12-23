@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://inventory/item_data.gd" id="13"]
 [ext_resource type="Resource" path="res://inventory/items/radio_codes.tres" id="14"]
 [ext_resource type="NavigationMesh" path="res://levels/mission_01/mission_01_navmesh.tres" id="15"]
+[ext_resource type="Resource" path="res://actors/operatives/spy/spy.tres" id="16"]
 
 [sub_resource type="StandardMaterial3D" id="ground"]
 albedo_color = Color(0.36, 0.4, 0.3, 1)
@@ -220,6 +221,10 @@ position = Vector3(-18, 0, -24)
 [node name="GreenBeret" parent="Operatives" instance=ExtResource("11")]
 position = Vector3(26, 0, 27)
 data = ExtResource("12")
+
+[node name="Spy" parent="Operatives" instance=ExtResource("11")]
+position = Vector3(27.5, 0, 25.5)
+data = ExtResource("16")
 
 [node name="Routes" type="Node3D" parent="."]
 

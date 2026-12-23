@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://actors/enemies/states/combat_state.gd" id="s_combat"]
 [ext_resource type="Script" path="res://actors/enemies/states/search_state.gd" id="s_search"]
 [ext_resource type="Script" path="res://actors/enemies/states/return_state.gd" id="s_return"]
+[ext_resource type="Script" path="res://actors/enemies/states/talking_state.gd" id="s_talking"]
 [ext_resource type="Script" path="res://actors/enemies/states/held_state.gd" id="s_held"]
 [ext_resource type="Script" path="res://actors/enemies/states/down_state.gd" id="s_down"]
 [ext_resource type="Script" path="res://actors/shared/health.gd" id="6"]
@@ -90,6 +91,9 @@ script = ExtResource("s_search")
 
 [node name="Return" type="Node" parent="StateMachine"]
 script = ExtResource("s_return")
+
+[node name="Talking" type="Node" parent="StateMachine"]
+script = ExtResource("s_talking")
 
 [node name="Held" type="Node" parent="StateMachine"]
 script = ExtResource("s_held")

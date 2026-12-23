@@ -24,6 +24,8 @@ var alertness := 1.0
 var target: Operative
 var last_seen := Vector3.ZERO
 
+@onready var guard: Enemy = owner
+
 # Spreads the checks of many guards over different frames.
 var _until_check := randf() * CHECK_SECONDS
 
@@ -50,7 +52,7 @@ func _look() -> void:
 	target = null
 	var quickest := INF
 	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
-		if operative.is_down():
+		if operative.is_down() or guard.is_fooled_by(operative):
 			continue
 		var seconds := _seconds_to_recognise(operative)
 		if seconds < quickest:

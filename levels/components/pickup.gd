@@ -5,7 +5,7 @@ extends Interactable
 @export var item: ItemData
 
 
-func prompt() -> String:
+func prompt(_operative: Operative) -> String:
 	return "Take %s" % item.display_name.to_lower()
 
 

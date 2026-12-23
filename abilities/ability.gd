@@ -13,3 +13,17 @@ extends Node
 
 func activate(_operative: Operative) -> void:
 	pass
+
+
+## True when this ability keeps the guard from recognising the operative in plain sight.
+func fools(_operative: Operative, _guard: Enemy) -> bool:
+	return false
+
+
+## What a saved game must remember. Extend both for abilities that change.
+func save_state() -> Dictionary:
+	return {}
+
+
+func load_state(_state: Dictionary, _operative: Operative) -> void:
+	pass

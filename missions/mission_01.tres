@@ -33,7 +33,7 @@ briefing = "Occupied France, May 1943. From a farmhouse by the river, a German r
 
 The set is on the upper floor. It needs its antenna on the roof, and power from a generator in the barn. Put any of them out of action. The day's codes are kept in the locked storeroom, and London would like to have them.
 
-You land in the field to the south-east. A boat is waiting on the west bank, to the north."
+The Green Beret and the Spy land in the field to the south-east. A boat is waiting on the west bank, to the north. Neither of them leaves without the other."
 level = "res://levels/mission_01/mission_01.tscn"
 camera_bounds = Rect2(-29, -29, 58, 58)
 objectives = Array[ExtResource("2")]([SubResource("silence"), SubResource("escape"), SubResource("codes"), SubResource("quiet")])

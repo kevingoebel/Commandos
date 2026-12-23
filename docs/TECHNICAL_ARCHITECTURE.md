@@ -12,11 +12,11 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `core/player_controller.gd`: selection, orders and the object under the mouse
 - `core/events.gd`: the `Events` autoload, for noises, shouting, the alarm and messages to the player
 - `core/state.gd`, `core/state_machine.gd`: states for operatives and enemies
-- `abilities/`: `Ability`, with climb, swim, whistle, fight, silent takedown and carry bodies
+- `abilities/`: `Ability`, with climb, swim, whistle, fight, silent takedown, carry bodies, disguise and distract guards
 - `actors/shared/actor.gd`: movement and lying down, shared by operatives and enemies
 - `actors/shared/health.gd`: health, and whether someone is active, unconscious or dead
 - `combat/`: `WeaponData`, the rifle and bullet tracers
-- `actors/enemies/`: the guard, its ten states and `EnemyData`
+- `actors/enemies/`: the guard, its eleven states and `EnemyData`
 - `stealth/`: `Perception` (sight and hearing), `VisionCone` and `Alarm`
 - `core/visible_ray.gd`: ray casts that ignore anything hidden from the player
 - `camera/tactical_camera.gd`: pan, rotate, zoom and keeping out of geometry
@@ -26,10 +26,10 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, sabotage point and extraction zone
 - `levels/buildings/`: the farmhouse and the barn, which levels can share
 - `levels/mission_01/`: the first mission's level
-- `actors/operatives/`: the operative scene, `CharacterData` (ID, name, speeds, inventory slots and abilities so far) and the Green Beret's data
+- `actors/operatives/`: the operative scene, `CharacterData` (ID, name, clothes, speeds, inventory slots and abilities so far) and the data of the Green Beret and the Spy
 - `ui/`: the briefing, HUD, inventory panel, objective list and mission menu
 - `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal, and `stealth.tscn`, which adds guards, cover, haystacks and an alarm to the house
-- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, the mission and saving
+- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, the Spy, the mission and saving
 
 ## Folders
 
@@ -79,13 +79,13 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **States.** `StateMachine` runs one child `State` at a time. An operative is on the ground, crossing a `TraversalLink`, swimming, attacking or dead.
 
-**Abilities.** An ability is a scene listed in `CharacterData`. It has an ID, a name and the navigation layers it opens up. Abilities the player triggers, such as the whistle, extend `Ability`, set an input action and override `activate()`.
+**Abilities.** An ability is a scene listed in `CharacterData`. It has an ID, a name and the navigation layers it opens up. Abilities the player triggers, such as the whistle, extend `Ability`, set an input action and override `activate()`. An ability can also hide its operative from guards in plain sight, with `fools()`, and remember its state in saved games.
 
 **Water.** `Water` is a rectangle with its own navigation region. It must lie at most 0.2 m below its banks, or the two meshes do not join. Swimming ignores collisions, so do not put obstacles in the water yet.
 
 **Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it.
 
-**Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Guards carry one as a child, `EnemyInteraction`, which decides between a takedown, a fist fight and picking up the body.
+**Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Guards carry one as a child, `EnemyInteraction`, which decides what a click does from the abilities of the operative: attack, talk, pick up the body or take its uniform.
 
 **Doors.** A door cuts a gap in the navigation mesh and bridges it with a link. Locking a door turns the link off, so pathfinding treats it as a wall.
 
@@ -119,7 +119,7 @@ Each ability is a scene. The HUD lists the abilities of the selected operative. 
 Rules:
 
 - No code checks which character it is dealing with. It checks for an ability, such as `climb`.
-- Adding a character means one data file plus any new abilities.
+- Adding a character means one data file plus any new abilities. The Spy was added this way. What was missing was added for every character: a clothes colour, and saving the state of abilities.
 
 ## Missions and levels
 

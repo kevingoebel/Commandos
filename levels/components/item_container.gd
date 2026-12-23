@@ -7,7 +7,7 @@ extends Interactable
 @onready var inventory: Inventory = $Inventory
 
 
-func prompt() -> String:
+func prompt(_operative: Operative) -> String:
 	return "Search %s" % display_name
 
 

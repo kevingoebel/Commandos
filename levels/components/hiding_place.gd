@@ -8,7 +8,7 @@ extends Interactable
 var bodies: Array[Enemy] = []
 
 
-func prompt() -> String:
+func prompt(_operative: Operative) -> String:
 	return "Hide a body in the %s" % display_name
 
 

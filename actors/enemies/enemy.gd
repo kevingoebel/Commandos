@@ -16,6 +16,7 @@ var carrier: Operative
 var hidden_away := false
 ## True once another guard has seen this one lying down.
 var discovered := false
+var uniform_taken := false
 
 var _destination := Vector3.INF
 
@@ -28,6 +29,7 @@ var _destination := Vector3.INF
 @onready var combat_state: EnemyState = $StateMachine/Combat
 @onready var search_state: EnemyState = $StateMachine/Search
 @onready var return_state: EnemyState = $StateMachine/Return
+@onready var talking_state: TalkingState = $StateMachine/Talking
 @onready var held_state: EnemyState = $StateMachine/Held
 @onready var down_state: DownState = $StateMachine/Down
 @onready var interaction: EnemyInteraction = $Model/Interaction
@@ -99,6 +101,24 @@ func is_watching(operative: Operative) -> bool:
 	return perception.target == operative
 
 
+## True when a disguise keeps this guard from recognising the operative.
+func is_fooled_by(operative: Operative) -> bool:
+	return operative.abilities.get_children().any(
+			func(ability: Ability) -> bool: return ability.fools(operative, self))
+
+
+func talk_to(operative: Operative) -> void:
+	talking_state.partner = operative
+	states.change_to(talking_state)
+
+
+func lose_uniform() -> void:
+	uniform_taken = true
+	var underwear := StandardMaterial3D.new()
+	underwear.albedo_color = Color(0.85, 0.83, 0.78)
+	(_model.get_node("Body") as MeshInstance3D).material_override = underwear
+
+
 func shoot(operative: Operative) -> void:
 	var muzzle := perception.global_position
 	var aim := perception.visible_point(operative)
@@ -136,6 +156,7 @@ func save_state() -> Dictionary:
 		"patrol_index": patrol_state.index,
 		"wakes_in": down_state.wakes_in,
 		"discovered": discovered,
+		"uniform_taken": uniform_taken,
 		"found_body": body.save_id if body else &"",
 	}
 
@@ -147,6 +168,8 @@ func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
 	patrol_state.index = state["patrol_index"]
 	point_of_interest = state["point_of_interest"]
 	discovered = state["discovered"]
+	if state["uniform_taken"]:
+		lose_uniform()
 	alert_state.found_body = nodes.get(state["found_body"])
 	health.restore(state["health"], state["condition"])
 	if is_down():

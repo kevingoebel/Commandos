@@ -1,12 +1,15 @@
 class_name EnemyInteraction
 extends Interactable
-## Lets operatives attack a guard, or pick him up when he is down.
+## What operatives can do with a guard. It depends on their abilities, and on whether the guard
+## is down.
 
 @onready var enemy: Enemy = owner
 
 
-func prompt() -> String:
-	return "Pick up body" if enemy.is_down() else "Attack"
+func prompt(operative: Operative) -> String:
+	if enemy.is_down():
+		return "Take uniform" if _wants_uniform(operative) else "Pick up body"
+	return "Talk to guard" if _prefers_talking(operative) else "Attack"
 
 
 func focus_point(_operative: Operative) -> Vector3:
@@ -17,13 +20,38 @@ func interact(operative: Operative) -> void:
 	if operative.carrying:
 		operative.notice.emit("My hands are full.")
 	elif enemy.is_down():
-		if operative.has_ability(&"carry_bodies"):
-			operative.pick_up(enemy)
+		_handle_body(operative)
+	elif _prefers_talking(operative):
+		if enemy.is_fooled_by(operative):
+			enemy.talk_to(operative)
 		else:
-			operative.notice.emit("I can't carry him.")
+			operative.notice.emit("I need a uniform, and a guard who isn't on edge.")
 	elif operative.has_ability(&"takedown") and not enemy.is_watching(operative):
 		operative.attack_state.start(enemy, true)
 	elif operative.has_ability(&"melee"):
 		operative.attack_state.start(enemy, false)
 	else:
 		operative.notice.emit("I can't fight him.")
+
+
+func _handle_body(operative: Operative) -> void:
+	if _wants_uniform(operative):
+		if enemy.uniform_taken:
+			operative.notice.emit("Someone has already taken his uniform.")
+		else:
+			enemy.lose_uniform()
+			(operative.get_ability(&"disguise") as Disguise).put_on(operative)
+	elif operative.has_ability(&"carry_bodies"):
+		operative.pick_up(enemy)
+	else:
+		operative.notice.emit("I can't carry him.")
+
+
+func _wants_uniform(operative: Operative) -> bool:
+	var disguise := operative.get_ability(&"disguise") as Disguise
+	return disguise != null and not disguise.worn
+
+
+## Operatives who can fight never talk.
+func _prefers_talking(operative: Operative) -> bool:
+	return operative.has_ability(&"distract") and not operative.has_ability(&"melee")

@@ -10,14 +10,19 @@ One phase at a time. A phase is finished when its "done when" is true, its tests
 | 3. Traversal | Ability system, ladders, windows, climbing, swimming | You can enter a building by three routes | Done |
 | 4. Stealth and AI | Vision, hearing, patrols, all guard states | You can sneak past, distract and escape guards; 50 guards measured | Done |
 | 5. Combat | Melee, takedowns, damage, carrying and hiding bodies, alarms | Guards react to bodies and alarms | Done |
-| 6. First mission | Objectives, success and failure, transitions, pause menu, save and load | One mission is winnable in at least three ways | Ready for playtest |
-| 7. Second operative | One new character | They work without changes to the base character code | |
-| 8. Production | Art, audio, more missions and operatives | Planned with the designer | |
+| 6. First mission | Objectives, success and failure, transitions, pause menu, save and load | One mission is winnable in at least three ways | Done |
+| 7. Second operative | One new character | They work without changes to the base character code | Done |
+| 8. Sound | Footsteps, shots, alarm, guard voices, ambience, volume | You can play by ear: every noise guards react to is audible | |
+| 9. Characters | Models and animations for operatives and guards | Every state of an operative or guard is recognisable by its movement | |
+| 10. Environment | Buildings, terrain, props, lighting | The first mission has no placeholder boxes left | |
+| 11. More missions | Planned with the designer | | |
+| 12. More operatives | The other four, one at a time | | |
+| 13. Release | Settings, balancing, slower computers, final title | | |
 
 ## Needed from the designer
 
 | Before | Needed |
 |---|---|
-| Phase 7 | Approval of, or changes to, the proposed first mission |
-| Phase 7 | What happens when one of several operatives dies |
-| Phase 7 | Which operative comes second, and their abilities |
+| Phase 11 | Approval of, or changes to, the proposed first mission and the Spy |
+| Phase 11 | What happens when one of several operatives dies |
+| Phase 11 | How many missions there will be, and their settings |

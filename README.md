@@ -2,7 +2,7 @@
 
 A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
 
-**Status:** Phase 6 (first mission) is ready to playtest: silence a German radio station and escape by boat. Graphics are placeholders and there is no sound yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Phase 7 (second operative) is ready to playtest: a Green Beret and a Spy silence a German radio station and escape by boat. Graphics are placeholders and there is no sound yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 

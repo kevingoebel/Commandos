@@ -26,7 +26,7 @@ func _ready() -> void:
 	_link.enabled = not locked
 
 
-func prompt() -> String:
+func prompt(_operative: Operative) -> String:
 	if locked:
 		return "Unlock door"
 	return "Close door" if is_open else "Open door"

@@ -19,7 +19,7 @@ Gameplay quality, modular systems and flexible level design come before visual c
 
 | Input | Use |
 |---|---|
-| Click | Walk to a point, use an object, attack a guard, pick up a body, or select an operative |
+| Click | Walk to a point, use an object, attack or talk to a guard, pick up a body or take its uniform, or select an operative |
 | Double-click | Run. A crouching operative stands up first |
 | C | Crouch or stand |
 | 1 to 6 | Select an operative |
@@ -44,7 +44,15 @@ Everyone can walk, run, crouch, use objects, climb ladders and climb through win
 
 **Green Beret (first operative):** climbing walls, swimming, whistling to distract guards, melee combat, stealth takedowns, and carrying and hiding bodies.
 
-The other five are still to be designed.
+**Spy (second operative, proposal):** disguise and distraction. Treads softly, but cannot fight, carry bodies, climb walls or swim.
+
+- **Disguise:** the Spy takes the uniform of a guard who is dead or unconscious, so someone else must deal with that guard first. Each guard has one uniform.
+- A uniform fools guards while the Spy stands or walks. Crouching, running and climbing give the Spy away.
+- Guards who are searching or fighting are not fooled, and nobody is during an alarm.
+- **Distraction:** in uniform, the Spy can talk to a guard. The guard looks at the Spy until the Spy walks away, but still notices others in view. That is the moment for the Green Beret to come from behind.
+- Guards do not yet object when they see someone in uniform sabotage something.
+
+The other four are still to be designed.
 
 ## Interaction
 
@@ -94,6 +102,7 @@ A building opens up when the selected operative goes inside: higher storeys and 
 | Alert | Warns others. Raises the alarm if the cause is a dead body |
 | Combat | Chases and shoots. Raises the alarm after 4 seconds |
 | Search | Checks around the last known position |
+| Talking | Looks at an operative in uniform. Shows "..." |
 | Return to patrol | Walks back to the route |
 | Held | In the grip of an operative. Notices nothing |
 | Down | Unconscious or dead |
@@ -122,7 +131,7 @@ The first mission must be winnable in at least three clearly different ways.
 
 ### Mission 1: Operation Nightjar (proposal)
 
-Occupied France, May 1943. A radio station in a farmhouse reports Allied aircraft, and has to fall silent before tonight's bombers cross the coast. Six guards protect it.
+Occupied France, May 1943. A radio station in a farmhouse reports Allied aircraft, and has to fall silent before tonight's bombers cross the coast. Six guards protect it. The Green Beret and the Spy go in, and both must reach the boat if both are alive.
 
 | Objective | Kind |
 |---|---|
@@ -149,7 +158,8 @@ Selected operative, health, abilities, inventory, interaction prompts, objective
 
 ## Open questions
 
-- Who are the other five operatives?
+- Is the Spy right as the second operative?
+- Who are the other four operatives?
 - Is the proposed first mission right?
 - What happens when one operative dies: does the mission fail, or continue without them? For now it continues.
 - What is the final title? "Commandos" is an existing game series, so a public release needs a different name.

@@ -6,6 +6,7 @@ const MISSION := "res://missions/mission_01.tres"
 var _main: Node
 var _level: Node
 var _operative: Operative
+var _spy: Operative
 
 
 func test_win_by_smashing_the_radio() -> void:
@@ -23,6 +24,9 @@ func test_win_by_wrecking_the_generator() -> void:
 func test_leaving_too_early_does_not_win() -> void:
 	await _start(true)
 	_operative.global_position = _exit()
+	await _wait(5)
+	assert(not MissionManager.facts.has(&"escaped"), "Nobody is left behind")
+	_spy.global_position = _exit()
 	await _wait(5)
 	assert(MissionManager.facts.has(&"escaped"))
 	assert(MissionManager.status == MissionManager.Status.RUNNING)
@@ -77,6 +81,8 @@ func test_a_required_objective_can_fail_the_mission() -> void:
 func test_death_opens_the_menu() -> void:
 	await _start(true)
 	var menu: Control = _main.get_node("UI/MissionMenu")
+	_spy.health.kill()
+	assert(MissionManager.status == MissionManager.Status.RUNNING)
 	_operative.health.kill()
 	assert(MissionManager.status == MissionManager.Status.LOST)
 	assert(not menu.visible, "First show what happened")
@@ -133,6 +139,7 @@ func _win_with(point_path: String) -> void:
 	assert(point.done)
 	assert(_objectives_text().begins_with("[x]"))
 	assert(MissionManager.status == MissionManager.Status.RUNNING)
+	_spy.order_move(_exit(), true)
 	_operative.order_move(_exit(), true)
 	await _until(func() -> bool: return MissionManager.status == MissionManager.Status.WON)
 
@@ -143,6 +150,7 @@ func _start(without_guards := false) -> void:
 	add_child(_main)
 	_level = _main.get_node("World/Level")
 	_operative = _level.get_node("Operatives/GreenBeret")
+	_spy = _level.get_node("Operatives/Spy")
 	if without_guards:
 		for guard: Node in get_tree().get_nodes_in_group("enemies"):
 			guard.free()

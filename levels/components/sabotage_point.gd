@@ -21,7 +21,7 @@ var done := false:
 		($Light as Node3D).visible = not done
 
 
-func prompt() -> String:
+func prompt(_operative: Operative) -> String:
 	return action
 
 
