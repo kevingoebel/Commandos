@@ -8,6 +8,7 @@ const ALERTNESS := 2.0
 
 @export var quiet_seconds := 30.0
 
+var save_id := &"alarm"
 var active := false
 
 var _quiet_for := 0.0
@@ -42,3 +43,13 @@ func _set_active(value: bool) -> void:
 	for guard: Enemy in get_tree().get_nodes_in_group("enemies"):
 		guard.perception.alertness = ALERTNESS if active else 1.0
 	Events.alarm_changed.emit(active)
+
+
+func save_state() -> Dictionary:
+	return {"active": active, "quiet_for": _quiet_for}
+
+
+func load_state(state: Dictionary, _nodes: Dictionary[StringName, Node]) -> void:
+	_quiet_for = state["quiet_for"]
+	if state["active"]:
+		_set_active(true)

@@ -3,9 +3,13 @@ extends SceneTree
 ## A test fails if it logs any engine or script error, so plain assert() is enough.
 ##
 ## godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
+##
+## Add "-- combat house" to run only the files with these words in their names.
 
 const TEST_DIR := "res://tests/"
 const TIMEOUT_SECONDS := 60.0
+## The level used by tests that load the main scene.
+const TEST_MISSION := "res://levels/test/stealth_mission.tres"
 
 
 class ErrorCounter extends Logger:
@@ -36,11 +40,16 @@ func _run() -> void:
 	OS.add_logger(errors)
 	# Autoloads and the root window are only ready after the first frame.
 	await process_frame
+	var mission_manager := root.get_node("MissionManager")
+	(load("res://core/save_game.gd") as GDScript).set("path", "user://test.save")
+	var words := OS.get_cmdline_user_args()
 
 	var passed := 0
 	var failed := 0
 	for file: String in ResourceLoader.list_directory(TEST_DIR):
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
+			continue
+		if words and not Array(words).any(func(word: String) -> bool: return file.contains(word)):
 			continue
 		var errors_before_load := errors.count
 		var script: GDScript = load(TEST_DIR + file)
@@ -53,6 +62,8 @@ func _run() -> void:
 			if not method_name.begins_with("test_"):
 				continue
 			var test: Node = script.new()
+			mission_manager.set("mission", load(TEST_MISSION))
+			mission_manager.call("begin")
 			root.add_child(test)
 			var errors_before := errors.count
 			await test.call(method_name)

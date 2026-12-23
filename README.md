@@ -2,7 +2,7 @@
 
 A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
 
-**Status:** Phase 5 (combat) is ready to playtest: you can silence guards, hide their bodies, and be shot. There are no mission objectives yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Phase 6 (first mission) is ready to playtest: silence a German radio station and escape by boat. Graphics are placeholders and there is no sound yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 
@@ -21,6 +21,8 @@ From the project folder, using the Godot console executable:
 ```
 godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
 ```
+
+Add `-- combat house` to run only the test files with those words in their names.
 
 `--fixed-fps 60` runs game time as fast as the computer allows. The exit code is 0 when everything passes and 1 otherwise. On a fresh clone, run `godot --headless --path . --import` once first.
 

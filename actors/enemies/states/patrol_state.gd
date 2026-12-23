@@ -2,12 +2,13 @@ class_name PatrolState
 extends CalmState
 ## Walking a route, with stops.
 
-var _index := 0
+## Counts the points visited. See PatrolRoute.point().
+var index := 0
 var _waited := 0.0
 
 
 func current_point() -> PatrolPoint:
-	return enemy.route.point(_index)
+	return enemy.route.point(index)
 
 
 func update(delta: float) -> void:
@@ -22,4 +23,4 @@ func update(delta: float) -> void:
 	_waited += delta
 	if _waited >= point.wait_seconds:
 		_waited = 0.0
-		_index += 1
+		index += 1

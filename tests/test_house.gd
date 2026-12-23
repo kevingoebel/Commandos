@@ -96,7 +96,7 @@ func test_reloading_the_level_restores_items() -> void:
 
 func test_storeys_open_around_the_selected_operative() -> void:
 	await _load_main()
-	var second: Operative = _main.get_node("World/House/Operatives/SecondOperative")
+	var second: Operative = _main.get_node("World/Level/Operatives/SecondOperative")
 	second.global_position = BEDROOM
 	await _wait(5)
 	assert(_is_shown("Roof/Slab") and _is_shown("GroundFloor/WallSouth"), "Closed from outside")

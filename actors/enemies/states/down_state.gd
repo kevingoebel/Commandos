@@ -7,12 +7,12 @@ const UNCONSCIOUS_SECONDS := 60.0
 const FOUND_SECONDS := 4.0
 const WAKE_HEALTH := 50.0
 
-var _wakes_in := 0.0
+var wakes_in := 0.0
 
 
 func enter() -> void:
 	super()
-	_wakes_in = UNCONSCIOUS_SECONDS
+	wakes_in = UNCONSCIOUS_SECONDS
 	enemy.lie_down()
 	enemy.add_to_group("bodies")
 
@@ -30,10 +30,10 @@ func update(delta: float) -> void:
 	enemy.stand_still(delta)
 	if enemy.health.condition != Health.Condition.UNCONSCIOUS:
 		return
-	_wakes_in -= delta
+	wakes_in -= delta
 	if enemy.discovered:
-		_wakes_in = minf(_wakes_in, FOUND_SECONDS)
-	if _wakes_in <= 0.0:
+		wakes_in = minf(wakes_in, FOUND_SECONDS)
+	if wakes_in <= 0.0:
 		enemy.health.wake_up(WAKE_HEALTH)
 		enemy.point_of_interest = enemy.global_position
 		enemy.states.change_to(enemy.alert_state)

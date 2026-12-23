@@ -5,9 +5,12 @@ The design below is approved. Only the parts listed under "What exists now" are 
 ## What exists now
 
 - `project.godot`: engine settings and layer names
-- `core/main.tscn`: the main scene, which holds the test level, camera, player controller and HUD
+- `ui/briefing.tscn`: the first screen, which introduces the current mission
+- `core/main.tscn`, `core/main.gd`: the scene during a mission. It loads the level and holds the camera, player controller, HUD and menu
+- `core/save_game.gd`: writes a running mission to a file and puts it back
+- `missions/`: the `MissionManager` autoload, `MissionData`, `ObjectiveData` and the first mission
 - `core/player_controller.gd`: selection, orders and the object under the mouse
-- `core/events.gd`: the `Events` autoload, for noises, shouting and the alarm
+- `core/events.gd`: the `Events` autoload, for noises, shouting, the alarm and messages to the player
 - `core/state.gd`, `core/state_machine.gd`: states for operatives and enemies
 - `abilities/`: `Ability`, with climb, swim, whistle, fight, silent takedown and carry bodies
 - `actors/shared/actor.gd`: movement and lying down, shared by operatives and enemies
@@ -20,11 +23,13 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `camera/building_view.gd`: opens the building the selected operative is in
 - `interaction/interactable.gd`: base class for everything an operative can use
 - `inventory/`: `Inventory`, `ItemData` and the items
-- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route and hiding place
-- `actors/operatives/`: the operative scene, `CharacterData` (name, speeds, inventory slots and abilities so far) and the Green Beret's data
-- `ui/`: the HUD and the inventory panel
-- `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal, and `stealth.tscn`, which adds guards, cover, haystacks and an alarm to the house. The main scene shows `stealth.tscn`
-- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth and combat
+- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, sabotage point and extraction zone
+- `levels/buildings/`: the farmhouse and the barn, which levels can share
+- `levels/mission_01/`: the first mission's level
+- `actors/operatives/`: the operative scene, `CharacterData` (ID, name, speeds, inventory slots and abilities so far) and the Green Beret's data
+- `ui/`: the briefing, HUD, inventory panel, objective list and mission menu
+- `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal, and `stealth.tscn`, which adds guards, cover, haystacks and an alarm to the house
+- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, the mission and saving
 
 ## Folders
 
@@ -38,6 +43,7 @@ Code is grouped by feature: a system's scenes, scripts and resources sit togethe
 | `abilities/` | One folder per ability |
 | `camera/`, `interaction/`, `stealth/`, `combat/`, `inventory/`, `missions/`, `ui/` | One system each |
 | `levels/components/` | Reusable level parts: doors, ladders, storeys, patrol routes, spawns |
+| `levels/buildings/` | Buildings shared by levels |
 | `levels/test/` | One small test level per system |
 | `levels/mission_01/` | The first mission |
 | `assets/` | Imported models, textures, materials and audio |
@@ -67,7 +73,7 @@ Operative / Enemy (CharacterBody3D)
 
 **Navigation.** Doors, ladders, windows and water are links or regions on named navigation layers. A character's abilities set the layers on their `NavigationAgent3D`, so pathfinding only returns routes they can take. After changing level geometry, select the `NavigationRegion3D` and press **Bake NavigationMesh**. When an operative reaches a door link, the door opens and they walk on. Ladders, windows and climbable walls are `TraversalLink`s: a state moves the operative along fixed points until they are across.
 
-Special routes and water have a travel cost of 1000, so ordinary orders avoid them when any normal route exists. Use travel cost for this, because the enter cost of a link has no effect in Godot 4.8.
+Special routes and water have a travel cost of 1000, so ordinary orders avoid them when any normal route exists. Use travel cost for this, because the enter cost of a link has no effect in Godot 4.8. Water becomes cheap while someone swims in it, so swimmers can cross to either bank.
 
 The mesh allows steps of up to 0.1 m, because that is what a character body can climb. Anything higher needs a ramp as its collision shape, including stairs.
 
@@ -117,11 +123,24 @@ Rules:
 
 ## Missions and levels
 
-A `MissionData` resource holds the briefing, level, available operatives, objectives, failure conditions and next mission.
+A `MissionData` resource holds the title, briefing, level, camera bounds, objectives and next mission. The operatives are placed in the level.
 
-Objectives wait for a **fact**, such as `radio_disabled`. Anything in the level can set that fact, so new solutions need no change to the mission.
+Objectives wait for a **fact**, such as `radio_disabled`. Anything in the level can set that fact, so new solutions need no change to the mission. These set facts today:
 
-Objects whose state must be saved have a permanent ID from the day they are introduced.
+- `SabotagePoint`: when used
+- `ItemData`: when an operative takes the item
+- `ExtractionZone`: while every living operative is inside
+- the alarm: `alarm_raised`
+
+An objective can be optional, and can be something to **avoid**. A required objective to avoid is how a mission gets a failure condition. A mission also fails when all operatives are down.
+
+To make a mission:
+
+1. Build a level in `levels/mission_<number>/`, with its operatives, and bake its navigation mesh.
+2. Create a `MissionData` resource in `missions/` that points to the level.
+3. Set it as the next mission of the one before.
+
+**Saving.** Every node with a `save_id` looks after its own state in `save_state()` and `load_state()`. Loading starts the level afresh and then restores each node. IDs are permanent and unique within a level, and a test checks that. After a change that old files cannot survive, raise `SaveGame.VERSION`; old files are then ignored.
 
 ## Layers
 

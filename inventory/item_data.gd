@@ -4,3 +4,5 @@ extends Resource
 
 @export var display_name := ""
 @export_multiline var description := ""
+## Becomes true when an operative takes the item, for objectives such as stealing plans.
+@export var fact: StringName

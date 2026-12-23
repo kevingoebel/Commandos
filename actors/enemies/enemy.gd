@@ -29,7 +29,7 @@ var _destination := Vector3.INF
 @onready var search_state: EnemyState = $StateMachine/Search
 @onready var return_state: EnemyState = $StateMachine/Return
 @onready var held_state: EnemyState = $StateMachine/Held
-@onready var down_state: EnemyState = $StateMachine/Down
+@onready var down_state: DownState = $StateMachine/Down
 @onready var interaction: EnemyInteraction = $Model/Interaction
 @onready var _indicator: Label3D = $Indicator
 @onready var _home := global_transform
@@ -119,6 +119,42 @@ func hide_away() -> void:
 	hidden_away = true
 	_model.visible = false
 	remove_from_group("bodies")
+
+
+func save_state() -> Dictionary:
+	var state := states.current as EnemyState
+	var body := alert_state.found_body
+	return {
+		"position": global_position,
+		"rotation": rotation.y,
+		"health": health.current,
+		"condition": health.condition,
+		"state": state.name,
+		"elapsed": state.elapsed,
+		"point_of_interest": point_of_interest,
+		"suspicion": perception.suspicion,
+		"patrol_index": patrol_state.index,
+		"wakes_in": down_state.wakes_in,
+		"discovered": discovered,
+		"found_body": body.save_id if body else &"",
+	}
+
+
+func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
+	global_position = state["position"]
+	rotation.y = state["rotation"]
+	reset_physics_interpolation()
+	patrol_state.index = state["patrol_index"]
+	point_of_interest = state["point_of_interest"]
+	discovered = state["discovered"]
+	alert_state.found_body = nodes.get(state["found_body"])
+	health.restore(state["health"], state["condition"])
+	if is_down():
+		down_state.wakes_in = state["wakes_in"]
+		return
+	states.change_to(states.get_node(NodePath(state["state"])) as EnemyState)
+	(states.current as EnemyState).elapsed = state["elapsed"]
+	perception.suspicion = state["suspicion"]
 
 
 func _on_heard_noise(point: Vector3) -> void:

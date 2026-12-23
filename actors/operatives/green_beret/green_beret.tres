@@ -10,5 +10,6 @@
 
 [resource]
 script = ExtResource("1")
+id = &"green_beret"
 display_name = "Green Beret"
 abilities = Array[PackedScene]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])

@@ -6,3 +6,4 @@
 script = ExtResource("1")
 display_name = "Radio codes"
 description = "Today's codes for the enemy radio."
+fact = &"codes_stolen"

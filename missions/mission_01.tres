@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://missions/mission_data.gd" id="1"]
+[ext_resource type="Script" path="res://missions/objective_data.gd" id="2"]
+
+[sub_resource type="Resource" id="silence"]
+script = ExtResource("2")
+description = "Silence the radio station"
+fact = &"radio_disabled"
+
+[sub_resource type="Resource" id="escape"]
+script = ExtResource("2")
+description = "Reach the boat on the west bank"
+fact = &"escaped"
+
+[sub_resource type="Resource" id="codes"]
+script = ExtResource("2")
+description = "Steal the radio codes"
+fact = &"codes_stolen"
+optional = true
+
+[sub_resource type="Resource" id="quiet"]
+script = ExtResource("2")
+description = "Finish without raising the alarm"
+fact = &"alarm_raised"
+optional = true
+avoid = true
+
+[resource]
+script = ExtResource("1")
+title = "Operation Nightjar"
+briefing = "Occupied France, May 1943. From a farmhouse by the river, a German radio station reports every Allied aircraft that crosses the coast. Tonight the bombers must get through unseen.
+
+The set is on the upper floor. It needs its antenna on the roof, and power from a generator in the barn. Put any of them out of action. The day's codes are kept in the locked storeroom, and London would like to have them.
+
+You land in the field to the south-east. A boat is waiting on the west bank, to the north."
+level = "res://levels/mission_01/mission_01.tscn"
+camera_bounds = Rect2(-29, -29, 58, 58)
+objectives = Array[ExtResource("2")]([SubResource("silence"), SubResource("escape"), SubResource("codes"), SubResource("quiet")])

@@ -26,7 +26,8 @@ Gameplay quality, modular systems and flexible level design come before visual c
 | I | Open or close the inventory |
 | T | Whistle (Green Beret) |
 | G | Put down the body being carried |
-| R | Start again, once all operatives are down |
+| Esc | Pause menu |
+| F5 / F9 | Quicksave / load the quicksave |
 | V | Show or hide the vision cones of all guards |
 | W A S D or arrow keys | Move the camera |
 | Q / E, or drag with the middle mouse button | Rotate the camera. Dragging also tilts it |
@@ -66,6 +67,7 @@ The other five are still to be designed.
 
 - Clicking a ladder, window or climbable wall always uses it, starting from the end that is the shortest walk away.
 - An ordinary move order prefers doors and stairs, however long the walk. It uses another route only when there is no other way. The player therefore decides when to take a risk.
+- To cross a river instead of using a bridge, click in the water first, then on the far bank.
 - A climb cannot be interrupted. A new order is carried out afterwards.
 - Swimming operatives cannot crouch, but can pick up things within reach.
 
@@ -107,15 +109,35 @@ Being seen should be dangerous but survivable. Silence is the stronger weapon.
 - **Bodies** are noticed only in the near part of a cone. Carrying one is slow, and rules out running, crouching, climbing and swimming.
 - **Hiding places** such as haystacks hold two bodies. Guards never find them, and unconscious guards do not wake up there.
 - **Alarm:** raised by a guard who finds a dead body, or who has been fighting for 4 seconds. Every guard comes to search, and recognises operatives twice as fast. It ends after 30 seconds without fighting.
-- **Dead operatives** stay where they fell, and the next living operative is selected. When all are down, the player starts again.
+- **Dead operatives** stay where they fell, and the next living operative is selected. When all are down, the mission fails.
 
 ## Missions
 
 - Missions have primary and secondary objectives, and conditions for failure and success.
 - Objectives describe an outcome, such as "the radio is disabled", not a method.
-- The player can save during a mission.
+- The player can save during a mission, except during a climb or an attack. There is one quicksave. Orders are not saved, so operatives stand still after loading.
+- Each mission opens with a briefing. Winning, losing and pausing all lead to the same menu.
 
 The first mission must be winnable in at least three clearly different ways.
+
+### Mission 1: Operation Nightjar (proposal)
+
+Occupied France, May 1943. A radio station in a farmhouse reports Allied aircraft, and has to fall silent before tonight's bombers cross the coast. Six guards protect it.
+
+| Objective | Kind |
+|---|---|
+| Silence the radio station | Primary |
+| Reach the boat on the west bank | Primary |
+| Steal the radio codes | Optional |
+| Finish without raising the alarm | Optional |
+
+| Way to silence it | Where | Drawback |
+|---|---|---|
+| Smash the radio | Upper floor of the farmhouse | A guard patrols inside. Some noise |
+| Cut the antenna cable | Farmhouse roof, by ladder, climbing or hatch | Exposed climb. Silent |
+| Wreck the generator | Barn, by door or window | Loud: nearby guards come to look |
+
+The codes are in the locked storeroom. The key is upstairs, but the storeroom also has windows.
 
 ## Levels
 
@@ -128,6 +150,6 @@ Selected operative, health, abilities, inventory, interaction prompts, objective
 ## Open questions
 
 - Who are the other five operatives?
-- What is the setting and story of the first mission?
-- What happens when one operative dies: does the mission fail, or continue without them?
+- Is the proposed first mission right?
+- What happens when one operative dies: does the mission fail, or continue without them? For now it continues.
 - What is the final title? "Commandos" is an existing game series, so a public release needs a different name.

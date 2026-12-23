@@ -6,11 +6,9 @@ func test_uses_jolt_physics() -> void:
 	assert(ProjectSettings.get_setting("physics/3d/physics_engine") == "Jolt Physics")
 
 
-func test_main_scene_instantiates() -> void:
+func test_first_screen_opens() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
-	var main: Node = (load(path) as PackedScene).instantiate()
-	add_child(main)
-	assert(main.has_node("World"))
+	add_child((load(path) as PackedScene).instantiate())
 
 
 func test_all_scripts_scenes_and_resources_load() -> void:

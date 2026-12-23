@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/sabotage_point.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.9, 1.1, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.24, 0.27, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = SubResource("material")
+size = Vector3(0.9, 1.1, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="light"]
+albedo_color = Color(1, 0.25, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.25, 0.1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="light_mesh"]
+material = SubResource("light")
+radius = 0.1
+height = 0.2
+
+[node name="SabotagePoint" type="StaticBody3D"]
+collision_layer = 9
+collision_mask = 0
+script = ExtResource("1")
+focus_height = 0.8
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("mesh")
+
+[node name="Light" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.2, 0)
+mesh = SubResource("light_mesh")

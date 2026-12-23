@@ -21,3 +21,14 @@ func interact(operative: Operative) -> void:
 		var body := operative.put_down()
 		body.hide_away()
 		bodies.append(body)
+
+
+func save_state() -> Dictionary:
+	return {"bodies": bodies.map(func(body: Enemy) -> StringName: return body.save_id)}
+
+
+func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
+	for id: StringName in state["bodies"]:
+		var body: Enemy = nodes[id]
+		body.hide_away()
+		bodies.append(body)

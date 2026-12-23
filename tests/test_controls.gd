@@ -90,16 +90,15 @@ func test_low_walls_do_not_move_the_camera() -> void:
 
 
 func _load_main() -> void:
+	# These tests rely on the layout of the courtyard.
+	MissionManager.mission = MissionData.new()
+	MissionManager.mission.level = "res://levels/test/courtyard.tscn"
 	var main: Node = (load("res://core/main.tscn") as PackedScene).instantiate()
-	# These tests rely on the layout of the courtyard, whichever level the main scene shows.
-	var world: Node = main.get_node("World")
-	world.get_child(0).free()
-	world.add_child((load("res://levels/test/courtyard.tscn") as PackedScene).instantiate())
 	add_child(main)
 	_camera = main.get_node("TacticalCamera")
 	_controller = main.get_node("PlayerController")
-	_first = main.get_node("World/Courtyard/Operatives/GreenBeret")
-	_second = main.get_node("World/Courtyard/Operatives/SecondOperative")
+	_first = main.get_node("World/Level/Operatives/GreenBeret")
+	_second = main.get_node("World/Level/Operatives/SecondOperative")
 	# Long enough for navigation to be ready and the camera to settle.
 	await _wait(90)
 

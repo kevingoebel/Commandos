@@ -209,11 +209,11 @@ func test_losing_operatives() -> void:
 	assert((hud.get_node("%HealthBar") as ProgressBar).value == 60.0)
 	first.health.kill()
 	assert(controller.selected != first and controller.selected != null)
-	assert(not (hud.get_node("%Failed") as Control).visible)
+	assert(MissionManager.status == MissionManager.Status.RUNNING)
 	controller.select(first)
 	assert(controller.selected != first, "The dead cannot be selected")
 	controller.selected.health.kill()
-	assert((hud.get_node("%Failed") as Control).visible)
+	assert(MissionManager.status == MissionManager.Status.LOST)
 
 
 func test_clicking_a_guard_attacks_him() -> void:
@@ -227,22 +227,6 @@ func test_clicking_a_guard_attacks_him() -> void:
 	controller._hover(controller.camera.unproject_position(guard.global_position + Vector3.UP))
 	assert(controller.hovered == guard.interaction)
 	assert(controller.hovered.prompt() == "Attack")
-
-
-func test_save_ids_in_the_guarded_level() -> void:
-	var main: Node = (load("res://core/main.tscn") as PackedScene).instantiate()
-	add_child(main)
-	var seen: Array[StringName] = []
-	for node: Node in main.find_children("*", "PhysicsBody3D", true, false):
-		var id: Variant = null
-		if node is Enemy:
-			id = (node as Enemy).save_id
-		elif node is Interactable and not node is TraversalLink and not node is EnemyInteraction:
-			id = (node as Interactable).save_id
-		if id != null:
-			assert(id != &"" and not seen.has(id), String(node.name))
-			seen.append(id)
-	assert(seen.size() == 14, str(seen))
 
 
 func _add_alarm() -> Alarm:

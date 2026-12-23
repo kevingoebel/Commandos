@@ -13,3 +13,11 @@ func prompt() -> String:
 
 func interact(operative: Operative) -> void:
 	operative.searching = self
+
+
+func save_state() -> Dictionary:
+	return {"items": inventory.save_state()}
+
+
+func load_state(state: Dictionary, _nodes: Dictionary[StringName, Node]) -> void:
+	inventory.load_state(state["items"])

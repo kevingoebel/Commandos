@@ -104,7 +104,7 @@ func test_swimming_rules() -> void:
 	_operative.toggle_crouch()
 	assert(not _operative.crouching)
 	# Picks up something on the far bank straight from the water.
-	_operative.order_interact(_main.get_node("World/House/Navigation/RadioCodes") as Interactable, true)
+	_operative.order_interact(_main.get_node("World/Level/Navigation/RadioCodes") as Interactable, true)
 	await _until_arrived()
 	assert(_operative.inventory.items.size() == 1)
 	_assert_on_ground()
@@ -131,7 +131,7 @@ func test_abilities_come_from_character_data() -> void:
 
 
 func _second_operative() -> Operative:
-	return _main.get_node("World/House/Operatives/SecondOperative")
+	return _main.get_node("World/Level/Operatives/SecondOperative")
 
 
 func _assert_at(point: Vector3) -> void:

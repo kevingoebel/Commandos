@@ -17,15 +17,15 @@ var _notices: Array[String] = []
 
 
 func _load_main() -> void:
+	# The house without guards.
+	MissionManager.mission = MissionData.new()
+	MissionManager.mission.level = "res://levels/test/house.tscn"
 	_main = (load("res://core/main.tscn") as PackedScene).instantiate()
-	# The house without guards, whichever level the main scene shows.
-	_main.get_node("World").get_child(0).free()
-	_main.get_node("World").add_child((load("res://levels/test/house.tscn") as PackedScene).instantiate())
 	add_child(_main)
-	_house = _main.get_node("World/House/Navigation/House")
+	_house = _main.get_node("World/Level/Navigation/House")
 	_camera = _main.get_node("TacticalCamera")
 	_controller = _main.get_node("PlayerController")
-	_operative = _main.get_node("World/House/Operatives/GreenBeret")
+	_operative = _main.get_node("World/Level/Operatives/GreenBeret")
 	_notices.clear()
 	_operative.notice.connect(_notices.append)
 	await _wait(10)

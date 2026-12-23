@@ -56,3 +56,14 @@ func set_open(open: bool) -> void:
 func _set_angle(angle: float) -> void:
 	_hinge.rotation.y = angle
 	_collision.transform = _hinge.transform * _closed_shape
+
+
+func save_state() -> Dictionary:
+	return {"open": is_open, "locked": locked}
+
+
+func load_state(state: Dictionary, _nodes: Dictionary[StringName, Node]) -> void:
+	locked = state["locked"]
+	_link.enabled = not locked
+	is_open = state["open"]
+	_set_angle(OPEN_ANGLE if is_open else 0.0)

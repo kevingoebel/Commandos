@@ -9,3 +9,6 @@ signal noise_made(position: Vector3, radius: float)
 signal guard_shouted(guard: Enemy, point: Vector3)
 @warning_ignore("unused_signal")
 signal alarm_changed(active: bool)
+## A short message for the player.
+@warning_ignore("unused_signal")
+signal notice(text: String)

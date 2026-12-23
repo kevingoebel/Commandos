@@ -13,7 +13,6 @@ var _operative: Operative
 @onready var _abilities_label: Label = %AbilitiesLabel
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _alarm: Control = %Alarm
-@onready var _failed: Control = %Failed
 @onready var _prompt: Control = %Prompt
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _notice: Control = %Notice
@@ -24,7 +23,7 @@ var _operative: Operative
 
 func _ready() -> void:
 	player_controller.selection_changed.connect(_on_selection_changed)
-	player_controller.all_operatives_down.connect(_failed.show)
+	Events.notice.connect(_on_notice)
 	Events.alarm_changed.connect(_alarm.set_visible)
 	_notice_timer.timeout.connect(_notice.hide)
 	if player_controller.selected:

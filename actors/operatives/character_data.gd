@@ -2,6 +2,8 @@ class_name CharacterData
 extends Resource
 ## Everything that makes one operative different from another.
 
+## Permanent and unique. Saved games use it, so never change it after release.
+@export var id: StringName
 @export var display_name := ""
 
 @export_group("Movement speed (m/s)")

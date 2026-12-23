@@ -9,6 +9,8 @@ const DEPTH := 3.0
 const BANK_MARGIN := 0.4
 ## Baked navigation meshes float this far above the ground. Meshes only join at similar heights.
 const MESH_HEIGHT := 0.2
+## Keeps ordinary orders out of the water when there is any way around.
+const AVOIDED_COST := 1000.0
 
 @export var size := Vector2(4.0, 4.0):
 	set(value):
@@ -28,6 +30,13 @@ func contains(point: Vector3) -> bool:
 func distance_inside(point: Vector3) -> float:
 	var local := to_local(point)
 	return minf(size.x / 2.0 - absf(local.x), size.y / 2.0 - absf(local.z))
+
+
+## While someone swims here, routes across are as good as any. Otherwise a swimmer would return
+## to the nearest bank and walk around.
+# shortcut: affects every swimmer, so give each their own region once two operatives can swim.
+func set_occupied(occupied: bool) -> void:
+	($SwimArea as NavigationRegion3D).travel_cost = 1.0 if occupied else AVOIDED_COST
 
 
 func _update() -> void:

@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/building.gd" id="1"]
+[ext_resource type="Script" path="res://levels/components/storey.gd" id="2"]
+[ext_resource type="PackedScene" path="res://levels/components/door.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://levels/components/window.tscn" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.45, 0.33, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="roof"]
+albedo_color = Color(0.32, 0.27, 0.24, 1)
+
+[node name="Barn" type="Node3D" groups=["buildings"]]
+script = ExtResource("1")
+footprint = Rect2(-4, -3, 8, 6)
+
+[node name="GroundFloor" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="WallSouth" type="CSGBox3D" parent="GroundFloor" groups=["outer_walls"]]
+position = Vector3(0, 1.4, 2.85)
+rotation_degrees = Vector3(0, 0, 0)
+use_collision = true
+size = Vector3(8, 2.8, 0.3)
+material = SubResource("wall")
+
+[node name="WallNorth" type="CSGBox3D" parent="GroundFloor" groups=["outer_walls"]]
+position = Vector3(0, 1.4, -2.85)
+rotation_degrees = Vector3(0, 180, 0)
+use_collision = true
+size = Vector3(8, 2.8, 0.3)
+material = SubResource("wall")
+
+[node name="Window0" type="CSGBox3D" parent="GroundFloor/WallNorth"]
+operation = 2
+position = Vector3(2, 0.1, 0)
+size = Vector3(1.2, 1, 1)
+material = SubResource("wall")
+
+[node name="WallEast" type="CSGBox3D" parent="GroundFloor" groups=["outer_walls"]]
+position = Vector3(3.85, 1.4, 0)
+rotation_degrees = Vector3(0, 90, 0)
+use_collision = true
+size = Vector3(5.4, 2.8, 0.3)
+material = SubResource("wall")
+
+[node name="WallWest" type="CSGBox3D" parent="GroundFloor" groups=["outer_walls"]]
+position = Vector3(-3.85, 1.4, 0)
+rotation_degrees = Vector3(0, -90, 0)
+use_collision = true
+size = Vector3(5.4, 2.8, 0.3)
+material = SubResource("wall")
+
+[node name="Doorway0" type="CSGBox3D" parent="GroundFloor/WallWest"]
+operation = 2
+position = Vector3(0, -0.35, 0)
+size = Vector3(1.3, 2.3, 1)
+material = SubResource("wall")
+
+[node name="Door" parent="GroundFloor" instance=ExtResource("3")]
+position = Vector3(-3.85, 0, 0)
+rotation_degrees = Vector3(0, -90, 0)
+save_id = &"barn_door"
+
+[node name="NorthWindow" parent="GroundFloor" instance=ExtResource("4")]
+position = Vector3(-2, 0, -2.85)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Lamp" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 2.4, 0)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 6.0
+
+[node name="Roof" type="Node3D" parent="."]
+position = Vector3(0, 3, 0)
+script = ExtResource("2")
+
+[node name="Slab" type="CSGBox3D" parent="Roof"]
+position = Vector3(0, -0.1, 0)
+use_collision = true
+size = Vector3(8.6, 0.2, 6.6)
+material = SubResource("roof")

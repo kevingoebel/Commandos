@@ -9,6 +9,8 @@ const WADING_DISTANCE := 0.8
 ## Banks may be this much higher than the water.
 const BANK_HEIGHT := 0.25
 
+var _water: Water
+
 
 func stance() -> String:
 	return "Swimming"
@@ -17,6 +19,12 @@ func stance() -> String:
 func enter() -> void:
 	operative.velocity = Vector3.ZERO
 	operative.crouching = false
+	_water = operative.water_here()
+	_water.set_occupied(true)
+
+
+func exit() -> void:
+	_water.set_occupied(false)
 
 
 # shortcut: ignores collisions, so piers and boats in the water need a hole in its navigation mesh

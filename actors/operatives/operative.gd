@@ -36,6 +36,10 @@ var searching: ItemContainer:
 		searching = value
 		searching_changed.emit()
 
+var save_id: StringName:
+	get:
+		return data.id
+
 ## The guard on this operative's shoulders, if any.
 var carrying: Enemy
 
@@ -65,6 +69,7 @@ func _ready() -> void:
 	_navigation_layers = _agent.navigation_layers
 	states.changed.connect(stance_changed.emit)
 	health.went_down.connect(_on_went_down)
+	inventory.changed.connect(_on_inventory_changed)
 
 
 ## Walks or runs to the closest reachable point. Running makes a crouching operative stand up.
@@ -165,6 +170,30 @@ func put_down() -> Enemy:
 	return body
 
 
+func save_state() -> Dictionary:
+	return {
+		"position": global_position,
+		"rotation": rotation.y,
+		"health": health.current,
+		"condition": health.condition,
+		"crouching": crouching,
+		"items": inventory.save_state(),
+		"carrying": carrying.save_id if carrying else &"",
+	}
+
+
+## Orders are not saved: the operative stands still and waits for new ones.
+func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
+	global_position = state["position"]
+	rotation.y = state["rotation"]
+	reset_physics_interpolation()
+	inventory.load_state(state["items"])
+	crouching = state["crouching"]
+	if state["carrying"]:
+		pick_up(nodes[state["carrying"]] as Enemy)
+	health.restore(state["health"], state["condition"])
+
+
 func show_selected(selected: bool) -> void:
 	_selection_ring.visible = selected
 
@@ -263,3 +292,9 @@ func _on_went_down() -> void:
 	_target = null
 	searching = null
 	states.change_to(dead_state)
+
+
+func _on_inventory_changed() -> void:
+	for item: ItemData in inventory.items:
+		if item.fact:
+			MissionManager.set_fact(item.fact)

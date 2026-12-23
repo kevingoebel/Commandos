@@ -42,6 +42,14 @@ func wake_up(health: float) -> void:
 		changed.emit()
 
 
+## Puts back a saved condition.
+func restore(health: float, saved_condition: Condition) -> void:
+	current = health
+	changed.emit()
+	if saved_condition != Condition.ACTIVE:
+		_go_down(saved_condition)
+
+
 func _go_down(new_condition: Condition) -> void:
 	condition = new_condition
 	went_down.emit()

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+id = &"test_operative"
 display_name = "Test operative"
 walk_speed = 1.8
 run_speed = 4.0

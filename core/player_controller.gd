@@ -62,10 +62,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			select_index(i)
 	if not selected:
 		return
+	# Only possible when nobody is left.
 	if selected.is_down():
-		# Only possible when nobody is left.
-		if event.is_action_pressed("restart"):
-			get_tree().reload_current_scene()
 		return
 	for ability: Ability in selected.abilities.get_children():
 		if ability.input_action and event.is_action_pressed(ability.input_action):

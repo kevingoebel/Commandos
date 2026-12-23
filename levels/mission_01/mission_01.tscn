@@ -1,0 +1,366 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/buildings/farmhouse.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://levels/buildings/barn.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://actors/enemies/enemy.tscn" id="3"]
+[ext_resource type="Script" path="res://levels/components/patrol_route.gd" id="4"]
+[ext_resource type="Script" path="res://levels/components/patrol_point.gd" id="5"]
+[ext_resource type="PackedScene" path="res://levels/components/hiding_place.tscn" id="6"]
+[ext_resource type="Script" path="res://stealth/alarm.gd" id="7"]
+[ext_resource type="PackedScene" path="res://levels/components/sabotage_point.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://levels/components/extraction_zone.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://levels/components/water.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://actors/operatives/operative.tscn" id="11"]
+[ext_resource type="Resource" path="res://actors/operatives/green_beret/green_beret.tres" id="12"]
+[ext_resource type="Script" path="res://inventory/item_data.gd" id="13"]
+[ext_resource type="Resource" path="res://inventory/items/radio_codes.tres" id="14"]
+[ext_resource type="NavigationMesh" path="res://levels/mission_01/mission_01_navmesh.tres" id="15"]
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.36, 0.4, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.52, 0.41, 0.3, 1)
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 2
+ssao_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="crate"]
+albedo_color = Color(0.5, 0.39, 0.27, 1)
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.6, 0.58, 0.54, 1)
+
+[sub_resource type="StandardMaterial3D" id="hedge"]
+albedo_color = Color(0.2, 0.32, 0.16, 1)
+
+[node name="Mission01" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -35, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("15")
+
+[node name="Ground" type="CSGBox3D" parent="Navigation"]
+position = Vector3(0, -1.5, 0)
+use_collision = true
+size = Vector3(60, 3, 60)
+material = SubResource("ground")
+
+[node name="RiverBedNorth" type="CSGBox3D" parent="Navigation/Ground"]
+operation = 2
+position = Vector3(-12, 1, -14.5)
+size = Vector3(4, 3, 33)
+material = SubResource("floor")
+
+[node name="RiverBedSouth" type="CSGBox3D" parent="Navigation/Ground"]
+operation = 2
+position = Vector3(-12, 1, 18.5)
+size = Vector3(4, 3, 25)
+material = SubResource("floor")
+
+[node name="RiverNorth" parent="Navigation" instance=ExtResource("10")]
+position = Vector3(-12, -0.1, -14)
+size = Vector2(4, 32)
+
+[node name="RiverSouth" parent="Navigation" instance=ExtResource("10")]
+position = Vector3(-12, -0.1, 18)
+size = Vector2(4, 24)
+
+[node name="House" parent="Navigation" instance=ExtResource("1")]
+position = Vector3(4, 0, -6)
+
+[node name="Inventory" parent="Navigation/House/GroundFloor/StoreroomCrate" index="2"]
+items = Array[ExtResource("13")]([ExtResource("14")])
+
+[node name="Radio" parent="Navigation/House/UpperFloor" instance=ExtResource("8")]
+position = Vector3(4.2, 0, -2.2)
+rotation_degrees = Vector3(0, 90, 0)
+save_id = &"house_radio"
+action = "Smash the radio"
+result = "The radio is dead."
+fact = &"radio_disabled"
+noise = 6
+
+[node name="Antenna" parent="Navigation/House/Roof" instance=ExtResource("8")]
+position = Vector3(3, 0, -2.5)
+rotation_degrees = Vector3(0, 0, 0)
+save_id = &"house_antenna"
+action = "Cut the antenna cable"
+result = "Without its antenna, the radio is useless."
+fact = &"radio_disabled"
+
+[node name="Barn" parent="Navigation" instance=ExtResource("2")]
+position = Vector3(20, 0, 8)
+
+[node name="Generator" parent="Navigation/Barn/GroundFloor" instance=ExtResource("8")]
+position = Vector3(3, 0, 1.5)
+rotation_degrees = Vector3(0, -90, 0)
+save_id = &"barn_generator"
+action = "Wreck the generator"
+result = "The power is out, and the radio with it."
+fact = &"radio_disabled"
+noise = 12
+
+[node name="HedgeStart" type="CSGBox3D" parent="Navigation"]
+position = Vector3(21, 1, 20)
+use_collision = true
+size = Vector3(10, 2, 0.8)
+material = SubResource("hedge")
+
+[node name="HedgeSouth" type="CSGBox3D" parent="Navigation"]
+position = Vector3(4, 1, 22)
+use_collision = true
+size = Vector3(10, 2, 0.8)
+material = SubResource("hedge")
+
+[node name="HedgeNorth" type="CSGBox3D" parent="Navigation"]
+position = Vector3(18, 1, -6)
+use_collision = true
+size = Vector3(0.8, 2, 10)
+material = SubResource("hedge")
+
+[node name="LowWallYard" type="CSGBox3D" parent="Navigation"]
+position = Vector3(3, 0.6, 6)
+use_collision = true
+size = Vector3(6, 1.2, 0.4)
+material = SubResource("stone")
+
+[node name="LowWallBarn" type="CSGBox3D" parent="Navigation"]
+position = Vector3(13, 0.6, 3)
+use_collision = true
+size = Vector3(0.4, 1.2, 5)
+material = SubResource("stone")
+
+[node name="LowWallSouth" type="CSGBox3D" parent="Navigation"]
+position = Vector3(-4, 0.6, 14)
+use_collision = true
+size = Vector3(6, 1.2, 0.4)
+material = SubResource("stone")
+
+[node name="LowWallNorth" type="CSGBox3D" parent="Navigation"]
+position = Vector3(5, 0.6, -16)
+use_collision = true
+size = Vector3(6, 1.2, 0.4)
+material = SubResource("stone")
+
+[node name="LowWallBank" type="CSGBox3D" parent="Navigation"]
+position = Vector3(-5, 0.6, -10)
+use_collision = true
+size = Vector3(0.4, 1.2, 5)
+material = SubResource("stone")
+
+[node name="CrateYard" type="CSGBox3D" parent="Navigation"]
+position = Vector3(12.5, 1, -3.5)
+use_collision = true
+size = Vector3(2, 2, 2)
+material = SubResource("crate")
+
+[node name="CrateBarn" type="CSGBox3D" parent="Navigation"]
+position = Vector3(17, 0.6, 13.5)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("crate")
+
+[node name="CrateField" type="CSGBox3D" parent="Navigation"]
+position = Vector3(12, 1, 16)
+use_collision = true
+size = Vector3(2, 2, 2)
+material = SubResource("crate")
+
+[node name="CrateNorth" type="CSGBox3D" parent="Navigation"]
+position = Vector3(-2, 1, -19)
+use_collision = true
+size = Vector3(3, 2, 1.5)
+material = SubResource("crate")
+
+[node name="CrateBridge" type="CSGBox3D" parent="Navigation"]
+position = Vector3(-6, 0.6, 7)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("crate")
+
+[node name="Boat" type="CSGBox3D" parent="Navigation"]
+position = Vector3(-15.6, 0.4, -26.5)
+use_collision = true
+size = Vector3(1.6, 0.8, 3.6)
+material = SubResource("crate")
+
+[node name="HaystackBarn" parent="Navigation" instance=ExtResource("6")]
+position = Vector3(25.5, 0, 14)
+save_id = &"yard_haystack_barn"
+
+[node name="HaystackField" parent="Navigation" instance=ExtResource("6")]
+position = Vector3(-1, 0, 18)
+save_id = &"yard_haystack_field"
+
+[node name="HaystackNorth" parent="Navigation" instance=ExtResource("6")]
+position = Vector3(12, 0, -14)
+save_id = &"yard_haystack_north"
+
+[node name="ExtractionZone" parent="." instance=ExtResource("9")]
+position = Vector3(-18, 0, -24)
+
+[node name="Operatives" type="Node3D" parent="."]
+
+[node name="GreenBeret" parent="Operatives" instance=ExtResource("11")]
+position = Vector3(26, 0, 27)
+data = ExtResource("12")
+
+[node name="Routes" type="Node3D" parent="."]
+
+[node name="AroundHouse" type="Node3D" parent="Routes"]
+script = ExtResource("4")
+
+[node name="Point1" type="Marker3D" parent="Routes/AroundHouse"]
+position = Vector3(10.5, 0, 0)
+script = ExtResource("5")
+wait_seconds = 2
+
+[node name="Point2" type="Marker3D" parent="Routes/AroundHouse"]
+position = Vector3(10.5, 0, -12)
+script = ExtResource("5")
+
+[node name="Point3" type="Marker3D" parent="Routes/AroundHouse"]
+position = Vector3(-3, 0, -12)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("5")
+wait_seconds = 3
+
+[node name="Point4" type="Marker3D" parent="Routes/AroundHouse"]
+position = Vector3(-3, 0, 0)
+script = ExtResource("5")
+
+[node name="Yard" type="Node3D" parent="Routes"]
+script = ExtResource("4")
+back_and_forth = true
+
+[node name="Point1" type="Marker3D" parent="Routes/Yard"]
+position = Vector3(-4, 0, 3)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("5")
+wait_seconds = 3
+
+[node name="Point2" type="Marker3D" parent="Routes/Yard"]
+position = Vector3(8, 0, 3)
+script = ExtResource("5")
+
+[node name="Point3" type="Marker3D" parent="Routes/Yard"]
+position = Vector3(14.5, 0, 9)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("5")
+wait_seconds = 4
+
+[node name="SouthField" type="Node3D" parent="Routes"]
+script = ExtResource("4")
+back_and_forth = true
+
+[node name="Point1" type="Marker3D" parent="Routes/SouthField"]
+position = Vector3(10, 0, 18.5)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("5")
+wait_seconds = 3
+
+[node name="Point2" type="Marker3D" parent="Routes/SouthField"]
+position = Vector3(-7, 0, 18.5)
+script = ExtResource("5")
+
+[node name="Point3" type="Marker3D" parent="Routes/SouthField"]
+position = Vector3(-7, 0, 11)
+rotation_degrees = Vector3(0, 0, 0)
+script = ExtResource("5")
+wait_seconds = 2
+
+[node name="InsideHouse" type="Node3D" parent="Routes"]
+script = ExtResource("4")
+back_and_forth = true
+
+[node name="Point1" type="Marker3D" parent="Routes/InsideHouse"]
+position = Vector3(3, 0, -4)
+script = ExtResource("5")
+wait_seconds = 3
+
+[node name="Point2" type="Marker3D" parent="Routes/InsideHouse"]
+position = Vector3(1.5, 3, -8.5)
+script = ExtResource("5")
+
+[node name="Point3" type="Marker3D" parent="Routes/InsideHouse"]
+position = Vector3(2.5, 3, -3)
+script = ExtResource("5")
+wait_seconds = 4
+
+[node name="RiverBank" type="Node3D" parent="Routes"]
+script = ExtResource("4")
+back_and_forth = true
+
+[node name="Point1" type="Marker3D" parent="Routes/RiverBank"]
+position = Vector3(-7.5, 0, -6)
+rotation_degrees = Vector3(0, 0, 0)
+script = ExtResource("5")
+wait_seconds = 2
+
+[node name="Point2" type="Marker3D" parent="Routes/RiverBank"]
+position = Vector3(-7.5, 0, -26)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("5")
+wait_seconds = 4
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="HouseGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+save_id = &"guard_house"
+position = Vector3(10.5, 0, 0)
+rotation_degrees = Vector3(0, 180, 0)
+route = NodePath("../../Routes/AroundHouse")
+
+[node name="YardGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+save_id = &"guard_yard"
+position = Vector3(-4, 0, 3)
+rotation_degrees = Vector3(0, -90, 0)
+route = NodePath("../../Routes/Yard")
+
+[node name="SouthGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+save_id = &"guard_south"
+position = Vector3(10, 0, 18.5)
+rotation_degrees = Vector3(0, -90, 0)
+route = NodePath("../../Routes/SouthField")
+
+[node name="IndoorGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+save_id = &"guard_indoor"
+position = Vector3(3, 0, -4)
+rotation_degrees = Vector3(0, 0, 0)
+route = NodePath("../../Routes/InsideHouse")
+
+[node name="RiverGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+save_id = &"guard_river"
+position = Vector3(-7.5, 0, -6)
+rotation_degrees = Vector3(0, 180, 0)
+route = NodePath("../../Routes/RiverBank")
+
+[node name="BridgeGuard" parent="Enemies" instance=ExtResource("3")]
+save_id = &"guard_bridge"
+position = Vector3(-15.5, 0, 4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Alarm" type="Node" parent="."]
+script = ExtResource("7")
+
+[editable path="Navigation/House"]
+
+[editable path="Navigation/House/GroundFloor/StoreroomCrate"]
+
+[editable path="Navigation/Barn"]

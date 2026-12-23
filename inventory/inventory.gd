@@ -33,3 +33,12 @@ func move_to(other: Inventory, item: ItemData) -> bool:
 	items.erase(item)
 	changed.emit()
 	return true
+
+
+func save_state() -> Array:
+	return items.map(func(item: ItemData) -> String: return item.resource_path)
+
+
+func load_state(paths: Array) -> void:
+	items.assign(paths.map(func(path: String) -> ItemData: return load(path)))
+	changed.emit()

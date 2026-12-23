@@ -26,3 +26,13 @@ extends StaticBody3D
 ## again for things that move.
 func focus_point(_operative: Operative) -> Vector3:
 	return global_position + Vector3.UP * focus_height
+
+
+## What a saved game must remember. Extend both for objects that change.
+func save_state() -> Dictionary:
+	return {}
+
+
+## The nodes are everything in the level that can be saved, by save_id.
+func load_state(_state: Dictionary, _nodes: Dictionary[StringName, Node]) -> void:
+	pass
