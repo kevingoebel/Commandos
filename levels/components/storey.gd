@@ -26,7 +26,10 @@ func update_view(hidden_from_view: bool, to_camera: Vector3) -> void:
 func _show_structure(node: Node, shown: bool) -> void:
 	var geometry := node as GeometryInstance3D
 	if geometry:
-		geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown \
+		var setting := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown \
 				else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		# Setting it again, even to the same value, redraws the shadows of every lamp nearby.
+		if geometry.cast_shadow != setting:
+			geometry.cast_shadow = setting
 	for child: Node in node.get_children():
 		_show_structure(child, shown)

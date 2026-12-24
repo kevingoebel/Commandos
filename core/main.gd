@@ -3,6 +3,9 @@ extends Node3D
 
 ## Regions of a new level join the navigation map a few frames after they appear.
 const NAVIGATION_FRAMES := 5
+## On larger screens the 3D view is drawn with this many lines and enlarged, which saves a lot
+## of power. Text and buttons stay sharp.
+const MAX_LINES := 1440.0
 
 var _level: Node
 
@@ -19,6 +22,8 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	get_window().size_changed.connect(_limit_resolution)
+	_limit_resolution()
 	_player_controller.all_operatives_down.connect(
 			MissionManager.fail.bind("All operatives are down."))
 	if MissionManager.saved_game:
@@ -37,6 +42,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		quicksave()
 	elif event.is_action_pressed("quick_load"):
 		MissionManager.load_quicksave()
+
+
+func _limit_resolution() -> void:
+	get_window().scaling_3d_scale = minf(1.0, MAX_LINES / get_window().size.y)
 
 
 func quicksave() -> void:

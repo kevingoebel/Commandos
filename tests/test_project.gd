@@ -38,3 +38,20 @@ func test_ladders_grow_to_their_height() -> void:
 	ladder.far_end = Vector3(0, 6, -0.8)
 	assert(ladder.get_node("Mesh").get_child_count() == 6)
 	ladder.free()
+
+
+## Without a limit the graphics card draws as fast as it can, which is hot, loud and useless.
+func test_frame_rate_is_limited() -> void:
+	assert(ProjectSettings.get_setting("application/run/max_fps") == 60)
+
+
+func test_storeys_hide_and_show() -> void:
+	var wall := MeshInstance3D.new()
+	var storey := Storey.new()
+	storey.add_child(wall)
+	add_child(storey)
+	storey.update_view(true, Vector3.ZERO)
+	assert(wall.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	storey.update_view(false, Vector3.ZERO)
+	assert(wall.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	storey.free()

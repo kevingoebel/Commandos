@@ -119,6 +119,19 @@ Hidden structure keeps casting shadows, so the lighting inside stays right. Mous
 
 **Ground.** `ground.gdshader` mixes grass and earth by a picture of the level, the earth map. `Grass` scatters grass where the same picture is dark. Mission 1's map is drawn by `art_source/mission_01/earth_map.py`. What lies outside the playable area is in `surroundings.tscn`, without collision.
 
+## Performance
+
+The game is limited to 60 frames per second (project setting **Application > Run > Max FPS**), and the 3D view to 1440 lines (`MAX_LINES` in `core/main.gd`). Measured in mission 1 on a 3840 x 2160 screen, with an RTX 5070 Ti Laptop:
+
+| | Graphics card load | Graphics card power |
+|---|---|---|
+| Without limits | 96% | 138 W |
+| 60 frames per second | 29% | 49 W |
+| 60 frames per second and 1440 lines | 21% | 34 W |
+| 30 frames per second and 1440 lines | 18% | 22 W |
+
+Lamps with shadows are the most expensive part of a level for the processor. Their shadows are only redrawn when something within their range changes, so do not set properties of walls and props every frame, not even to the same value.
+
 ## Characters
 
 All operatives share one scene. A `CharacterData` resource holds the name, portrait, model, animations, speeds, health, melee values, abilities and starting equipment.
