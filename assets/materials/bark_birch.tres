@@ -1,0 +1,16 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bark_brown_02_diff.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/bark_brown_02_nor.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/bark_brown_02_arm.jpg" id="3"]
+
+[resource]
+resource_name = "bark_birch"
+vertex_color_use_as_albedo = true
+albedo_color = Color(2.5, 2.45, 2.3, 1)
+albedo_texture = ExtResource("1")
+orm_texture = ExtResource("3")
+normal_enabled = true
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(1.6, 0.35, 0.7)
+texture_filter = 5

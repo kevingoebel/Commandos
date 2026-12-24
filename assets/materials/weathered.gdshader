@@ -1,6 +1,7 @@
 shader_type spatial;
 // A surface that has been out in the rain for years: dirt runs down walls, the foot of a wall is
 // dark and mossy, paint rusts. The mesh has its UVs in metres, and the dirt follows the world.
+// Vertex colours make single planks, tiles and stones lighter or darker.
 
 uniform sampler2D colour_map : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
@@ -48,7 +49,7 @@ void vertex() {
 void fragment() {
 	vec2 uv = UV * repeats;
 	vec3 colour = texture(colour_map, uv).rgb;
-	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.6, 0.1))), fade) * tint;
+	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.6, 0.1))), fade) * tint * COLOR.rgb;
 	vec3 orm = texture(orm_map, uv).rgb;
 	float upward = smoothstep(0.4, 0.8, facing.y);
 	vec2 across = vec2(world.x + world.z, world.x - world.z + world.y);

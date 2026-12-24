@@ -153,8 +153,11 @@ The game is limited to 60 frames per second (project setting **Application > Run
 | 60 frames per second | 29% | 49 W |
 | 60 frames per second and 1440 lines | 21% | 34 W |
 
-The picture of an open peek view adds about 9 W, measured in mission 3. It costs nothing while it is closed.
 | 30 frames per second and 1440 lines | 18% | 22 W |
+
+The picture of an open peek view adds about 9 W, measured in mission 3. It costs nothing while it is closed.
+
+The benchmark scene of the new look needs 49 W at 60 frames per second, against 37 W for mission 1 on the same day. It smooths edges (MSAA 4x) and draws 1200 lines instead of 1440, which looks the same and saves 6 W. Finer shadows and indirect light (SSIL) were left out because they cost much and showed little.
 
 With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.
 
@@ -236,6 +239,9 @@ To make a mission:
 | 14 | The camera has a 26 degree view, from far away | Close to the flat view of the reference pictures. With the default 75 degrees, people lean outwards at the edges of the screen |
 | 15 | Seeing the edge of a cone matters more than seeing all cones, so only the watched guard shows one | Thirteen cones at once would hide the harbour. V shows all |
 | 16 | Buttons send input actions instead of calling the game | Mouse and keyboard cannot drift apart, and the keys stay changeable |
+| 17 | Leaves are pictures of modelled twigs on bent cards, lit as one round shape | Crowns with volume for a few thousand triangles |
+| 18 | Grass takes its colour from the same function as the ground (`meadow.gdshaderinc`) | No visible edge between blades and ground |
+| 19 | Fences only cut the navigation mesh and have no collision | They stop everybody, but guards see through them |
 
 ## Main risks
 

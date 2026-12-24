@@ -19,9 +19,11 @@ class Prop:
     def __init__(self, seed=1):
         self.verts, self.faces, self.uvs, self.mats, self.normals, self.names = [], [], [], [], [], []
         self.smooth = []
+        # Multiplies the colour of what is added next. Materials in Godot have to use vertex colours.
+        self.tint, self.colours = (1.0, 1.0, 1.0), []
         self.rng = random.Random(seed)
 
-    def poly(self, points, material, uvs=None, normals=None, smooth=False):
+    def poly(self, points, material, uvs=None, normals=None, smooth=False, colours=None):
         if material not in self.names:
             self.names.append(material)
         points = [V(p) for p in points]
@@ -36,6 +38,7 @@ class Prop:
         self.normals.append(normals or [n] * len(points))
         self.mats.append(self.names.index(material))
         self.smooth.append(smooth)
+        self.colours.append(colours or [self.tint] * len(points))
 
     def box(self, material, centre, size, turn=None, jitter=0.0, grain=None):
         """grain: the axis (0-2) the planks run along, so the texture follows them."""
@@ -125,6 +128,9 @@ class Prop:
         mesh.polygons.foreach_set("use_smooth", self.smooth)
         layer = mesh.uv_layers.new(name="UVMap")
         layer.data.foreach_set("uv", [c for f in self.uvs for uv in f for c in uv])
+        if any(c != (1.0, 1.0, 1.0) for f in self.colours for c in f):
+            layer = mesh.color_attributes.new("Colour", "FLOAT_COLOR", "CORNER")
+            layer.data.foreach_set("color", [v for f in self.colours for c in f for v in (*c, 1.0)[:4]])
         mesh.update()
         mesh.normals_split_custom_set([tuple(n) for f in self.normals for n in f])
         o = bpy.data.objects.new(name, mesh)

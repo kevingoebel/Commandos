@@ -18,14 +18,26 @@ One phase at a time. A phase is finished when its "done when" is true, its tests
 | 11. More missions | The harbour, with the new look and screen layout, then a jungle camp | Both are winnable in at least three ways, and both missions look like the reference pictures | Ready to playtest |
 | 12. Shared mechanics | What every operative can do in [Commandos 2](REFERENCE_ANALYSIS.md): looking through openings, tying up, searching, lures, first aid and swapping items | You can plan a way into a building without entering it, and get past a guard without fighting | Ready to playtest |
 | 13. Realistic people | Detailed faces and clothes, natural movements, gentle starts, stops and turns | Everyone moves like a person, and you can still tell from above what a guard is doing | Ready to playtest |
-| 14. More operatives | The other four, one at a time | | |
-| 15. Release | Settings, balancing, slower computers, final title | | |
+| 14. Visual overhaul | Realistic plants, ground, buildings and light in the style of the reference pictures, in the steps below | All three missions have the new look, and nothing plays differently | Step 2: benchmark scene ready for approval |
+| 15. More operatives | The other four, one at a time | | |
+| 16. Release | Settings, balancing, slower computers, final title | | |
+
+## Steps of the visual overhaul
+
+1. Analysis. Done.
+2. Benchmark scene: one farm that shows the new look with the real camera and characters. The missions stay as they are until it is approved.
+3. Generator: more trees, bushes, rocks, grass and fences, a saved Blender library, and a preview scene of everything.
+4. Materials and light for every mission.
+5. The remaining buildings and props.
+6. The missions, one at a time: the radio station, the harbour, the jungle camp.
+7. Final checks of looks, play and speed.
 
 ## Needed from the designer
 
 | Before | Needed |
 |---|---|
-| Phase 14 | Approval of, or changes to, the three proposed missions and the Spy |
-| Phase 14 | Who the other four operatives are |
-| Phase 14 | What happens when one of several operatives dies |
-| Phase 15 | How many missions there will be, and their settings after the harbour and the jungle camp |
+| Phase 14 | Approval of the look of the benchmark scene |
+| Phase 15 | Approval of, or changes to, the three proposed missions and the Spy |
+| Phase 15 | Who the other four operatives are |
+| Phase 15 | What happens when one of several operatives dies |
+| Phase 16 | How many missions there will be, and their settings after the harbour and the jungle camp |

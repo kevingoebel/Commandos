@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/environment/fences/fence_rail_4m.glb" id="model"]
+
+[node name="FenceRail4M" type="Node3D"]
+editor_description = "Blocks everybody's way, but nobody's sight."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+height = 1.2
+vertices = PackedVector3Array(-2.05, 0, -0.12, 2.05, 0, -0.12, 2.05, 0, 0.18, -2.05, 0, 0.18)
+affect_navigation_mesh = true
+carve_navigation_mesh = false
+avoidance_enabled = false

@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "pebble"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.56, 0.52, 0.45, 1)
+roughness = 0.95
+metallic_specular = 0.2

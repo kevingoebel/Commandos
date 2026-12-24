@@ -4,7 +4,7 @@ Use simple placeholder shapes until a system works, and replace them afterwards.
 
 ## Visual direction
 
-Stylised but realistic World War II: believable architecture, military installations and vegetation, with atmospheric lighting. Everything is worn, wet or dirty. No flags or symbols of any army or regime.
+Stylised but realistic World War II: believable architecture, military installations and vegetation, with atmospheric lighting. Everything is worn, wet or dirty. The benchmark scene, `levels/benchmark/play.tscn`, shows the look that new models have to match: medium detail, natural and slightly faded colours, late sun. No flags or symbols of any army or regime.
 
 ## Where files go
 
@@ -14,6 +14,8 @@ Stylised but realistic World War II: believable architecture, military installat
 | Exported models (`.glb`) | `assets/models/` |
 | Textures | `assets/textures/` |
 | Godot materials | `assets/materials/` |
+| New models, by kind | `assets/models/vegetation/`, `environment/` and `buildings/` |
+| Plants and fences ready to place, with their collision | `levels/nature/`, `levels/components/` |
 | Sound and music | `assets/audio/` |
 | Icons, frames and portraits for the interface | `assets/ui/` |
 | Fonts | `assets/fonts/` |
@@ -39,6 +41,10 @@ The other scripts explain themselves at the top:
 
 | Script in `art_source/` | Makes |
 |---|---|
+| `nature/twigs.py`, then `nature/build.py` | The leaves, then the trees, bushes, grass and flowers |
+| `buildings/build.py` | The farmhouse and the barn of the new look |
+| `props/farm.py` | Fences and things from a farm |
+| `benchmark/land.py` | The ground of the benchmark scene |
 | `props/polyhaven.py` | Light game models from Poly Haven downloads |
 | `mission_01/earth_map.py`, `mission_02/land.py`, `mission_03/land.py` | The ground of each mission |
 | `mission_02/sea_sound.py` | The sound of the waves |
@@ -47,6 +53,19 @@ The other scripts explain themselves at the top:
 | `ui/level_pictures.gd` | The map and briefing picture of a mission. Runs in Godot |
 
 A model made by hand in Blender works just as well. Follow the rules below.
+
+### Plants
+
+`nature/plants.py` ends with a table of every plant: its seed and its numbers, such as the height, the size of the crown and the number of branches. The same numbers always give the same plant. For another tree, add a line with another seed and run `nature/build.py -- <name>`.
+
+| Kind | Triangles |
+|---|---|
+| Tree | 1,500 to 6,000 |
+| Bush | 400 to 1,500 |
+| Tuft of grass or flowers | 30 to 110 |
+| House | Up to 20,000 |
+
+Large bushes hide whoever crouches in them, so use the scenes in `levels/nature/` for them. Small ones hide nobody and must look too low for it. `levels/components/scatter.gd` spreads grass, flowers and stones over the ground.
 
 ## Blender to Godot
 
@@ -60,7 +79,7 @@ Godot does not read `.blend` files in this project, so export again after every 
 
 ### Materials
 
-Name a material in Blender after a file in `assets/materials/`, such as `wood`, and Godot uses that file for it. Any other name keeps the material from Blender. The textures repeat by the metre, so unwrap at real-world scale. Materials ending in `_wall` or `_floor` need no unwrapping and are meant for walls built in Godot.
+Name a material in Blender after a file in `assets/materials/`, such as `wood`, and Godot uses that file for it. Any other name keeps the material from Blender. Vertex colours make single planks, tiles and leaves lighter or darker. The textures repeat by the metre, so unwrap at real-world scale. Materials ending in `_wall` or `_floor` need no unwrapping and are meant for walls built in Godot.
 
 ### Collision
 
