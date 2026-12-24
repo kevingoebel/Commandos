@@ -239,6 +239,16 @@ def build_steel_helmet(b, material="helmet"):
     b.box("leather", (-.070, -.028, 1.60), (.008, .014, .11), D, Matrix.Rotation(-.45, 3, "Y"))
 
 
+def build_round_helmet(b, material="helmet"):
+    """A plain dome with a short brim all around."""
+    D = {"head": 1}
+    b.loft(material, [((0, .006, 1.692), x(.118), y(.138), D), ((0, .006, 1.704), x(.108), y(.128), D), ((0, .006, 1.735), x(.102), y(.121), D), ((0, .008, 1.785), x(.094), y(.111), D),
+                      ((0, .010, 1.825), x(.074), y(.087), D), ((0, .010, 1.850), x(.042), y(.050), D), ((0, .010, 1.857), x(.010), y(.012), D)], 24)
+    for s in (1, -1):
+        b.box("leather", (.076 * s, -.020, 1.635), (.008, .012, .13), D, Matrix.Rotation(.30 * s, 3, "Y"))
+    b.box("leather", (0, -.062, 1.560), (.09, .012, .010), D)
+
+
 def build_beret(b):
     D = {"head": 1}
     b.loft("leather", [((0, .004, 1.735), x(.086), y(.106), D), ((0, .004, 1.752), x(.087), y(.107), D)], 20, False)

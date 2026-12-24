@@ -122,7 +122,7 @@ func _start_with_spy(spy_at: Vector3, disguised := false) -> void:
 	_spy.position = spy_at
 	_level.get_node("Operatives").add_child(_spy)
 	if disguised:
-		_disguise().put_on(_spy)
+		_disguise().put_on(_spy, load("res://actors/enemies/sentry/sentry.tres") as EnemyData)
 	await _wait(5)
 
 

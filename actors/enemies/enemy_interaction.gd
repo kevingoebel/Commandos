@@ -40,7 +40,7 @@ func _handle_body(operative: Operative) -> void:
 			operative.notice.emit("Someone has already taken his uniform.")
 		else:
 			enemy.lose_uniform()
-			(operative.get_ability(&"disguise") as Disguise).put_on(operative)
+			(operative.get_ability(&"disguise") as Disguise).put_on(operative, enemy.data)
 	elif operative.has_ability(&"carry_bodies"):
 		operative.pick_up(enemy)
 	else:

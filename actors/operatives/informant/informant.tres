@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://actors/operatives/character_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/informant.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/portrait_informant.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/talk.svg" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"informant"
+display_name = "Informant"
+model = ExtResource("2")
+portrait = ExtResource("3")
+emblem = ExtResource("4")
+death_fact = &"informant_killed"

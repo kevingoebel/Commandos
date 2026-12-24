@@ -10,6 +10,9 @@ extends Resource
 ## Stands for what this operative is best at.
 @export var emblem: Texture2D
 
+## Becomes true when they die. For people a mission must keep alive.
+@export var death_fact: StringName
+
 @export_group("Movement speed (m/s)")
 @export var walk_speed := 2.2
 @export var run_speed := 5.0

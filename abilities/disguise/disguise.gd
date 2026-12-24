@@ -9,17 +9,21 @@ const ON_EDGE := 2.0
 const WALKING_TOLERANCE := 1.2
 const RUSTLE: AudioStream = preload("res://assets/audio/rustle.tres")
 
-@export var uniform_colour := Color(0.36, 0.40, 0.36)
+## Files from before there was a second army do not say which uniform it is.
+const FIRST_UNIFORM := "res://actors/enemies/sentry/sentry.tres"
 
-var worn := false
+## The kind of guard whose uniform it is, if any.
+var uniform: EnemyData
+
+var worn: bool:
+	get:
+		return uniform != null
 
 
-func put_on(operative: Operative) -> void:
-	worn = true
+func put_on(operative: Operative, taken: EnemyData) -> void:
+	uniform = taken
 	display_name = "In uniform"
-	operative.model.recolour_clothes(uniform_colour)
-	operative.model.show_part("Cap", false)
-	operative.model.show_part("Helmet", true)
+	operative.model.dress_like(uniform.model)
 	operative.stance_changed.emit()
 	Sound.play(operative, RUSTLE, 15.0)
 
@@ -32,9 +36,9 @@ func fools(operative: Operative, guard: Enemy) -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"worn": worn}
+	return {"worn": worn, "uniform": uniform.resource_path if worn else ""}
 
 
 func load_state(state: Dictionary, operative: Operative) -> void:
 	if state["worn"]:
-		put_on(operative)
+		put_on(operative, load(state.get("uniform", FIRST_UNIFORM)) as EnemyData)

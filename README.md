@@ -2,7 +2,7 @@
 
 A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
 
-**Status:** ready to playtest are two missions for a Green Beret and a Spy: silencing a radio station in France, and stealing a codebook from a submarine base in Norway. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** ready to playtest are three missions for a Green Beret and a Spy: silencing a radio station in France, stealing a codebook from a submarine base in Norway, and freeing an informant from a river camp in Burma. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 

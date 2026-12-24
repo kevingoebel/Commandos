@@ -56,11 +56,13 @@ Everyone can walk, run, crouch, use objects, climb ladders and climb through win
 
 The other four are still to be designed.
 
+**People to rescue** can join the team during a mission. Until they are free they take no orders, and guards leave them alone. Afterwards they have a card and are ordered like an operative, with only the skills that everyone has.
+
 ## Interaction
 
 - Pointing at an object shows what a click will do, such as "Open door".
 - The operative walks to the object and uses it once within reach. Walls block reaching.
-- Doors open when an operative walks through them. A locked door needs its key, and stays unlocked afterwards.
+- Doors open when an operative walks through them. A locked door needs its key, and stays unlocked afterwards. Weak locks, such as that of a bamboo cage, can be broken without the key, which is loud.
 - Searching a container shows its items next to the operative's own. Clicking an item moves it across. Moving away ends the search.
 - Each operative has a limited number of inventory slots. The Green Beret has eight.
 - The game does not pause while the inventory is open.
@@ -88,7 +90,7 @@ A building opens up when the selected operative goes inside: higher storeys and 
 
 ## Stealth
 
-- **Vision:** guards see in a cone that walls and closed doors block. The near part sees everyone. The far part misses crouching and swimming operatives. Low walls hide crouching operatives.
+- **Vision:** guards see in a cone that walls and closed doors block. The near part sees everyone. The far part misses crouching and swimming operatives. Low walls and tall undergrowth hide crouching operatives.
 - **Hearing:** actions make noise with a radius. Running carries 9 m, walking 2.5 m and a whistle 12 m. Crouching is silent. Walls and floors halve these distances.
 - **Suspicion:** builds while a guard can see an operative and fades when they cannot. It builds in a quarter of a second up close and in two seconds at the edge of the cone. Alerted guards are three times as quick.
 - **Lookouts:** a guard on a tower or a roof watches the ground below. Whoever stands close under the wall is out of sight.
@@ -105,11 +107,13 @@ A building opens up when the selected operative goes inside: higher storeys and 
 | "Hilfe!" (Help!) | Found a body |
 | "Alarm!" | Raises the alarm. The siren sounds until it ends |
 
+The Japanese guards in Burma have a grunt, a shout, a yell and a whistle instead, until there are good recordings.
+
 ### Guard behaviour
 
 | State | What the player sees |
 |---|---|
-| Idle / Patrol | Standing guard or following a route, rifle across the chest |
+| Idle / Patrol | Standing guard or following a route, rifle across the chest. Some sit by a fire |
 | Suspicious | Stops and looks around, rifle at the hip |
 | Investigate | Walks to what was seen or heard |
 | Alert | Warns others. Raises the alarm if the cause is a dead body |
@@ -185,15 +189,40 @@ Norway, October 1943, under a grey sky. Submarines leave a small harbour under t
 | Wreck the ammunition hoist | Inside the round bunker | Loud |
 | Blind the rangefinder | Terrace of the command bunker | A guard stands there |
 
+### Mission 3: Operation Glass Orchid (proposal)
+
+Burma, February 1944. A Japanese river camp controls the only crossing for miles, and has caught the villager who reported its traffic. The Green Beret and the Spy start in the jungle to the west. They free the informant and leave with them over the rope bridge in the east. Fifteen guards protect the camp, two of them on towers.
+
+| Objective | Kind |
+|---|---|
+| Tap the camp's communications | Primary |
+| Sabotage the river patrol boat | Primary |
+| Free the informant from the bamboo cage | Primary |
+| Keep the informant alive | Primary |
+| Reach the trail beyond the rope bridge | Primary |
+| Finish without raising the alarm | Optional |
+
+| Goal | Ways | Drawback |
+|---|---|---|
+| Communications | Tap the radio | An operator sits in front of it |
+| | Tap the telephone line behind the shack | In view of the north tower |
+| Patrol boat | Wreck the engine, from the jetty | Some noise |
+| | Jam the propeller, from the water | Green Beret only |
+| | Water down the fuel, beside the gate | In the middle of the camp |
+| Informant | Unlock the cage with the key from the hut on stilts | A guard stands at the door of the hut |
+| | Break the lock | Loud |
+
+The informant cannot fight or swim. The strip of undergrowth between the fence and the river leads from the gate to the bridge.
+
 ## Levels
 
-Levels are large European wartime locations with several buildings, interiors, roofs, multiple entrances, hiding places, hazards and patrols.
+Levels are large wartime locations with several buildings, interiors, roofs, multiple entrances, hiding places, hazards and patrols.
 
 ## Look
 
 Stylised but believable. The camera looks down from far away through a long lens. Guards, operatives and anything usable must stand out from the ground, so the light is never darker than dusk. Lit windows, lamps over doors and red lights on machines draw the eye to places that matter.
 
-The reference for the look is a harbour under an overcast sky: muddy cobbles with wheel tracks and puddles, streaked concrete, rust, worn paint and wet stone. Nothing looks new, and nothing has one flat colour.
+The reference for the look is a harbour under an overcast sky: muddy cobbles with wheel tracks and puddles, streaked concrete, rust, worn paint and wet stone. Nothing looks new, and nothing has one flat colour. The reference for the jungle is a river camp in hazy light: mud with wheel tracks, bamboo and thatch, rusty tin roofs, brown water and dense green all around.
 
 ## Interface
 
@@ -210,6 +239,7 @@ The pause menu lists the controls. The volume is set in the briefing and the pau
 
 - Is the Spy right as the second operative?
 - Who are the other four operatives?
-- Are the two proposed missions right?
+- Are the three proposed missions right?
+- Should a mission fail when the person to rescue dies? For now it does.
 - What happens when one operative dies: does the mission fail, or continue without them? For now it continues.
 - What is the final title? "Commandos" is an existing game series, so a public release needs a different name.

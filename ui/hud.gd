@@ -26,10 +26,8 @@ var _operative: Operative
 func _ready() -> void:
 	(%Minimap as Minimap).player_controller = player_controller
 	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
-		var card: OperativeCard = CARD.instantiate()
-		_cards.add_child(card)
-		card.show_operative(operative, _cards.get_child_count())
-		card.pressed.connect(player_controller.select.bind(operative))
+		_add_card(operative)
+	Events.operative_joined.connect(_add_card)
 	player_controller.selection_changed.connect(_on_selection_changed)
 	Events.notice.connect(_on_notice)
 	Events.alarm_changed.connect(_alarm.set_visible)
@@ -49,6 +47,13 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _operative and event.is_action_pressed("toggle_inventory"):
 		_inventory_panel.toggle()
+
+
+func _add_card(operative: Operative) -> void:
+	var card: OperativeCard = CARD.instantiate()
+	_cards.add_child(card)
+	card.show_operative(operative, _cards.get_child_count())
+	card.pressed.connect(player_controller.select.bind(operative))
 
 
 func _on_selection_changed(operative: Operative) -> void:

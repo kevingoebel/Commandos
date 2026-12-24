@@ -22,7 +22,8 @@ var _all_vision_cones := false
 
 func _ready() -> void:
 	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
-		operative.health.went_down.connect(_on_operative_down)
+		_watch_over(operative)
+	Events.operative_joined.connect(_watch_over)
 	select_index(0)
 	if selected:
 		camera.focus_on(selected.global_position)
@@ -41,6 +42,10 @@ func _hover(screen_position: Vector2) -> void:
 	hovered = _pick(screen_position).get("collider") as Interactable
 	if hovered is EnemyInteraction:
 		watched = hovered.owner
+
+
+func _watch_over(operative: Operative) -> void:
+	operative.health.went_down.connect(_on_operative_down)
 
 
 func select(operative: Operative) -> void:
@@ -121,7 +126,7 @@ func _order_at(screen_position: Vector2, run: bool) -> void:
 	var hit := _pick(screen_position)
 	if hit.is_empty():
 		return
-	if hit["collider"] is Operative:
+	if (hit["collider"] as Node).is_in_group(Operative.TEAM):
 		select(hit["collider"] as Operative)
 	elif hit["collider"] is Interactable:
 		selected.order_interact(hit["collider"] as Interactable, run)

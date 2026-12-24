@@ -30,3 +30,10 @@ extends Resource
 ## Other guards within this distance come to help.
 @export var shout_range := 15.0
 @export var search_seconds := 15.0
+
+@export_group("Voice")
+## Suspicious, recognising someone, finding a body, and calling everybody.
+@export var asking_voice: AudioStream = preload("res://assets/audio/voice_was_ist_das.ogg")
+@export var halt_voice: AudioStream = preload("res://assets/audio/voice_halt.ogg")
+@export var help_voice: AudioStream = preload("res://assets/audio/voice_hilfe.ogg")
+@export var alarm_voice: AudioStream = preload("res://assets/audio/voice_alarm.ogg")

@@ -6,7 +6,8 @@ extends SceneTree
 
 const MAP_PIXELS := 512
 ## Where the camera looks for the picture behind the briefing: X, Z, distance, and turn in degrees.
-const VIEWS := {"mission_01": Vector4(-8, 4, 56, 30), "mission_02": Vector4(-5, 12, 68, 45)}
+const VIEWS := {"mission_01": Vector4(-8, 4, 56, 30), "mission_02": Vector4(-5, 12, 68, 45),
+		"mission_03": Vector4(0, -4, 72, 45)}
 
 
 func _initialize() -> void:

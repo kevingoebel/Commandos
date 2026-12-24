@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://missions/mission_data.gd" id="1"]
+[ext_resource type="Script" path="res://missions/objective_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://levels/mission_03/map.png" id="3"]
+[ext_resource type="Texture2D" path="res://levels/mission_03/picture.jpg" id="4"]
+
+[sub_resource type="Resource" id="radio"]
+script = ExtResource("2")
+description = "Tap the camp's communications"
+fact = &"radio_tapped"
+
+[sub_resource type="Resource" id="boat"]
+script = ExtResource("2")
+description = "Sabotage the river patrol boat"
+fact = &"boat_sabotaged"
+
+[sub_resource type="Resource" id="informant"]
+script = ExtResource("2")
+description = "Free the informant from the bamboo cage"
+fact = &"informant_freed"
+
+[sub_resource type="Resource" id="alive"]
+script = ExtResource("2")
+description = "Keep the informant alive"
+fact = &"informant_killed"
+avoid = true
+
+[sub_resource type="Resource" id="escape"]
+script = ExtResource("2")
+description = "Reach the trail beyond the rope bridge"
+fact = &"escaped"
+
+[sub_resource type="Resource" id="quiet"]
+script = ExtResource("2")
+description = "Finish without raising the alarm"
+fact = &"alarm_raised"
+optional = true
+avoid = true
+
+[resource]
+script = ExtResource("1")
+title = "Operation Glass Orchid"
+briefing = "Burma, February 1944. A Japanese river camp controls the only crossing for miles. Its patrol boat hunts our supply canoes, and its radio knows where every column is. Three days ago it caught the villager who has been counting their traffic for us.
+
+Free the informant from the bamboo cage near the jetty. The lock can be broken, but the whole yard will hear it; the key is said to be in the hut on stilts. Tap the radio in the shack, or the telephone line behind it. The patrol boat must not follow you: it can be reached from the jetty and from the water, and its fuel stands beside the gate.
+
+The Green Beret and the Spy start in the jungle to the west. Tall undergrowth hides anyone who crouches in it. Leave together over the rope bridge in the east. The informant is no soldier and cannot swim."
+level = "res://levels/mission_03/mission_03.tscn"
+camera_bounds = Rect2(-45, -37, 88, 58)
+map = ExtResource("3")
+picture = ExtResource("4")
+map_area = Rect2(-49, -50, 96, 96)
+objectives = Array[ExtResource("2")]([SubResource("radio"), SubResource("boat"), SubResource("informant"), SubResource("alive"), SubResource("escape"), SubResource("quiet")])

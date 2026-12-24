@@ -8,11 +8,11 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `ui/briefing.tscn`: the first screen, which introduces the current mission
 - `core/main.tscn`, `core/main.gd`: the scene during a mission. It loads the level and holds the camera, player controller, HUD and menu
 - `core/save_game.gd`: writes a running mission to a file and puts it back
-- `missions/`: the `MissionManager` autoload, `MissionData`, `ObjectiveData` and the two missions
+- `missions/`: the `MissionManager` autoload, `MissionData`, `ObjectiveData` and the three missions
 - `core/player_controller.gd`: selection, orders and the object under the mouse
 - `core/sound.gd`: plays a sound at a place
 - `core/import_materials.gd`: gives imported models the shared materials
-- `core/events.gd`: the `Events` autoload, for noises, shouting, the alarm and messages to the player
+- `core/events.gd`: the `Events` autoload, for noises, shouting, the alarm, people who join the team and messages to the player
 - `core/state.gd`, `core/state_machine.gd`: states for operatives and enemies
 - `abilities/`: `Ability`, with climb, swim, whistle, fight, silent takedown, carry bodies, disguise and distract guards
 - `actors/shared/actor.gd`: movement and footsteps, shared by operatives and enemies
@@ -26,13 +26,13 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `camera/building_view.gd`: opens the building the selected operative is in
 - `interaction/interactable.gd`: base class for everything an operative can use
 - `inventory/`: `Inventory`, `ItemData` and the items
-- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, sabotage point, entry zone, extraction zone and grass
-- `levels/buildings/`: the farmhouse, barn, round bunker, warehouse and submarine pen, which levels can share
-- `levels/mission_01/`, `levels/mission_02/`: the levels of the missions, with their maps and briefing pictures
-- `actors/operatives/`: the operative scene, `CharacterData` (ID, name, model, speeds, inventory slots and abilities so far) and the data of the Green Beret and the Spy
+- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, undergrowth, campfire, sabotage point, entry zone, extraction zone and grass
+- `levels/buildings/`: the farmhouse, barn, round bunker, warehouse, submarine pen, hut on stilts and radio shack, which levels can share
+- `levels/mission_01/` to `levels/mission_03/`: the levels of the missions, with their maps and briefing pictures
+- `actors/operatives/`: the operative scene, `CharacterData` (ID, name, model, speeds, inventory slots and abilities so far) and the data of the Green Beret, the Spy and the informant of mission 3
 - `ui/`: the theme, briefing, HUD with its operative cards, action bar and minimap, inventory panel, objective list, mission menu and volume slider
 - `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal, and `stealth.tscn`, which adds guards, cover, haystacks and an alarm to the house
-- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, animation, sound, the Spy, both missions and saving
+- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, animation, sound, the Spy, all missions and saving. `mission_test.gd` is the base for tests of a whole level
 
 ## Folders
 
@@ -48,7 +48,7 @@ Code is grouped by feature: a system's scenes, scripts and resources sit togethe
 | `levels/components/` | Reusable level parts: doors, ladders, storeys, patrol routes, spawns |
 | `levels/buildings/` | Buildings shared by levels |
 | `levels/test/` | One small test level per system |
-| `levels/mission_01/`, `levels/mission_02/` | The missions |
+| `levels/mission_01/` to `levels/mission_03/` | The missions |
 | `assets/` | Imported models, textures, materials, audio, fonts and pictures for the interface |
 | `art_source/` | Scripts that build the models and pictures, hidden from Godot |
 | `tests/` | Headless tests |
@@ -90,13 +90,15 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Guards carry one as a child, `EnemyInteraction`, which decides what a click does from the abilities of the operative: attack, talk, pick up the body or take its uniform.
 
-**Doors.** A door cuts a gap in the navigation mesh and bridges it with a link. Locking a door turns the link off, so pathfinding treats it as a wall.
+**Doors.** A door cuts a gap in the navigation mesh and bridges it with a link. Locking a door turns the link off, so pathfinding treats it as a wall. With `breaking_noise`, a lock can also be broken without the key. A door can set a fact when it is opened.
 
 **Perception.** Each enemy checks distance, then angle, then line of sight, ten times per second. Checks are staggered between enemies. Seeing an operative raises suspicion from 0 to 1. Noises are events with a position and a radius.
 
 **Enemy states.** Idle, Patrol and Return are calm states: they turn to Suspicious when suspicion passes 0.35 or a noise is heard. At full suspicion, every state except Alert and Combat turns to Alert. Held and Down switch the senses off.
 
-**Placing guards.** Add `enemy.tscn` to a level and turn it to face its post. For a patrol, add a `PatrolRoute` with `PatrolPoint` children and select it as the guard's route. For a post on a tower or a roof, set `lookout_height` to its height above the ground, so that the guard watches the ground and the cone is drawn there. To make another kind of enemy, duplicate `sentry.tres` and change its values.
+**Placing guards.** Add `enemy.tscn` to a level and turn it to face its post. For a patrol, add a `PatrolRoute` with `PatrolPoint` children and select it as the guard's route. For a post on a tower or a roof, set `lookout_height` to its height above the ground, so that the guard watches the ground and the cone is drawn there. To make another kind of enemy, duplicate `sentry.tres` or `camp_guard.tres` and change its values: model, weapon, senses and voice. The disguise copies the uniform from the model. `sits` is for a guard with a seat behind it.
+
+**Undergrowth.** Put `undergrowth.tscn` in a level to hide whoever crouches in it. It is a low shape on the `sight_blockers` layer, so people walk through it.
 
 **Combat.** `Health` reports damage and going down through signals. It does not know who it belongs to. A guard's weapon is a `WeaponData` resource, chosen in `EnemyData`. Guards aim at a point they can see at that moment, or do not fire.
 
@@ -117,7 +119,7 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 Hidden structure keeps casting shadows, so the lighting inside stays right. Mouse picking and the camera ignore it. Contents and actors on hidden storeys are hidden completely. Whoever swims below a building, as in the dock of the submarine pen, counts as on its ground floor.
 
-**Ground.** `ground.gdshader` mixes grass, earth, cobblestones, concrete slabs and water by a picture of the level, the earth map. Its red, green, blue and alpha channels are explained at the top of the shader. `Grass` scatters grass where the red channel is low, or within its `bareness`. The maps are drawn by `art_source/mission_01/earth_map.py` and `art_source/mission_02/land.py`, which also builds the land and coast of mission 2. What lies outside the playable area is in `Surroundings`, without collision.
+**Ground.** `ground.gdshader` mixes grass, earth, cobblestones, concrete slabs and water by a picture of the level, the earth map. Its red, green, blue and alpha channels are explained at the top of the shader. `Grass` scatters grass where the red channel is low, or within its `bareness`. The maps are drawn by `art_source/mission_01/earth_map.py` and the `land.py` of missions 2 and 3, which also build the land, coast and river. They share `art_source/ground_kit.py`. What lies outside the playable area is in `Surroundings`, without collision.
 
 **Worn surfaces.** Most materials use `weathered.gdshader`. It adds streaks, stains, damp feet of walls, moss and rust to a texture, by position in the world, so no two copies of a model look the same. Set `world_mapped` for boxes built in Godot, which have no fitting UVs. Seas and rivers share `sea.gdshader`.
 
@@ -140,7 +142,7 @@ The game is limited to 60 frames per second (project setting **Application > Run
 | 60 frames per second and 1440 lines | 21% | 34 W |
 | 30 frames per second and 1440 lines | 18% | 22 W |
 
-With the new look of Phase 11, both missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.
+With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.
 
 Lamps with shadows are the most expensive part of a level for the processor. Their shadows are only redrawn when something within their range changes, so do not set properties of walls and props every frame, not even to the same value.
 
@@ -154,6 +156,7 @@ Rules:
 
 - No code checks which character it is dealing with. It checks for an ability, such as `climb`.
 - Adding a character means one data file plus any new abilities. The Spy was added this way. What was missing was added for every character: saving the state of abilities, and clothes that can change.
+- Someone to rescue is an operative as well, with `joins_on` set to a fact. They join the `operatives` group once it is true, and everything that goes through the team, such as orders, cards, guards and the extraction zone, looks at that group. With a `death_fact` in their data, a mission can require that they live.
 
 ## Missions and levels
 
@@ -163,6 +166,8 @@ Objectives wait for a **fact**, such as `radio_disabled`. Anything in the level 
 
 - `SabotagePoint`: when used
 - `ItemData`: when an operative takes the item
+- `Door`: when opened for the first time
+- `CharacterData`: when the character dies
 - `EntryZone`: once any operative has been inside
 - `ExtractionZone`: while every living operative is inside
 - the alarm: `alarm_raised`

@@ -46,3 +46,4 @@ map = ExtResource("3")
 map_area = Rect2(-40, -48, 86, 86)
 picture = ExtResource("4")
 objectives = Array[ExtResource("2")]([SubResource("enter"), SubResource("codebook"), SubResource("guns"), SubResource("escape"), SubResource("quiet")])
+next_mission = "res://missions/mission_03.tres"

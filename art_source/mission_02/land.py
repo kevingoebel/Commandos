@@ -3,15 +3,12 @@ Run from the project folder:
 
     blender -b --factory-startup -P art_source/mission_02/land.py
 
-Everything here uses Godot's axes: X is east, Z is south. The channels of the picture are
-explained in assets/materials/ground.gdshader."""
-import math, os
-import bpy
-import numpy as np
-from mathutils import Vector as V
-from mathutils.geometry import tessellate_polygon
+The channels of the picture are explained in assets/materials/ground.gdshader."""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.dont_write_bytecode = True
+from ground_kit import *
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SIZE, METRES, CENTRE = 2048, 100.0, (-12.0, -4.0)
 rng = np.random.default_rng(12)
 
@@ -33,39 +30,9 @@ def outline(west, north, south):
     return clip(NORTH) + PEN + QUAY + clip(SOUTH) + [(SLOPE[0], 28), (SLOPE[0], 37)] + clip(FAR_SOUTH) + [(west, south), (west, north)]
 
 
-def to_blender(x, y, z):
-    return (x, -z, y)
-
-
-def add(name, quads):
-    mesh = bpy.data.meshes.new(name)
-    vertices, faces = [], []
-    for points in quads:
-        p = [V(to_blender(*q)) for q in points]
-        n = (p[1] - p[0]).cross(p[2] - p[0])
-        if n.z < 0:
-            p.reverse()
-        faces.append(range(len(vertices), len(vertices) + len(p)))
-        vertices += p
-    mesh.from_pydata(vertices, [], faces)
-    o = bpy.data.objects.new(name, mesh)
-    bpy.context.scene.collection.objects.link(o)
-    return o
-
-
-def flat(points):
-    ring = [V((x, z, 0)) for x, z in points]
-    return [[(points[i][0], 0.0, points[i][1]) for i in t] for t in tessellate_polygon([ring])]
-
-
 def beach():
     a, b = SLOPE
     return [[(a, 0, 28), (b, BEACH_HEIGHT, 28), (b, BEACH_HEIGHT, 37), (a, 0, 37)], [(b, BEACH_HEIGHT, 28), (BEACH_END, BEACH_HEIGHT, 28), (BEACH_END, BEACH_HEIGHT, 37), (b, BEACH_HEIGHT, 37)]]
-
-
-def smooth(a, b, v):
-    t = min(max((v - a) / (b - a), 0), 1)
-    return t * t * (3 - 2 * t)
 
 
 def shore(xs, zs, line, with_beach):
@@ -119,56 +86,8 @@ bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "levels", "mission_02", "l
 
 # --- Picture ---
 
-axis = (np.arange(SIZE) + .5) / SIZE * METRES - METRES / 2
-X, Z = np.meshgrid(axis + CENTRE[0], axis + CENTRE[1])
-X, Z = X.astype(np.float32), Z.astype(np.float32)
-
-
-def noise(cells):
-    """Smooth random values between -1 and 1."""
-    grid = rng.uniform(-1, 1, (cells + 1, cells + 1)).astype(np.float32)
-    t = np.linspace(0, cells, SIZE, endpoint=False)
-    i, f = t.astype(int), (t % 1).astype(np.float32)
-    f = f * f * (3 - 2 * f)
-    rows = grid[i] * (1 - f)[:, None] + grid[i + 1] * f[:, None]
-    return rows[:, i] * (1 - f) + rows[:, i + 1] * f
-
-
-def curve(points, steps=9):
-    """A smooth line through the points."""
-    p = [np.array(q, float) for q in points]
-    p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]
-    line = []
-    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
-        for i in range(steps):
-            t = i / steps
-            line.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
-    return line + [p[-2]]
-
-
-def to_line(points, reach):
-    """Distance to a smooth line, up to the given reach."""
-    far = np.full((SIZE, SIZE), reach, np.float32)
-    line = curve(points)
-    scale = SIZE / METRES
-    for a, b in zip(line, line[1:]):
-        lo = np.minimum(a, b) - reach
-        hi = np.maximum(a, b) + reach
-        i0, i1 = [int(np.clip((v - CENTRE[0] + METRES / 2) * scale, 0, SIZE)) for v in (lo[0], hi[0])]
-        k0, k1 = [int(np.clip((v - CENTRE[1] + METRES / 2) * scale, 0, SIZE)) for v in (lo[1], hi[1])]
-        if i0 >= i1 or k0 >= k1:
-            continue
-        x, z = X[k0:k1, i0:i1], Z[k0:k1, i0:i1]
-        d = b - a
-        t = np.clip(((x - a[0]) * d[0] + (z - a[1]) * d[1]) / max(d @ d, 1e-9), 0, 1)
-        far[k0:k1, i0:i1] = np.minimum(far[k0:k1, i0:i1], np.hypot(x - a[0] - t * d[0], z - a[1] - t * d[1]))
-    return far
-
-
-def to_box(cx, cz, hx, hz):
-    return np.hypot(np.maximum(np.abs(X - cx) - hx, 0), np.maximum(np.abs(Z - cz) - hz, 0))
-
-
+picture = Picture(SIZE, METRES, CENTRE, rng)
+X, Z, noise, to_line, to_box = picture.X, picture.Z, picture.noise, picture.to_line, picture.to_box
 wild = noise(18) * .5 + noise(50) * .35 + noise(140) * .2
 WEST_ROAD = [(-62, 8), (-46, 3), (-30, 0), (-18, -1.5), (-12, -1.5)]
 MAIN = [(-12, -1.5), (-5, -.5), (2, 2), (6, 8), (6.6, 14), (6.5, 20), (5, 27), (0, 35), (-8, 46)]
@@ -198,29 +117,16 @@ wet = np.zeros((SIZE, SIZE), np.float32)
 TRACKS = [WEST_ROAD[1:] + MAIN[1:7], [(-30, 1), (-18, -.6), (-11, -.4), (-3, 1.6), (3, 6), (5.4, 13), (5.6, 22), (3, 30)], [(-26, -1), (-12, -2.4), (-4, -2.2), (.6, -7), (1, -14), (0, -20)],
           [(6.8, 20), (7.6, 12), (5.6, 4), (2, -2), (1.8, -10), (3.6, -18), (5.4, -26)], [(1, 6), (5, 0), (9.6, -2.8), (15.6, -3.4)], [(2.6, 18), (1.6, 10), (3, 4), (8.6, 1.2), (14, 3)],
           [(-10, -1), (-3, 3), (1.4, 9), (2.6, 14)], [(5.6, -12), (5.2, -18), (1.4, -21)], [(6.5, 16), (9.5, 9), (11.6, 2), (15.8, -2), (16.6, -12), (16.4, -24)]]
-tread = .72 + .28 * np.sign(np.sin((X + Z) * 34))
 for line in TRACKS:
-    path = curve(line)
-    for side in (-.72, .72):
-        shifted = []
-        for i, p in enumerate(path[::3]):
-            q = path[min(i * 3 + 1, len(path) - 1)] - path[max(i * 3 - 1, 0)]
-            shifted.append(p + np.array([-q[1], q[0]]) / max(np.hypot(*q), 1e-6) * side)
-        d = to_line(shifted, .5)
-        groove = np.clip((.17 - d) / .06, 0, 1) * tread * np.clip(.75 + wild * .9, .15, 1)
-        wet = np.maximum(wet, groove * .42)
-        red = np.maximum(red, np.clip((.35 - d) / .2, 0, 1) * .8)
-        green *= 1 - np.clip((.22 - d) / .10, 0, 1) * .45
+    groove, worn, cut = picture.wheel_tracks(line, wild)
+    wet, red = np.maximum(wet, groove), np.maximum(red, worn)
+    green *= 1 - cut
 # Puddles, mostly in the tracks and where the road is lowest.
 PUDDLES = [(-1.5, 1.5, 1.3), (3.4, 7.4, 1.2), (4.6, 5.2, .8), (-6, .8, 1.0), (1.2, -3, .9), (7.4, .4, 1.1), (8.6, 6.8, .9), (5.4, 11.8, 1.0), (2.2, 11.6, .7), (12.4, -1.8, 1.0), (15.6, 6.8, .8), (15.4, -10.5, 1.0), (1.4, -12.6, .9),
            (4.6, -16.4, 1.2), (.2, -22.6, .9), (6.0, -24, 1.0), (-15.4, -1.2, .9), (-21, -1.2, 1.2), (-28, 1.0, 1.0), (6.0, 22.6, 1.0), (3.6, 29.4, 1.1), (-9.6, 2.6, .8), (10.2, 13.2, .8), (16.2, 15, .7), (9.2, -4.2, .8), (.6, 33.6, .8)]
 shape = noise(60) * .30 + noise(150) * .16
 for x, z, r in PUDDLES:
-    long, turned = rng.uniform(1.2, 2.0), rng.uniform(0, math.pi)
-    dx, dz = X - x, Z - z
-    a, b = dx * math.cos(turned) + dz * math.sin(turned), -dx * math.sin(turned) + dz * math.cos(turned)
-    d = np.hypot(a / long, b * long ** .3) / r + shape
-    wet = np.maximum(wet, np.clip(1.15 - d * .62, 0, 1) * (d < 1.8))
+    wet = np.maximum(wet, picture.puddle(x, z, r, shape))
 wet = np.maximum(wet, np.clip(noise(30) * .30 + noise(90) * .14 + .02, 0, .30) * (red > .5))
 
 # The beach is wet where the waves reach it.
@@ -239,11 +145,4 @@ for x, z, half_x, half_z in ((-9, -9.5, 4.8, 4.5), (11.5, -18, 3.6, 9.1), (17, -
 coast = np.interp(Z, [z for _, z in NORTH[1:] + QUAY + SOUTH + FAR_SOUTH], [x for x, _ in NORTH[1:] + QUAY + SOUTH + FAR_SOUTH])
 red = np.maximum(red, np.clip((X - coast + .6) * 2, 0, 1))
 
-picture = np.dstack([red, green, wet, alpha]).astype(np.float32)[::-1]
-image = bpy.data.images.new("earth_map", SIZE, SIZE, alpha=True)
-image.colorspace_settings.name = "Non-Color"
-image.alpha_mode = "CHANNEL_PACKED"
-image.pixels.foreach_set(picture.ravel())
-image.filepath_raw = os.path.join(ROOT, "levels", "mission_02", "earth_map.png")
-image.file_format = "PNG"
-image.save()
+picture.save(os.path.join(ROOT, "levels", "mission_02", "earth_map.png"), red, green, wet, alpha)

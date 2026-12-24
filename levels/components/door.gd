@@ -11,10 +11,15 @@ const OPEN: AudioStream = preload("res://assets/audio/door_open.ogg")
 const CLOSE: AudioStream = preload("res://assets/audio/door_close.ogg")
 const LOCKED: AudioStream = preload("res://assets/audio/door_locked.ogg")
 const UNLOCK: AudioStream = preload("res://assets/audio/door_unlock.ogg")
+const BREAK: AudioStream = preload("res://assets/audio/break_wood.ogg")
 
 @export var locked := false
 ## Item that unlocks the door. Without one, a locked door stays locked.
 @export var key: ItemData
+## How far the noise carries when someone breaks a lock without the key. Zero: it is too strong.
+@export var breaking_noise := 0.0
+## Becomes true when the door is opened for the first time.
+@export var fact: StringName
 
 var is_open := false
 
@@ -30,29 +35,39 @@ func _ready() -> void:
 	_link.enabled = not locked
 
 
-func prompt(_operative: Operative) -> String:
+func prompt(operative: Operative) -> String:
 	if locked:
-		return "Unlock door"
+		return "Break the lock (loud)" if breaking_noise and not _has_key(operative) else "Unlock door"
 	return "Close door" if is_open else "Open door"
 
 
 func interact(operative: Operative) -> void:
 	if locked:
-		if key == null or not operative.inventory.has(key):
+		if _has_key(operative):
+			Sound.play(self, UNLOCK, 15.0)
+			operative.notice.emit("Unlocked with the %s." % key.display_name.to_lower())
+		elif breaking_noise:
+			Sound.play(self, BREAK, 25.0 + breaking_noise)
+			operative.make_noise(breaking_noise)
+		else:
 			operative.notice.emit("The door is locked.")
 			Sound.play(self, LOCKED, 15.0)
 			return
 		locked = false
 		_link.enabled = true
-		Sound.play(self, UNLOCK, 15.0)
-		operative.notice.emit("Unlocked with the %s." % key.display_name.to_lower())
 	set_open(not is_open)
+
+
+func _has_key(operative: Operative) -> bool:
+	return key != null and operative.inventory.has(key)
 
 
 func set_open(open: bool) -> void:
 	if is_open == open:
 		return
 	is_open = open
+	if fact:
+		MissionManager.set_fact(fact)
 	Sound.play(self, OPEN if open else CLOSE)
 	if _swing:
 		_swing.kill()

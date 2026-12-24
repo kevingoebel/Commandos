@@ -18,7 +18,12 @@ const SWIM_LAYER := 0b10000
 const CARRYING_SPEED_FACTOR := 0.7
 const RUSTLE: AudioStream = preload("res://assets/audio/rustle.tres")
 
+const TEAM := &"operatives"
+
 @export var data: CharacterData
+## For someone who has to be rescued: joins the team when this fact becomes true. Until then nobody
+## can give them orders, and guards leave them alone.
+@export var joins_on: StringName
 
 var crouching := false:
 	set(value):
@@ -76,6 +81,9 @@ func _ready() -> void:
 	states.changed.connect(stance_changed.emit)
 	health.went_down.connect(_on_went_down)
 	inventory.changed.connect(_on_inventory_changed)
+	if joins_on:
+		remove_from_group(TEAM)
+		MissionManager.facts_changed.connect(_on_facts_changed)
 
 
 ## Walks or runs to the closest reachable point. Running makes a crouching operative stand up.
@@ -314,12 +322,20 @@ func _on_link_reached(details: Dictionary) -> void:
 
 
 func _on_went_down() -> void:
+	if data.death_fact:
+		MissionManager.set_fact(data.death_fact)
 	put_down()
 	for water: Water in get_tree().get_nodes_in_group("water"):
 		water.set_wanted("%s goal" % data.id, false)
 	_target = null
 	searching = null
 	states.change_to(dead_state)
+
+
+func _on_facts_changed() -> void:
+	if not is_in_group(TEAM) and MissionManager.facts.has(joins_on):
+		add_to_group(TEAM)
+		Events.operative_joined.emit(self)
 
 
 func _on_inventory_changed() -> void:

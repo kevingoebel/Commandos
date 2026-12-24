@@ -2,7 +2,7 @@
 are those of the characters in the game, with a face in much more detail. Run from the project
 folder:
 
-    blender -b --factory-startup -P art_source/ui/portraits.py [-- <folder for a test>]"""
+    blender -b --factory-startup -P art_source/ui/portraits.py [-- <folder for a test> [names]]"""
 import math, os, sys
 import bpy
 import numpy as np
@@ -17,7 +17,10 @@ import build
 EYES = V((0, .006, 1.683))       # the middle between the eyes, in metres
 # Differences between the faces. Sizes in centimetres, colours as linear RGB.
 FACES = {"green_beret": dict(seed=1, jaw=1.10, thin=0.0, nose=1.05, brow=1.25, skin=(.47, .27, .185), stubble=.85, brows=(.045, .026, .016), iris=(.035, .062, .072), moustache=0, turn=14, tilt=0),
-         "spy": dict(seed=5, jaw=.93, thin=.45, nose=1.15, brow=.95, skin=(.50, .31, .225), stubble=.25, brows=(.025, .017, .012), iris=(.07, .038, .016), moustache=1, turn=-15, tilt=1)}
+         "spy": dict(seed=5, jaw=.93, thin=.45, nose=1.15, brow=.95, skin=(.50, .31, .225), stubble=.25, brows=(.025, .017, .012), iris=(.07, .038, .016), moustache=1, turn=-15, tilt=1),
+         "informant": dict(seed=9, jaw=1.0, thin=.55, nose=.90, brow=.85, skin=(.36, .195, .115), stubble=.12, brows=(.012, .010, .010), iris=(.030, .016, .009), moustache=0, turn=10, tilt=0)}
+
+SCARVES = {"green_beret": (.20, .185, .115), "informant": (.21, .035, .022)}
 
 
 def noise(rng, a, b, size):
@@ -190,13 +193,13 @@ def neck_and_collar(name, o):
         r = .0565 + .010 * ((1.50 - z) / .07 if z < 1.50 else 0) + .0035 * np.exp(-((np.abs(a) - .75 + (z - 1.5) * 4) / .22) ** 2) + .003 * np.exp(-(a / .18) ** 2) * math.exp(-((z - 1.545) / .012) ** 2)
         rows.append(np.stack([np.sin(a) * r, .012 - np.cos(a) * r * 1.04, np.full_like(a, z)], -1))
     surface("neck", [v * .80 for v in o["skin"]], rows, True, .55)
-    if name == "green_beret":      # a scarf wound around the neck
+    if name in SCARVES:            # wound around the neck
         rows = []
         for t in np.linspace(0, math.tau, 70, endpoint=False):
             fold = 1 + .10 * noise(rng, np.cos(a) * 2 + t * 1.8, np.sin(a) * 2 + 7, .55) + .05 * np.sin(5 * t + 2.0 * np.sin(a) + 1.5 * a / math.pi)
             r = .072 + .022 * np.cos(t) * fold
             rows.append(np.stack([np.sin(a) * r * 1.02, .010 - np.cos(a) * r * 1.06, 1.502 + .034 * np.sin(t) * fold - .016 * np.cos(a)], -1))
-        _, m = surface("scarf", (.20, .185, .115), rows + rows[:1], True)
+        _, m = surface("scarf", SCARVES[name], rows + rows[:1], True)
         cloth(m, 700, .7)
         return
     # A shirt with its collar turned down, a tie, and the lapels of a coat.
@@ -303,4 +306,6 @@ def render(name, o, folder):
 
 arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 for name, look in FACES.items():
+    if arguments[1:] and name not in arguments[1:]:
+        continue
     render(name, look, arguments[0] if arguments else os.path.join(ROOT, "assets", "ui"))

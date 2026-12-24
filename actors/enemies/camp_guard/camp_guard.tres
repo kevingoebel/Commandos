@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="Resource" path="res://combat/weapons/rifle.tres" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice_grunt.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice_shout.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice_yell.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice_whistle.ogg" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/camp_guard.glb" id="9"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Camp guard"
+model = ExtResource("9")
+weapon = ExtResource("2")
+asking_voice = ExtResource("3")
+halt_voice = ExtResource("4")
+help_voice = ExtResource("5")
+alarm_voice = ExtResource("6")

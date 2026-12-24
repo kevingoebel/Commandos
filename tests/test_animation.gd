@@ -70,7 +70,7 @@ func test_disguise_swaps_the_cap_for_a_helmet() -> void:
 	var skeleton: Skeleton3D = spy.model.find_children("*", "Skeleton3D", true, false)[0]
 	assert((skeleton.get_node("Cap") as Node3D).visible)
 	assert(not (skeleton.get_node("Helmet") as Node3D).visible)
-	(spy.get_ability(&"disguise") as Disguise).put_on(spy)
+	(spy.get_ability(&"disguise") as Disguise).put_on(spy, load("res://actors/enemies/sentry/sentry.tres") as EnemyData)
 	assert(not (skeleton.get_node("Cap") as Node3D).visible)
 	assert((skeleton.get_node("Helmet") as Node3D).visible)
 

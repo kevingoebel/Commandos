@@ -51,6 +51,21 @@ func recolour_clothes(colour: Color) -> void:
 			body.set_surface_override_material(i, material)
 
 
+## Swaps the clothes and the hat for those of another character. The skeletons are the same, so
+## its helmet fits.
+func dress_like(scene: PackedScene) -> void:
+	var other := scene.instantiate()
+	var body := (other.find_child("Body") as MeshInstance3D).mesh
+	for i in body.get_surface_count():
+		var material := body.surface_get_material(i) as StandardMaterial3D
+		if material.resource_name == CLOTHES[0]:
+			recolour_clothes(material.albedo_color)
+	(_skeleton.get_node("Helmet") as MeshInstance3D).mesh = (other.find_child("Helmet") as MeshInstance3D).mesh
+	other.free()
+	show_part("Cap", false)
+	show_part("Helmet", true)
+
+
 ## Parts are separate meshes, such as "Helmet".
 func show_part(part: String, shown: bool) -> void:
 	(_skeleton.get_node(part) as Node3D).visible = shown

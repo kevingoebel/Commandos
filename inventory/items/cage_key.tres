@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://inventory/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/key.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Cage key"
+description = "Opens the bamboo cage without a sound."
+icon = ExtResource("icon")

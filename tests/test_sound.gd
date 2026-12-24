@@ -28,9 +28,9 @@ func test_whistle_and_shots_are_heard() -> void:
 func test_guards_say_what_they_notice() -> void:
 	await _start(FAR_AWAY)
 	_guard.states.change_to(_guard.suspicious_state)
-	assert(_playing(Enemy.ASKING) == 1)
+	assert(_playing(_guard.data.asking_voice) == 1)
 	_guard.states.change_to(_guard.alert_state)
-	assert(_playing(Enemy.HALT) == 1)
+	assert(_playing(_guard.data.halt_voice) == 1)
 
 
 func test_the_siren_sounds_during_an_alarm() -> void:

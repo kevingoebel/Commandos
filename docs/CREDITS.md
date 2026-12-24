@@ -30,6 +30,9 @@ The page for the gunshots says CC0, but the file in the download asks for credit
 | Sabotage | 75 CC0 breaking / falling / hit SFX | rubberduck |
 | Crickets | Crickets Ambient Noise | Wolfgang_ |
 | Siren | Sirens and Alarm Noise | aquinn |
+| Voices of the camp guards | Male Grunt/Yelling sounds | megaboots |
+| Campfire | Fireplace Sound loop | StarNinjas |
+| Birds in the jungle | Park ambiences | Thimras |
 
 The textures in `assets/textures/` ending in `_diff`, `_nor` and `_arm` come from [Poly Haven](https://polyhaven.com). The file name before the ending is the name of the texture or model there.
 
@@ -41,4 +44,4 @@ Barlow Condensed in `assets/fonts/`, by The Barlow Project Authors, under the [S
 
 ## Made for this project
 
-All other models, all animations, icons, portraits and interface graphics, `leaves.png`, `spruce.png`, `camo_net.png`, the sound of the sea (`sea_loop.ogg`), the whistle, the generator's hum and the Morse code. The scripts for the models are in `art_source/`.
+All other models, all animations, icons, portraits and interface graphics, the pictures of leaves, nets, wire and camouflage in `assets/textures/` without one of the endings above, the sound of the sea (`sea_loop.ogg`), both whistles, the breaking lock, the generator's hum and the Morse code. The scripts for the models are in `art_source/`.

@@ -4,7 +4,7 @@ Use simple placeholder shapes until a system works, and replace them afterwards.
 
 ## Visual direction
 
-Stylised but realistic World War II Europe: believable architecture, military installations and vegetation, with atmospheric lighting. Everything is worn, wet or dirty. No flags or symbols of the regime.
+Stylised but realistic World War II: believable architecture, military installations and vegetation, with atmospheric lighting. Everything is worn, wet or dirty. No flags or symbols of any army or regime.
 
 ## Where files go
 
@@ -33,15 +33,16 @@ blender -b --factory-startup -P art_source/characters/build.py
 blender -b --factory-startup -P art_source/props/build.py
 ```
 
-Each replaces its files in `assets/models/`. Add `-- <folder>` to also save a picture of everything it made in that folder, for a quick look. `props/kit.py` holds the shared building blocks, `props/harbour.py` the models for the harbour, and `props/build.py` everything else.
+Each replaces its files in `assets/models/`. Add `-- <folder>` to also save a picture of everything it made in that folder, for a quick look. `props/kit.py` holds the shared building blocks, `props/harbour.py` the models for the harbour, `props/jungle.py` those for the jungle, and `props/build.py` everything else.
 
 The other scripts explain themselves at the top:
 
 | Script in `art_source/` | Makes |
 |---|---|
 | `props/polyhaven.py` | Light game models from Poly Haven downloads |
-| `mission_01/earth_map.py`, `mission_02/land.py` | The ground of each mission |
+| `mission_01/earth_map.py`, `mission_02/land.py`, `mission_03/land.py` | The ground of each mission |
 | `mission_02/sea_sound.py` | The sound of the waves |
+| `mission_03/sounds.py` | The sounds of the jungle camp, from the downloads named in the credits |
 | `ui/portraits.py`, `ui/frames.py` | Portraits, panels and buttons |
 | `ui/level_pictures.gd` | The map and briefing picture of a mission. Runs in Godot |
 

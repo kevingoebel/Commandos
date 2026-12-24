@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/building.gd" id="1"]
+[ext_resource type="Script" path="res://levels/components/storey.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/props/radio_shack.glb" id="walls"]
+[ext_resource type="PackedScene" path="res://assets/models/props/radio_shack_roof.glb" id="roof"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lamp.glb" id="lamp"]
+
+[node name="RadioShack" type="Node3D" groups=["buildings"]]
+script = ExtResource("1")
+footprint = Rect2(-2.8, -1.9, 5.6, 3.8)
+
+[node name="GroundFloor" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Walls" parent="GroundFloor" instance=ExtResource("walls")]
+
+[node name="Lamp1" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0.6, 2.2, -0.2)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 1.6
+omni_range = 5
+
+[node name="Model" parent="GroundFloor/Lamp1" instance=ExtResource("lamp")]
+
+[node name="Roof" type="Node3D" parent="."]
+position = Vector3(0, 2.35, 0)
+script = ExtResource("2")
+
+[node name="Cover" parent="Roof" instance=ExtResource("roof")]
+position = Vector3(0, -2.35, 0)

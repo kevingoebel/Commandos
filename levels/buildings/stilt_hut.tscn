@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/building.gd" id="1"]
+[ext_resource type="Script" path="res://levels/components/storey.gd" id="2"]
+[ext_resource type="PackedScene" path="res://levels/components/door.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/props/stilt_hut.glb" id="walls"]
+[ext_resource type="PackedScene" path="res://assets/models/props/stilt_hut_roof.glb" id="roof"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lamp.glb" id="lamp"]
+
+[node name="StiltHut" type="Node3D" groups=["buildings"]]
+script = ExtResource("1")
+footprint = Rect2(-4.2, -2.3, 8.4, 4.6)
+
+[node name="GroundFloor" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Walls" parent="GroundFloor" instance=ExtResource("walls")]
+
+[node name="Door" parent="GroundFloor" instance=ExtResource("3")]
+position = Vector3(0, 0, 2.23)
+rotation_degrees = Vector3(0, 0, 0)
+save_id = &"stilt_hut_door"
+
+[node name="Lamp1" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 2.1, 0)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="Model" parent="GroundFloor/Lamp1" instance=ExtResource("lamp")]
+
+[node name="Roof" type="Node3D" parent="."]
+position = Vector3(0, 2.35, 0)
+script = ExtResource("2")
+
+[node name="Cover" parent="Roof" instance=ExtResource("roof")]
+position = Vector3(0, -2.35, 0)

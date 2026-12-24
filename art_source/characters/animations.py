@@ -305,6 +305,16 @@ def guard_walk(t): return with_rifle(cycle(t, 1.5, 1.0, .62, .065, .035, 2, .011
 def guard_run(t): return with_rifle(cycle(t, 4.0, .68, .38, .20, .075, 12, .026, 20, 60, 6))
 
 
+# On a log half a metre behind the feet, with the rifle across the knees.
+def sit(t):
+    p = {"hips": (0, .40, -.45), "hips_rot": rot(4 + .6 * breathe(t)), "spine": rot(12), "chest": rot(10 + breathe(t)), "head": rot(-4 + 3 * math.sin(TAU * t), 14 * math.sin(TAU * t + .6)),
+         "leg_l": ("foot", (.07, -.14, 0), 0, 14), "leg_r": ("foot", (-.05, .02, 0), 4, 16)}
+    p["weapon"] = ((-.52, -.30, 1.02), (.55, -.36, 1.08), (0, 0, 1))
+    p["arm_r"] = ("grip", .36, (-.7, .4, -.8))
+    p["arm_l"] = ("grip", .74, (.7, .4, -.8))
+    return p
+
+
 def guard_talk(t):
     p = with_rifle(idle(t))
     p["head"] = rot(4 * math.sin(2 * TAU * t), 4 * math.sin(TAU * t), 4 * math.sin(TAU * t + 1))
@@ -348,7 +358,7 @@ OPERATIVE = EVERYONE | {
     "climb": (climb, 1.0, True, 10), "swim": (swim, 1.5, True, 14), "tread_water": (tread_water, 1.8, True, 12), "punch": (punch, .6, False, 14),
     "takedown": (takedown, 1.0, False, 14), "carry_idle": (carry_idle, 3.0, True, 6), "carry_walk": (carry_walk, .95, True, 16)}
 GUARD = EVERYONE | {
-    "idle": (guard_idle, 3.6, True, 8), "walk": (guard_walk, 1.0, True, 16), "run": (guard_run, .68, True, 16), "talk": (guard_talk, 2.6, True, 12),
+    "idle": (guard_idle, 3.6, True, 8), "walk": (guard_walk, 1.0, True, 16), "run": (guard_run, .68, True, 16), "talk": (guard_talk, 2.6, True, 12), "sit": (sit, 4.4, True, 10),
     "look_around": (look_around, 3.0, True, 10), "aim": (aim, 2.0, True, 6), "shoot": (shoot, .6, False, 14), "held": (held, .5, True, 8)}
 
 

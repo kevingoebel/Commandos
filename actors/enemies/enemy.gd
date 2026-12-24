@@ -5,16 +5,14 @@ extends Actor
 const WALK_STEP_SECONDS := 0.55
 const RUN_STEP_SECONDS := 0.32
 const UNDERWEAR := Color(0.85, 0.83, 0.78)
-const ASKING: AudioStream = preload("res://assets/audio/voice_was_ist_das.ogg")
-const HALT: AudioStream = preload("res://assets/audio/voice_halt.ogg")
-const HELP: AudioStream = preload("res://assets/audio/voice_hilfe.ogg")
-const ALARM: AudioStream = preload("res://assets/audio/voice_alarm.ogg")
 
 @export var data: EnemyData
 ## Route to patrol. Without one, the guard stands at its starting position.
 @export var route: PatrolRoute
 ## Permanent and unique within a level. Saved games use it, so never change it after release.
 @export var save_id: StringName
+## Sits at its post, with something to sit on half a metre behind it. Only for guards without a route.
+@export var sits := false
 ## How far below its feet lies the ground this guard watches, for posts on a tower or a roof.
 @export var lookout_height := 0.0
 
@@ -156,7 +154,7 @@ func raise_alarm(point: Vector3) -> void:
 	var alarm: Alarm = get_tree().get_first_node_in_group("alarm")
 	if alarm:
 		if not alarm.active:
-			_say(ALARM)
+			_say(data.alarm_voice)
 		alarm.raise(point)
 
 
@@ -234,9 +232,9 @@ func _on_state_changed() -> void:
 	var state := states.current as EnemyState
 	_indicator.text = state.indicator()
 	if state == suspicious_state:
-		_say(ASKING)
+		_say(data.asking_voice)
 	elif state == alert_state:
-		_say(HELP if alert_state.found_body else HALT)
+		_say(data.help_voice if alert_state.found_body else data.halt_voice)
 	_indicator.modulate = Color(1.0, 0.16, 0.08) if state.is_hostile() else Color(1.0, 0.85, 0.2)
 	# A triangle around single signs, not around the dots of a conversation.
 	_sign.visible = _indicator.text.length() == 1
