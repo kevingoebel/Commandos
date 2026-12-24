@@ -64,7 +64,9 @@ void fragment() {
 	colour *= 1.0 - damp * low * 0.7;
 	float green = moss * smoothstep(0.52, 0.72, broad * 0.6 + fine * 0.25 + low * 0.45);
 	colour = mix(colour, vec3(0.055, 0.075, 0.030) * (0.6 + fine), green * 0.8);
-	float rusty = rust * smoothstep(0.55, 0.68, fine * 0.6 + broad * 0.45);
+	// Rust starts in small spots and grows together, more so along the runs of water.
+	float grit = texture(noise, across * 0.83).r;
+	float rusty = rust * smoothstep(0.46, 0.70, fine * 0.38 + broad * 0.30 + grit * 0.26 + run * 0.10) * 0.85;
 	colour = mix(colour, vec3(0.16, 0.065, 0.030) * (0.5 + fine), rusty);
 
 	ALBEDO = colour;

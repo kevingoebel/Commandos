@@ -1,12 +1,7 @@
-extends Node
+extends MissionTest
 ## The first mission from start to finish, without guards in the way.
 
 const MISSION := "res://missions/mission_01.tres"
-
-var _main: Node
-var _level: Node
-var _operative: Operative
-var _spy: Operative
 
 
 func test_win_by_smashing_the_radio() -> void:
@@ -61,26 +56,8 @@ func test_stealing_the_codes_through_the_storeroom_window() -> void:
 
 func test_cover_hides_from_guards() -> void:
 	await _start()
-	var guard: Enemy = _level.get_node("Enemies/YardGuard")
-	guard.states.change_to(guard.idle_state)
-	guard.set_physics_process(false)
-	# Low cover only hides whoever crouches, and high cover also whoever stands.
-	var high: Array[String] = ["HedgeStart2", "HedgeSouth2", "HedgeNorth2", "CrateYard", "CrateField", "CrateNorth"]
-	var low: Array[String] = ["LowWallYard", "LowWallBarn", "LowWallSouth", "LowWallNorth", "LowWallBank"]
-	for cover_name in high + low:
-		var cover: Node3D = _level.get_node("Navigation/" + cover_name)
-		var across := cover.global_basis.z.normalized()
-		_operative.crouching = false
-		_operative.global_position = cover.global_position + across * 1.4
-		guard.global_position = cover.global_position - across * 4.0
-		guard.look_at(cover.global_position, Vector3.UP, true)
-		await _wait(5)
-		var seen := guard.perception.visible_point(_operative) != Vector3.INF
-		assert(seen == (cover_name in low), cover_name + ", standing")
-		if seen:
-			_operative.toggle_crouch()
-			await _wait(5)
-			assert(guard.perception.visible_point(_operative) == Vector3.INF, cover_name + ", crouching")
+	await _check_cover("YardGuard", ["HedgeStart2", "HedgeSouth2", "HedgeNorth2", "CrateYard", "CrateField", "CrateNorth"],
+			["LowWallYard", "LowWallBarn", "LowWallSouth", "LowWallNorth", "LowWallBank"])
 
 
 func test_the_alarm_fails_only_the_optional_objective() -> void:
@@ -181,34 +158,12 @@ func _win_with(point_path: String) -> void:
 
 
 func _start(without_guards := false) -> void:
-	MissionManager.mission = load(MISSION)
-	_main = (load("res://core/main.tscn") as PackedScene).instantiate()
-	add_child(_main)
-	_level = _main.get_node("World/Level")
-	_operative = _level.get_node("Operatives/GreenBeret")
-	_spy = _level.get_node("Operatives/Spy")
-	if without_guards:
-		for guard: Node in get_tree().get_nodes_in_group("enemies"):
-			guard.free()
-	await _wait(10)
+	await _start_mission(MISSION, without_guards)
 
 
 func _use(target: Interactable) -> void:
 	_operative.order_interact(target, true)
 	await _until(_operative.is_idle)
-
-
-func _until(condition: Callable) -> void:
-	for i in 4000:
-		await get_tree().physics_frame
-		if condition.call():
-			return
-	assert(false, "Still waiting at %s" % _operative.global_position)
-
-
-func _wait(physics_frames: int) -> void:
-	for i in physics_frames:
-		await get_tree().physics_frame
 
 
 func _exit() -> Vector3:

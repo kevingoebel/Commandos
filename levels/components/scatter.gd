@@ -25,6 +25,8 @@ const PATCH := 16.0
 @export var group_size := 6.0
 @export var scales := Vector2(0.7, 1.25)
 @export var shadows := false
+## Replaces the material of the models, for grass in the colours of another country.
+@export var material: Material
 @export var random_seed := 1
 
 
@@ -60,6 +62,7 @@ func _plant(model: PackedScene, places: Array) -> void:
 	many.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	many.multimesh.mesh = (original.get_child(0) as MeshInstance3D).mesh
 	original.free()
+	many.material_override = material
 	many.multimesh.instance_count = places.size()
 	for i in places.size():
 		many.multimesh.set_instance_transform(i, places[i] as Transform3D)

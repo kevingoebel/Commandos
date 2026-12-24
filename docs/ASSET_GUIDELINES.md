@@ -70,7 +70,7 @@ To add a model:
 
 The script stops with an error when a model has more triangles than its category allows. The limits and every model are in the [asset catalogue](ASSET_CATALOGUE.md).
 
-Large bushes hide whoever crouches in them, so use the scenes in `levels/nature/` for them. Small ones hide nobody and must look too low for it. Rail fences stop people but not their view, so use the scenes in `levels/components/`. Other fences, walls and hedges block both. `levels/components/scatter.gd` spreads grass, flowers, leaves and stones over the ground, each with a random size and direction.
+Large bushes hide whoever crouches in them, so use the scenes in `levels/nature/` for them. Small ones hide nobody and must look too low for it. Rail fences stop people but not their view, so use the scenes in `levels/components/`. Other fences, walls and hedges block both. `levels/components/scatter.gd` spreads grass, flowers, leaves and stones over the ground, each with a random size and direction. For grass in the colours of another country, give its `material` a copy of `blades.tres` with the `meadow_` colours of that ground, as `blades_north.tres` does for the harbour.
 
 ## Blender to Godot
 

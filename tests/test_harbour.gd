@@ -109,6 +109,12 @@ func test_the_mission_can_be_saved() -> void:
 	assert(guard.global_position.distance_to(guard_at) > 3.0, "Still searching, not stuck")
 
 
+func test_cover_hides_from_guards() -> void:
+	await _start()
+	await _check_cover("CourtyardGuard", ["CrateHeap1", "CrateStack", "CrateSingle", "CrateStack2", "CrateRow"], [],
+			["Hazel1", "Hazel2", "HazelWide", "Hawthorn", "Privet"])
+
+
 func test_guards_stay_on_duty() -> void:
 	await _start()
 	await _watch_guards(13)

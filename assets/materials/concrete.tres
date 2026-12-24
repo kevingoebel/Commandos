@@ -16,6 +16,6 @@ shader_parameter/orm_map = ExtResource("5")
 shader_parameter/repeats = 0.4
 shader_parameter/tint = Color(0.93, 0.91, 0.85, 1)
 shader_parameter/streaks = 0.38
-shader_parameter/stains = 0.85
+shader_parameter/stains = 0.5
 shader_parameter/damp = 0.6
 shader_parameter/moss = 0.22

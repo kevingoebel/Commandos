@@ -89,7 +89,7 @@ def write_scene(category, name):
     if os.path.exists(path):
         return
     hides = name in HIDES
-    height, radius = (1.05, HIDES[name]) if hides else (3.0, TRUNKS[name])
+    height, radius = (1.25, HIDES[name]) if hides else (3.0, TRUNKS[name])
     note = 'editor_description = "A large bush that hides whoever crouches in it: it blocks sight, but nobody\'s way."\ncollision_layer = 16\n' if hides else ""
     with open(path, "w", encoding="utf-8", newline="\n") as file:
         file.write(f"""[gd_scene format=3]

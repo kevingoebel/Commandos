@@ -1,31 +1,42 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://assets/materials/ground.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://levels/mission_02/earth_map.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/leafy_grass_diff.jpg" id="3"]
-[ext_resource type="Texture2D" path="res://assets/textures/leafy_grass_nor.jpg" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/brown_mud_02_diff.jpg" id="5"]
-[ext_resource type="Texture2D" path="res://assets/textures/brown_mud_02_nor.jpg" id="6"]
-[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08_diff.jpg" id="7"]
-[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08_nor.jpg" id="8"]
-[ext_resource type="Texture2D" path="res://assets/textures/concrete_floor_worn_001_diff.jpg" id="9"]
-[ext_resource type="Texture2D" path="res://assets/materials/noise.tres" id="10"]
+[ext_resource type="Shader" path="res://assets/materials/terrain.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://levels/mission_02/earth_map.png" id="earth_map"]
+[ext_resource type="Texture2D" path="res://assets/materials/noise.tres" id="noise"]
+[ext_resource type="Texture2D" path="res://assets/textures/leafy_grass_diff.jpg" id="grass_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_leaves_02_diff.jpg" id="moss_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_leaves_02_nor.jpg" id="moss_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/gravelly_sand_diff.jpg" id="road_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/gravelly_sand_nor.jpg" id="road_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_ground_04_diff.jpg" id="rough_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_ground_04_nor.jpg" id="rough_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08_diff.jpg" id="cobble_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08_nor.jpg" id="cobble_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_floor_worn_001_diff.jpg" id="slab_colour"]
 
 [resource]
-shader = ExtResource("1")
-shader_parameter/earth_map = ExtResource("2")
+resource_name = "harbour_ground"
+shader = ExtResource("shader")
+shader_parameter/earth_map = ExtResource("earth_map")
+shader_parameter/noise = ExtResource("noise")
+shader_parameter/grass_colour = ExtResource("grass_colour")
+shader_parameter/moss_colour = ExtResource("moss_colour")
+shader_parameter/moss_normal = ExtResource("moss_normal")
+shader_parameter/road_colour = ExtResource("road_colour")
+shader_parameter/road_normal = ExtResource("road_normal")
+shader_parameter/rough_colour = ExtResource("rough_colour")
+shader_parameter/rough_normal = ExtResource("rough_normal")
+shader_parameter/cobble_colour = ExtResource("cobble_colour")
+shader_parameter/cobble_normal = ExtResource("cobble_normal")
 shader_parameter/map_size = 100.0
+shader_parameter/road_tint = Color(1.0, 0.98, 0.86, 1)
+shader_parameter/cobble_tint = Color(0.92, 0.92, 0.9, 1)
+shader_parameter/rough_tint = Color(0.98, 0.98, 0.88, 1)
+shader_parameter/sky_tint = Color(0.235, 0.25, 0.26, 1)
+shader_parameter/earth_strength = 0.7
 shader_parameter/map_centre = Vector2(-12, -4)
-shader_parameter/grass_colour = ExtResource("3")
-shader_parameter/grass_normal = ExtResource("4")
-shader_parameter/earth_colour = ExtResource("5")
-shader_parameter/earth_normal = ExtResource("6")
-shader_parameter/cobble_colour = ExtResource("7")
-shader_parameter/cobble_normal = ExtResource("8")
-shader_parameter/slab_colour = ExtResource("9")
-shader_parameter/noise = ExtResource("10")
-shader_parameter/grass_tint = Color(0.46, 0.57, 0.46, 1)
-shader_parameter/earth_tint = Color(0.92, 0.86, 0.76, 1)
-shader_parameter/cobble_tint = Color(0.74, 0.73, 0.7, 1)
-shader_parameter/slab_tint = Color(0.80, 0.78, 0.70, 1)
-shader_parameter/cobble_repeats = 0.42
+shader_parameter/slab_colour = ExtResource("slab_colour")
+shader_parameter/slab_tint = Color(0.86, 0.85, 0.80, 1)
+shader_parameter/meadow_fresh = Color(0.28, 0.33, 0.19, 1)
+shader_parameter/meadow_dry = Color(0.45, 0.40, 0.26, 1)
+shader_parameter/meadow_dark = Color(0.20, 0.25, 0.15, 1)

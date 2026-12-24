@@ -1,7 +1,8 @@
 shader_type spatial;
 // The ground of a level, painted by a picture of it seen from above. Its channels are the same as
 // in ground.gdshader: red: bare earth instead of grass; green: cobblestones instead of earth;
-// blue: wetness; alpha: free, one everywhere. Compared with ground.gdshader, the meadow has patches
+// blue: wetness; alpha: how much earth lies on concrete slabs, one where there are none. Compared
+// with ground.gdshader, the meadow has patches
 // of different colours, moss and old leaves, and roads have a worn middle and rough edges.
 
 #include "res://assets/materials/meadow.gdshaderinc"
@@ -19,6 +20,8 @@ uniform sampler2D rough_colour : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D rough_normal : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D cobble_colour : source_color, hint_default_black, filter_linear_mipmap_anisotropic;
 uniform sampler2D cobble_normal : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D slab_colour : source_color, filter_linear_mipmap_anisotropic;
+uniform vec3 slab_tint : source_color = vec3(1.0);
 uniform vec3 road_tint : source_color = vec3(1.0);
 uniform vec3 rough_tint : source_color = vec3(1.0);
 // How much of their own colour the pictures of earth keep.
@@ -67,6 +70,16 @@ void fragment() {
 	float buried = smoothstep(0.35, 0.75, map.g + (cobble.g - 0.30) * 1.1 + (fine - 0.5) * 0.35);
 	earth = mix(earth, cobble * cobble_tint * mix(0.78, 1.25, broad), buried);
 	bumps = mix(bumps, texture(cobble_normal, cobble_uv).rgb, buried);
+
+	// Concrete slabs of 3 by 2.25 metres, each a little different.
+	vec2 slab_uv = place / vec2(2.25, 3.0) + vec2(0.0, 0.5 * step(0.5, fract(place.x / 4.5)));
+	vec2 joint = abs(fract(slab_uv) - 0.5) * vec2(2.25, 3.0);
+	float gap = 1.0 - smoothstep(0.02, 0.07, min(1.125 - joint.x, 1.5 - joint.y));
+	float each = fract(sin(dot(floor(slab_uv), vec2(12.98, 78.23))) * 437.5);
+	vec3 slab = texture(slab_colour, place * 0.33).rgb * slab_tint * (0.82 + 0.25 * each) * mix(0.80, 1.2, broad);
+	float covered = smoothstep(0.30, 0.70, map.a + (fine - 0.5) * 0.5);
+	earth = mix(slab * (1.0 - gap * 0.6), earth, covered);
+	bumps = mix(vec3(0.5, 0.5, 1.0), bumps, covered);
 
 	// Earth shows first where the grass is thin, so the edge is ragged.
 	float bare = smoothstep(0.40, 0.60, map.r + (0.5 - clamp(grain.g * 0.5, 0.0, 1.0)) * 0.42 + (fine - 0.5) * 0.30);

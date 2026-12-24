@@ -12,6 +12,10 @@ from ground_kit import *
 SIZE, METRES, CENTRE = 2048, 100.0, (-12.0, -4.0)
 rng = np.random.default_rng(12)
 
+# Roads: the ground is level there, and the picture shows them.
+WEST_ROAD = [(-62, 8), (-46, 3), (-30, 0), (-18, -1.5), (-12, -1.5)]
+MAIN = [(-12, -1.5), (-5, -.5), (2, 2), (6, 8), (6.6, 14), (6.5, 20), (5, 27), (0, 35), (-8, 46)]
+
 # --- Land ---
 
 # The coast from north to south, with the sea in the east. The submarine pen brings its own floor.
@@ -55,24 +59,44 @@ def shore(xs, zs, line, with_beach):
     return [[p(a, c), p(b, c), p(b, d), p(a, d)] for a, b in zip(xs, xs[1:]) for c, d in zip(zs, zs[1:])]
 
 
-def hills():
-    """Rising ground in the west, outside the level."""
-    xs, zs = np.linspace(-34, -110, 30), np.linspace(-80, 80, 56)
-    bump = lambda x, z: 1.5 * math.sin(x * .13 + z * .05) + 1.2 * math.sin(z * .16 - x * .04)
-    def height(x, z):
-        t = min(max((-36 - x) / 40, 0), 1)
-        return t * t * (3 - 2 * t) * (8 + bump(x, z))
-    p = lambda x, z: (x, height(x, z), z)
-    return [[p(a, c), p(b, c), p(b, d), p(a, d)] for a, b in zip(xs, xs[1:]) for c, d in zip(zs, zs[1:])]
+def hills(x, z):
+    """How high the ground rises in the west, outside the level."""
+    t = min(max((-36 - x) / 40, 0), 1)
+    return t * t * (3 - 2 * t) * (8 + 1.5 * math.sin(x * .13 + z * .05) + 1.2 * math.sin(z * .16 - x * .04))
+
+
+def woods():
+    """A picture of the height of the woods. They lie on top of the level land, never below it."""
+    p = Picture(512, METRES, CENTRE, np.random.default_rng(5))
+    x, z = p.X, p.Z
+    inside = np.maximum(-15.2 - x, np.minimum(np.maximum(z - 21.3, -31.5 - z), 1.5 - x))
+    road = np.minimum(p.to_line(WEST_ROAD, 9), p.to_line(MAIN, 9))
+    used = np.minimum(p.to_box(-7, 39.5, 1.5, 1.5), p.to_box(-17.4, 6.6, 1.8, 1.5))
+    bumps = np.clip(p.noise(9) * .55 + p.noise(20) * .28 + p.noise(48) * .08 + .30, 0, None)
+    return bumps * .75 * step(0, 4, inside) * step(2.6, 6, road) * step(0, 3, used)
+
+
+def height(x, z):
+    pixel = lambda v, middle: int(np.clip(((v - middle) / METRES + .5) * 512, 0, 511))
+    return float(WOODS[pixel(z, CENTRE[1]), pixel(x, CENTRE[0])]) + hills(x, z)
+
+
+def uneven(xs, zs):
+    """The ground of the woods and hills, where it is higher than the level land."""
+    p = lambda x, z: (float(x), height(x, z), float(z))
+    quads = [[p(a, c), p(b, c), p(b, d), p(a, d)] for a, b in zip(xs, xs[1:]) for c, d in zip(zs, zs[1:])]
+    return [q for q in quads if max(v[1] for v in q) > .004]
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 ground = bpy.data.materials.new("harbour_ground")
-INLAND = [(-34, -80), (-10, -80), (-10, -45.4)] + PEN + QUAY + [(3, 21), (3, 80), (-34, 80)]
+WOODS = woods()
+INLAND = [(-110, -80), (-10, -80), (-10, -45.4)] + PEN + QUAY + [(3, 21), (3, 80), (-110, 80)]
 top = add("Land", flat(INLAND))
 south = add("SouthShore", shore(np.arange(3, 24.1, .35), np.concatenate([np.arange(21, 46, .35), np.arange(46, 80.5, 1.2)]), SOUTH + FAR_SOUTH, True))
 north = add("NorthShore", shore(np.arange(-10, 24.1, .7), np.append(np.arange(-80, -45.4, .7), -45.4), NORTH, False))
-west = add("Hills", hills())
+rows = np.concatenate([np.arange(-80, -49, 2), np.arange(-49, 41, .5), np.arange(41, 80.1, 1.5)])
+west = add("Woods", uneven(np.concatenate([np.linspace(-110, -36, 26), np.arange(-34, 2.1, .5)]), rows))
 for o in (south, north, west):
     merge = o.modifiers.new("weld", "WELD")          # one smooth surface
     merge.merge_threshold = .001
@@ -82,20 +106,23 @@ for o in (top, south, north, west):
     o.data.materials.append(ground)
 # People can only stand inside the level.
 add("Land-colonly", flat(outline(-34, -49, 41)) + beach())
+add("Woods-colonly", uneven(np.arange(-34, 2.1, .5), np.arange(-49, 41.1, .5)))
 bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "levels", "mission_02", "land.glb"), export_format="GLB", export_yup=True, export_apply=True)
+rows, columns = np.arange(512) / 512 * METRES - METRES / 2 + CENTRE[1], np.arange(512) / 512 * METRES - METRES / 2 + CENTRE[0]
+save_height(os.path.join(ROOT, "levels", "mission_02", "height.png"), np.array([[height(x, z) for x in columns] for z in rows], np.float32), 0.0, 8.0)
 
 # --- Picture ---
 
 picture = Picture(SIZE, METRES, CENTRE, rng)
 X, Z, noise, to_line, to_box = picture.X, picture.Z, picture.noise, picture.to_line, picture.to_box
 wild = noise(18) * .5 + noise(50) * .35 + noise(140) * .2
-WEST_ROAD = [(-62, 8), (-46, 3), (-30, 0), (-18, -1.5), (-12, -1.5)]
-MAIN = [(-12, -1.5), (-5, -.5), (2, 2), (6, 8), (6.6, 14), (6.5, 20), (5, 27), (0, 35), (-8, 46)]
 NORTHERN = [(-5, -.5), (0, -4), (1.6, -10), (2.4, -18), (4, -25), (6.6, -30)]
 QUAYSIDE = [(1.5, 1), (7, -1), (12, -3), (15.5, -8)]
 
+# Where guards and visitors walk in the woods.
+TRODDEN = [[(-15, 1), (-16.4, 8.6), (-17.2, 20.6), (-7.4, 22.6), (-1.5, 25.2), (4, 26)], [(-7, 39), (-5, 32), (-1.5, 25.2)]]
 bare = np.full((SIZE, SIZE), 9, np.float32)      # metres from the nearest bare ground
-for line, half in ((WEST_ROAD, 2.6), (MAIN, 3.4), (NORTHERN, 3.2), (QUAYSIDE, 3.2)):
+for line, half in ((WEST_ROAD, 2.6), (MAIN, 3.4), (NORTHERN, 3.2), (QUAYSIDE, 3.2), *((line, .55) for line in TRODDEN)):
     bare = np.minimum(bare, to_line(line, 9) - half)
 # The courtyard, the northern yard, the quay, gun nests, the beach and the ground beside buildings.
 for box in ((2, 3, 9.5, 8.5), (10, 3, 4, 6), (3.2, -20, 4.8, 10), (16, -4, 2.6, 26), (-2, -5.5, 3, 2.6), (13, 12, 4.5, 4.5), (9.5, 32.5, 5.2, 5), (-7, 14, 7.3, 5.2), (-9, -9.5, 5.6, 5.3), (-7.5, -21.5, 6.2, 6.2),
