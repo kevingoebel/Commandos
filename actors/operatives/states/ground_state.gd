@@ -4,6 +4,8 @@ extends OperativeState
 
 const STEP_SECONDS := 0.4
 const CARRY_HEIGHT := 1.3
+## Players hear steps from further away than guards do.
+const EXTRA_REACH := 12.0
 
 var _until_step := 0.0
 
@@ -16,6 +18,21 @@ func stance() -> String:
 
 func enter() -> void:
 	operative.set_pose(operative.standing_height(), 0.0)
+
+
+func animate(model: CharacterModel) -> void:
+	var speed := operative.ground_velocity()
+	var moves := speed > 0.1
+	if operative.carrying:
+		model.play(&"carry_walk" if moves else &"carry_idle", speed / 1.54 if moves else 1.0)
+	elif operative.crouching:
+		model.play(&"crouch_walk" if moves else &"crouch_idle", speed / 1.2 if moves else 1.0)
+	elif not moves:
+		model.play(operative.gesture)
+	elif operative.running:
+		model.play(&"run", speed / 5.0)
+	else:
+		model.play(&"walk", speed / 2.2)
 
 
 func physics_update(delta: float) -> void:
@@ -43,3 +60,4 @@ func _make_footsteps(delta: float) -> void:
 		_until_step = STEP_SECONDS
 		if operative.footstep_noise() > 0.0:
 			operative.make_noise(operative.footstep_noise())
+			operative.play_footstep(operative.footstep_noise() + EXTRA_REACH)

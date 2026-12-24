@@ -92,15 +92,24 @@ A building opens up when the selected operative goes inside: higher storeys and 
 - **Calling for help:** a guard who recognises an operative shouts, and guards within 15 m come to search.
 - **Bodies and the alarm:** see [Combat](#combat).
 
+- **Sound:** every noise that guards react to can be heard, and so can guards out of sight: their footsteps, and what they call. The game is heard from the middle of the screen.
+
+| Guards call | Meaning |
+|---|---|
+| "Was ist das?" (What is that?) | Suspicious |
+| "Halt!" (Stop!) | Recognised an operative |
+| "Hilfe!" (Help!) | Found a body |
+| "Alarm!" | Raises the alarm. The siren sounds until it ends |
+
 ### Guard behaviour
 
 | State | What the player sees |
 |---|---|
-| Idle / Patrol | Standing guard or following a route |
-| Suspicious | Stops and looks |
+| Idle / Patrol | Standing guard or following a route, rifle across the chest |
+| Suspicious | Stops and looks around, rifle at the hip |
 | Investigate | Walks to what was seen or heard |
 | Alert | Warns others. Raises the alarm if the cause is a dead body |
-| Combat | Chases and shoots. Raises the alarm after 4 seconds |
+| Combat | Aims, chases and shoots. Raises the alarm after 4 seconds |
 | Search | Checks around the last known position |
 | Talking | Looks at an operative in uniform. Shows "..." |
 | Return to patrol | Walks back to the route |
@@ -131,7 +140,7 @@ The first mission must be winnable in at least three clearly different ways.
 
 ### Mission 1: Operation Nightjar (proposal)
 
-Occupied France, May 1943. A radio station in a farmhouse reports Allied aircraft, and has to fall silent before tonight's bombers cross the coast. Six guards protect it. The Green Beret and the Spy go in, and both must reach the boat if both are alive.
+Occupied France, May 1943, at dusk. A radio station in a farmhouse reports Allied aircraft, and has to fall silent before tonight's bombers cross the coast. Six guards protect it. The Green Beret and the Spy go in, and both must reach the boat if both are alive.
 
 | Objective | Kind |
 |---|---|
@@ -152,9 +161,13 @@ The codes are in the locked storeroom. The key is upstairs, but the storeroom al
 
 Levels are large European wartime locations with several buildings, interiors, roofs, multiple entrances, hiding places, hazards and patrols.
 
+## Look
+
+Stylised but believable. The camera looks down from far away through a long lens. Guards, operatives and anything usable must stand out from the ground, so the light is never darker than dusk. Lit windows, lamps over doors and red lights on machines draw the eye to places that matter.
+
 ## Interface
 
-Selected operative, health, abilities, inventory, interaction prompts, objectives and a pause menu.
+Selected operative, health, abilities, inventory, interaction prompts, objectives and a pause menu. The volume is set in the briefing and the pause menu, and remembered.
 
 ## Open questions
 

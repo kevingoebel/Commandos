@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://actors/operatives/character_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://abilities/disguise/disguise.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://abilities/distract/distract.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/spy.glb" id="9"]
 
 [resource]
 script = ExtResource("1")
 id = &"spy"
 display_name = "Spy"
-clothes_colour = Color(0.42, 0.33, 0.24, 1)
+model = ExtResource("9")
 run_speed = 4.5
 walk_noise = 1.0
 abilities = Array[PackedScene]([ExtResource("2"), ExtResource("3")])

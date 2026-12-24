@@ -5,6 +5,7 @@ extends Node
 
 ## How much faster guards recognise operatives during an alarm.
 const ALERTNESS := 2.0
+const SIREN: AudioStream = preload("res://assets/audio/siren_loop.ogg")
 
 @export var quiet_seconds := 30.0
 
@@ -12,10 +13,15 @@ var save_id := &"alarm"
 var active := false
 
 var _quiet_for := 0.0
+var _siren := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
 	add_to_group("alarm")
+	_siren.stream = SIREN
+	_siren.bus = Sound.BUS
+	_siren.volume_db = -10.0
+	add_child(_siren)
 
 
 func raise(point: Vector3) -> void:
@@ -40,6 +46,7 @@ func _physics_process(delta: float) -> void:
 
 func _set_active(value: bool) -> void:
 	active = value
+	_siren.playing = active
 	for guard: Enemy in get_tree().get_nodes_in_group("enemies"):
 		guard.perception.alertness = ALERTNESS if active else 1.0
 	Events.alarm_changed.emit(active)

@@ -20,3 +20,7 @@ func hear(point: Vector3) -> void:
 
 func indicator() -> String:
 	return "?"
+
+
+func standing_animation() -> StringName:
+	return &"look_around"

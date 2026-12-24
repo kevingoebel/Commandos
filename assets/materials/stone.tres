@@ -1,0 +1,15 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_diff.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_nor.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_arm.jpg" id="3"]
+
+[resource]
+resource_name = "stone"
+albedo_color = Color(0.92, 0.9, 0.85, 1)
+albedo_texture = ExtResource("1")
+orm_texture = ExtResource("3")
+normal_enabled = true
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+texture_filter = 5

@@ -15,6 +15,7 @@ const WORLD_LAYER := 1
 ## Navigation layers that need no climbing or swimming: walk and door.
 const WALKING_LAYERS := 0b11
 const CARRYING_SPEED_FACTOR := 0.7
+const RUSTLE: AudioStream = preload("res://assets/audio/rustle.tres")
 
 @export var data: CharacterData
 
@@ -40,6 +41,9 @@ var save_id: StringName:
 	get:
 		return data.id
 
+## Shown instead of standing still, such as talking.
+var gesture := &"idle"
+
 ## The guard on this operative's shoulders, if any.
 var carrying: Enemy
 
@@ -61,7 +65,7 @@ var _navigation_layers := 0
 
 func _ready() -> void:
 	super()
-	set_clothes(data.clothes_colour)
+	model.show_model(data.model)
 	inventory.capacity = data.inventory_slots
 	for scene: PackedScene in data.abilities:
 		var ability: Ability = scene.instantiate()
@@ -162,6 +166,7 @@ func pick_up(body: Enemy) -> void:
 	running = false
 	carrying = body
 	body.carrier = self
+	Sound.play(self, RUSTLE, 15.0)
 	_agent.navigation_layers = WALKING_LAYERS
 	stance_changed.emit()
 
@@ -172,16 +177,11 @@ func put_down() -> Enemy:
 	if body:
 		carrying = null
 		body.carrier = null
+		Sound.play(self, RUSTLE, 15.0)
 		body.global_position = global_position
 		_agent.navigation_layers = _navigation_layers
 		stance_changed.emit()
 	return body
-
-
-func set_clothes(colour: Color) -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = colour
-	(_model.get_node("Body") as MeshInstance3D).material_override = material
 
 
 func save_state() -> Dictionary:
@@ -213,6 +213,8 @@ func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
 	if state["carrying"]:
 		pick_up(nodes[state["carrying"]] as Enemy)
 	health.restore(state["health"], state["condition"])
+	if is_down():
+		model.play(&"down", 1.0, 0.0)
 
 
 func show_selected(selected: bool) -> void:
@@ -244,8 +246,7 @@ func standing_height() -> float:
 func set_pose(height: float, sink: float) -> void:
 	(_collision.shape as CapsuleShape3D).height = height
 	_collision.position.y = height / 2.0 - sink
-	_model.scale.y = height / STANDING_HEIGHT
-	_model.position.y = -sink
+	model.position.y = -sink
 	_visible_height = height - sink
 
 

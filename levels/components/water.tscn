@@ -1,14 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/components/water.gd" id="1"]
-
-[sub_resource type="StandardMaterial3D" id="material"]
-transparency = 1
-albedo_color = Color(0.13, 0.27, 0.32, 0.8)
-roughness = 0.1
+[ext_resource type="AudioStream" path="res://assets/audio/river_loop.ogg" id="2"]
+[ext_resource type="Material" path="res://assets/materials/water.tres" id="material"]
 
 [sub_resource type="PlaneMesh" id="surface"]
-material = SubResource("material")
+material = ExtResource("material")
 size = Vector2(1, 1)
 
 [node name="Water" type="StaticBody3D" groups=["water"]]
@@ -30,3 +27,10 @@ travel_cost = 1000.0
 [node name="Bed" type="NavigationObstacle3D" parent="."]
 affect_navigation_mesh = true
 avoidance_enabled = false
+
+[node name="Flow" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2")
+unit_size = 5.0
+autoplay = true
+max_distance = 25.0
+bus = &"Ambience"

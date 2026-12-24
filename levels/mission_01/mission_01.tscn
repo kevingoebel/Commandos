@@ -16,14 +16,33 @@
 [ext_resource type="Resource" path="res://inventory/items/radio_codes.tres" id="14"]
 [ext_resource type="NavigationMesh" path="res://levels/mission_01/mission_01_navmesh.tres" id="15"]
 [ext_resource type="Resource" path="res://actors/operatives/spy/spy.tres" id="16"]
-
-[sub_resource type="StandardMaterial3D" id="ground"]
-albedo_color = Color(0.36, 0.4, 0.3, 1)
-
-[sub_resource type="StandardMaterial3D" id="floor"]
-albedo_color = Color(0.52, 0.41, 0.3, 1)
+[ext_resource type="AudioStream" path="res://assets/audio/crickets_loop.ogg" id="17"]
+[ext_resource type="AudioStream" path="res://assets/audio/smash_radio.ogg" id="18"]
+[ext_resource type="AudioStream" path="res://assets/audio/morse_loop.ogg" id="19"]
+[ext_resource type="AudioStream" path="res://assets/audio/cut_cable.ogg" id="20"]
+[ext_resource type="AudioStream" path="res://assets/audio/wreck_generator.ogg" id="21"]
+[ext_resource type="AudioStream" path="res://assets/audio/generator_loop.ogg" id="22"]
+[ext_resource type="Material" path="res://levels/mission_01/ground.tres" id="ground"]
+[ext_resource type="Texture2D" path="res://levels/mission_01/earth_map.png" id="earth_map"]
+[ext_resource type="Script" path="res://levels/components/grass.gd" id="grass"]
+[ext_resource type="PackedScene" path="res://levels/mission_01/surroundings.tscn" id="surroundings"]
+[ext_resource type="PackedScene" path="res://assets/models/props/crate_single.glb" id="crate_single"]
+[ext_resource type="PackedScene" path="res://assets/models/props/crate_stack.glb" id="crate_stack"]
+[ext_resource type="PackedScene" path="res://assets/models/props/crate_row.glb" id="crate_row"]
+[ext_resource type="PackedScene" path="res://assets/models/props/stone_wall_5m.glb" id="stone_wall_5m"]
+[ext_resource type="PackedScene" path="res://assets/models/props/stone_wall_6m.glb" id="stone_wall_6m"]
+[ext_resource type="PackedScene" path="res://assets/models/props/hedge_10m.glb" id="hedge_10m"]
+[ext_resource type="PackedScene" path="res://assets/models/props/boat.glb" id="boat"]
+[ext_resource type="PackedScene" path="res://assets/models/props/radio.glb" id="radio"]
+[ext_resource type="PackedScene" path="res://assets/models/props/generator.glb" id="generator"]
+[ext_resource type="PackedScene" path="res://assets/models/props/antenna.glb" id="antenna"]
+[ext_resource type="PackedScene" path="res://assets/models/props/grass_tuft.glb" id="grass_tuft"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.13, 0.19, 0.33, 1)
+sky_horizon_color = Color(0.62, 0.45, 0.38, 1)
+ground_bottom_color = Color(0.08, 0.08, 0.09, 1)
+ground_horizon_color = Color(0.45, 0.35, 0.32, 1)
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_material")
@@ -32,16 +51,15 @@ sky_material = SubResource("sky_material")
 background_mode = 2
 sky = SubResource("sky")
 tonemap_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.55, 0.8, 1)
+ambient_light_energy = 0.75
 ssao_enabled = true
-
-[sub_resource type="StandardMaterial3D" id="crate"]
-albedo_color = Color(0.5, 0.39, 0.27, 1)
-
-[sub_resource type="StandardMaterial3D" id="stone"]
-albedo_color = Color(0.6, 0.58, 0.54, 1)
-
-[sub_resource type="StandardMaterial3D" id="hedge"]
-albedo_color = Color(0.2, 0.32, 0.16, 1)
+glow_enabled = true
+glow_intensity = 0.5
+fog_enabled = true
+fog_light_color = Color(0.42, 0.4, 0.46, 1)
+fog_density = 0.0025
 
 [node name="Mission01" type="Node3D"]
 
@@ -49,9 +67,16 @@ albedo_color = Color(0.2, 0.32, 0.16, 1)
 environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-50, -35, 0)
+rotation_degrees = Vector3(-32, -40, 0)
+light_color = Color(1, 0.84, 0.66, 1)
+light_energy = 1.3
 shadow_enabled = true
 directional_shadow_max_distance = 120.0
+
+[node name="Crickets" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("17")
+autoplay = true
+bus = &"Ambience"
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("15")
@@ -60,19 +85,19 @@ navigation_mesh = ExtResource("15")
 position = Vector3(0, -1.5, 0)
 use_collision = true
 size = Vector3(60, 3, 60)
-material = SubResource("ground")
+material = ExtResource("ground")
 
 [node name="RiverBedNorth" type="CSGBox3D" parent="Navigation/Ground"]
 operation = 2
 position = Vector3(-12, 1, -14.5)
 size = Vector3(4, 3, 33)
-material = SubResource("floor")
+material = ExtResource("ground")
 
 [node name="RiverBedSouth" type="CSGBox3D" parent="Navigation/Ground"]
 operation = 2
 position = Vector3(-12, 1, 18.5)
 size = Vector3(4, 3, 25)
-material = SubResource("floor")
+material = ExtResource("ground")
 
 [node name="RiverNorth" parent="Navigation" instance=ExtResource("10")]
 position = Vector3(-12, -0.1, -14)
@@ -92,8 +117,12 @@ items = Array[ExtResource("13")]([ExtResource("14")])
 position = Vector3(4.2, 0, -2.2)
 rotation_degrees = Vector3(0, 90, 0)
 save_id = &"house_radio"
+model = ExtResource("radio")
+light_height = 1.25
 action = "Smash the radio"
 result = "The radio is dead."
+sound = ExtResource("18")
+hum = ExtResource("19")
 fact = &"radio_disabled"
 noise = 6
 
@@ -101,8 +130,11 @@ noise = 6
 position = Vector3(3, 0, -2.5)
 rotation_degrees = Vector3(0, 0, 0)
 save_id = &"house_antenna"
+model = ExtResource("antenna")
+light_height = 0.88
 action = "Cut the antenna cable"
 result = "Without its antenna, the radio is useless."
+sound = ExtResource("20")
 fact = &"radio_disabled"
 
 [node name="Barn" parent="Navigation" instance=ExtResource("2")]
@@ -112,94 +144,59 @@ position = Vector3(20, 0, 8)
 position = Vector3(3, 0, 1.5)
 rotation_degrees = Vector3(0, -90, 0)
 save_id = &"barn_generator"
+model = ExtResource("generator")
+light_height = 1.12
 action = "Wreck the generator"
 result = "The power is out, and the radio with it."
+sound = ExtResource("21")
+hum = ExtResource("22")
 fact = &"radio_disabled"
 noise = 12
 
-[node name="HedgeStart" type="CSGBox3D" parent="Navigation"]
-position = Vector3(21, 1, 20)
-use_collision = true
-size = Vector3(10, 2, 0.8)
-material = SubResource("hedge")
+[node name="HedgeStart" parent="Navigation" instance=ExtResource("hedge_10m")]
+position = Vector3(21, 0, 20)
 
-[node name="HedgeSouth" type="CSGBox3D" parent="Navigation"]
-position = Vector3(4, 1, 22)
-use_collision = true
-size = Vector3(10, 2, 0.8)
-material = SubResource("hedge")
+[node name="HedgeSouth" parent="Navigation" instance=ExtResource("hedge_10m")]
+position = Vector3(4, 0, 22)
 
-[node name="HedgeNorth" type="CSGBox3D" parent="Navigation"]
-position = Vector3(18, 1, -6)
-use_collision = true
-size = Vector3(0.8, 2, 10)
-material = SubResource("hedge")
+[node name="HedgeNorth" parent="Navigation" instance=ExtResource("hedge_10m")]
+position = Vector3(18, 0, -6)
+rotation_degrees = Vector3(0, 90, 0)
 
-[node name="LowWallYard" type="CSGBox3D" parent="Navigation"]
-position = Vector3(3, 0.6, 6)
-use_collision = true
-size = Vector3(6, 1.2, 0.4)
-material = SubResource("stone")
+[node name="LowWallYard" parent="Navigation" instance=ExtResource("stone_wall_6m")]
+position = Vector3(3, 0, 6)
 
-[node name="LowWallBarn" type="CSGBox3D" parent="Navigation"]
-position = Vector3(13, 0.6, 3)
-use_collision = true
-size = Vector3(0.4, 1.2, 5)
-material = SubResource("stone")
+[node name="LowWallBarn" parent="Navigation" instance=ExtResource("stone_wall_5m")]
+position = Vector3(13, 0, 3)
+rotation_degrees = Vector3(0, 90, 0)
 
-[node name="LowWallSouth" type="CSGBox3D" parent="Navigation"]
-position = Vector3(-4, 0.6, 14)
-use_collision = true
-size = Vector3(6, 1.2, 0.4)
-material = SubResource("stone")
+[node name="LowWallSouth" parent="Navigation" instance=ExtResource("stone_wall_6m")]
+position = Vector3(-4, 0, 14)
 
-[node name="LowWallNorth" type="CSGBox3D" parent="Navigation"]
-position = Vector3(5, 0.6, -16)
-use_collision = true
-size = Vector3(6, 1.2, 0.4)
-material = SubResource("stone")
+[node name="LowWallNorth" parent="Navigation" instance=ExtResource("stone_wall_6m")]
+position = Vector3(5, 0, -16)
 
-[node name="LowWallBank" type="CSGBox3D" parent="Navigation"]
-position = Vector3(-5, 0.6, -10)
-use_collision = true
-size = Vector3(0.4, 1.2, 5)
-material = SubResource("stone")
+[node name="LowWallBank" parent="Navigation" instance=ExtResource("stone_wall_5m")]
+position = Vector3(-5, 0, -10)
+rotation_degrees = Vector3(0, 90, 0)
 
-[node name="CrateYard" type="CSGBox3D" parent="Navigation"]
-position = Vector3(12.5, 1, -3.5)
-use_collision = true
-size = Vector3(2, 2, 2)
-material = SubResource("crate")
+[node name="CrateYard" parent="Navigation" instance=ExtResource("crate_stack")]
+position = Vector3(12.5, 0, -3.5)
 
-[node name="CrateBarn" type="CSGBox3D" parent="Navigation"]
-position = Vector3(17, 0.6, 13.5)
-use_collision = true
-size = Vector3(1.4, 1.2, 1.4)
-material = SubResource("crate")
+[node name="CrateBarn" parent="Navigation" instance=ExtResource("crate_single")]
+position = Vector3(17, 0, 13.5)
 
-[node name="CrateField" type="CSGBox3D" parent="Navigation"]
-position = Vector3(12, 1, 16)
-use_collision = true
-size = Vector3(2, 2, 2)
-material = SubResource("crate")
+[node name="CrateField" parent="Navigation" instance=ExtResource("crate_stack")]
+position = Vector3(12, 0, 16)
 
-[node name="CrateNorth" type="CSGBox3D" parent="Navigation"]
-position = Vector3(-2, 1, -19)
-use_collision = true
-size = Vector3(3, 2, 1.5)
-material = SubResource("crate")
+[node name="CrateNorth" parent="Navigation" instance=ExtResource("crate_row")]
+position = Vector3(-2, 0, -19)
 
-[node name="CrateBridge" type="CSGBox3D" parent="Navigation"]
-position = Vector3(-6, 0.6, 7)
-use_collision = true
-size = Vector3(1.4, 1.2, 1.4)
-material = SubResource("crate")
+[node name="CrateBridge" parent="Navigation" instance=ExtResource("crate_single")]
+position = Vector3(-6, 0, 7)
 
-[node name="Boat" type="CSGBox3D" parent="Navigation"]
-position = Vector3(-15.6, 0.4, -26.5)
-use_collision = true
-size = Vector3(1.6, 0.8, 3.6)
-material = SubResource("crate")
+[node name="Boat" parent="Navigation" instance=ExtResource("boat")]
+position = Vector3(-15.6, 0, -26.5)
 
 [node name="HaystackBarn" parent="Navigation" instance=ExtResource("6")]
 position = Vector3(25.5, 0, 14)
@@ -212,6 +209,14 @@ save_id = &"yard_haystack_field"
 [node name="HaystackNorth" parent="Navigation" instance=ExtResource("6")]
 position = Vector3(12, 0, -14)
 save_id = &"yard_haystack_north"
+
+[node name="Surroundings" parent="." instance=ExtResource("surroundings")]
+
+[node name="Grass" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+script = ExtResource("grass")
+tuft = ExtResource("grass_tuft")
+earth_map = ExtResource("earth_map")
 
 [node name="ExtractionZone" parent="." instance=ExtResource("9")]
 position = Vector3(-18, 0, -24)

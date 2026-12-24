@@ -27,6 +27,12 @@ func hides(point: Vector3) -> bool:
 	return _storey_at(point) > _top_storey
 
 
+## True when the point is under or on the roof of any building.
+static func is_built_up(tree: SceneTree, point: Vector3) -> bool:
+	return tree.get_nodes_in_group("buildings").any(
+			func(building: Building) -> bool: return building._storey_at(point) >= 0)
+
+
 ## Index of the storey the point is on, or -1 when it is outside.
 func _storey_at(point: Vector3) -> int:
 	var local := to_local(point)

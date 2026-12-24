@@ -10,6 +10,14 @@ const INTERACTABLE_LAYER := 4
 ## Shown afterwards, such as "The radio is dead."
 @export var result := ""
 @export var fact: StringName
+## What it looks like, facing the operative who uses it.
+@export var model: PackedScene
+## Height of the light that shows it still works.
+@export var light_height := 1.2
+## Heard once, when the thing is put out of action.
+@export var sound: AudioStream
+## Heard all the time while the thing still works.
+@export var hum: AudioStream
 ## How far the noise carries, in metres. Zero is silent.
 @export var noise := 0.0
 
@@ -19,6 +27,16 @@ var done := false:
 		set_collision_layer_value(INTERACTABLE_LAYER, not done)
 		# The light shows from a distance whether the thing still works.
 		($Light as Node3D).visible = not done
+		($Hum as AudioStreamPlayer3D).playing = not done
+
+
+func _ready() -> void:
+	if model:
+		add_child(model.instantiate())
+	($Light as Node3D).position.y = light_height
+	var player: AudioStreamPlayer3D = $Hum
+	player.stream = hum
+	player.play()
 
 
 func prompt(_operative: Operative) -> String:
@@ -28,6 +46,7 @@ func prompt(_operative: Operative) -> String:
 func interact(operative: Operative) -> void:
 	done = true
 	operative.notice.emit(result)
+	Sound.play(self, sound, 25.0 + noise)
 	if noise > 0.0:
 		operative.make_noise(noise)
 	MissionManager.set_fact(fact)

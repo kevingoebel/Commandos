@@ -58,3 +58,9 @@ func indicator() -> String:
 
 func is_hostile() -> bool:
 	return true
+
+
+func standing_animation() -> StringName:
+	# A shot is shown to its end.
+	var is_shooting := enemy.model.current() == &"shoot" and enemy.model.is_playing()
+	return &"shoot" if is_shooting else &"aim"

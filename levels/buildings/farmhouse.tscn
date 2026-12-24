@@ -12,15 +12,20 @@
 [ext_resource type="PackedScene" path="res://levels/components/window.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://levels/components/ladder.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://levels/components/climbable_wall.tscn" id="16"]
+[ext_resource type="Material" path="res://assets/materials/wood_floor.tres" id="m_floor"]
+[ext_resource type="Material" path="res://assets/materials/plaster_wall.tres" id="m_wall"]
+[ext_resource type="Material" path="res://assets/materials/stone_floor.tres" id="m_roof"]
+[ext_resource type="PackedScene" path="res://assets/models/props/window.glb" id="p_window"]
+[ext_resource type="PackedScene" path="res://assets/models/props/window_closed.glb" id="p_window_closed"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lamp.glb" id="p_lamp"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wall_lamp.glb" id="p_wall_lamp"]
+[ext_resource type="PackedScene" path="res://assets/models/props/stairs.glb" id="p_stairs"]
+[ext_resource type="PackedScene" path="res://assets/models/props/farmhouse_eaves.glb" id="p_farmhouse_eaves"]
+[ext_resource type="PackedScene" path="res://assets/models/props/chimney.glb" id="p_chimney"]
 
-[sub_resource type="StandardMaterial3D" id="floor"]
-albedo_color = Color(0.52, 0.41, 0.3, 1)
-
-[sub_resource type="StandardMaterial3D" id="wall"]
-albedo_color = Color(0.68, 0.64, 0.57, 1)
-
-[sub_resource type="StandardMaterial3D" id="roof"]
-albedo_color = Color(0.46, 0.25, 0.2, 1)
+[sub_resource type="PlaneMesh" id="ground_floor"]
+material = ExtResource("m_floor")
+size = Vector2(9.8, 7.8)
 
 [node name="Farmhouse" type="Node3D" groups=["buildings"]]
 script = ExtResource("5")
@@ -30,69 +35,73 @@ footprint = Rect2(-5, -4, 10, 8)
 position = Vector3(0, 0, 0)
 script = ExtResource("6")
 
+[node name="Boards" type="MeshInstance3D" parent="GroundFloor"]
+position = Vector3(0, 0.02, 0)
+mesh = SubResource("ground_floor")
+
 [node name="WallSouth" type="CSGBox3D" parent="GroundFloor" groups=["outer_walls"]]
 position = Vector3(0, 1.4, 3.85)
 use_collision = true
 size = Vector3(10, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Doorway0" type="CSGBox3D" parent="GroundFloor/WallSouth"]
 position = Vector3(-1.5, -0.35, 0)
 operation = 2
 size = Vector3(1.3, 2.3, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Window1" type="CSGBox3D" parent="GroundFloor/WallSouth"]
 position = Vector3(3, 0.1, 0)
 operation = 2
 size = Vector3(1.2, 1, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="WallNorth" type="CSGBox3D" parent="GroundFloor" groups=["outer_walls"]]
 position = Vector3(0, 1.4, -3.85)
 rotation_degrees = Vector3(0, 180, 0)
 use_collision = true
 size = Vector3(10, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Doorway0" type="CSGBox3D" parent="GroundFloor/WallNorth"]
 position = Vector3(1.5, -0.35, 0)
 operation = 2
 size = Vector3(1.3, 2.3, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Window1" type="CSGBox3D" parent="GroundFloor/WallNorth"]
 position = Vector3(-3, 0.1, 0)
 operation = 2
 size = Vector3(1.2, 1, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="WallEast" type="CSGBox3D" parent="GroundFloor" groups=["outer_walls"]]
 position = Vector3(4.85, 1.4, 0)
 rotation_degrees = Vector3(0, 90, 0)
 use_collision = true
 size = Vector3(7.4, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="WallWest" type="CSGBox3D" parent="GroundFloor" groups=["outer_walls"]]
 position = Vector3(-4.85, 1.4, 0)
 rotation_degrees = Vector3(0, -90, 0)
 use_collision = true
 size = Vector3(7.4, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="StoreroomWall" type="CSGBox3D" parent="GroundFloor"]
 position = Vector3(1, 1.4, 0)
 rotation_degrees = Vector3(0, 90, 0)
 use_collision = true
 size = Vector3(7.4, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Doorway0" type="CSGBox3D" parent="GroundFloor/StoreroomWall"]
 position = Vector3(0, -0.35, 0)
 operation = 2
 size = Vector3(1.3, 2.3, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Stairs" type="CSGPolygon3D" parent="GroundFloor"]
 position = Vector3(-3.3, 0, 2)
@@ -100,7 +109,8 @@ rotation_degrees = Vector3(0, 90, 0)
 use_collision = true
 polygon = PackedVector2Array(0, 0, 4.5, 0, 4.5, 3)
 depth = 1.4
-material = SubResource("floor")
+layers = 0
+material = ExtResource("m_floor")
 
 [node name="FrontDoor" parent="GroundFloor" instance=ExtResource("7")]
 position = Vector3(-1.5, 0, 3.85)
@@ -168,83 +178,83 @@ script = ExtResource("6")
 position = Vector3(0, -0.1, 0)
 use_collision = true
 size = Vector3(10, 0.2, 8)
-material = SubResource("floor")
+material = ExtResource("m_floor")
 
 [node name="Stairwell" type="CSGBox3D" parent="UpperFloor/Floor"]
 position = Vector3(-4, 0, -0.25)
 operation = 2
 size = Vector3(1.4, 1, 4.5)
-material = SubResource("floor")
+material = ExtResource("m_floor")
 
 [node name="WallSouth" type="CSGBox3D" parent="UpperFloor" groups=["outer_walls"]]
 position = Vector3(0, 1.4, 3.85)
 use_collision = true
 size = Vector3(10, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Window0" type="CSGBox3D" parent="UpperFloor/WallSouth"]
 position = Vector3(-2, 0.1, 0)
 operation = 2
 size = Vector3(1.2, 1, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Window1" type="CSGBox3D" parent="UpperFloor/WallSouth"]
 position = Vector3(3, 0.1, 0)
 operation = 2
 size = Vector3(1.2, 1, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="WallNorth" type="CSGBox3D" parent="UpperFloor" groups=["outer_walls"]]
 position = Vector3(0, 1.4, -3.85)
 rotation_degrees = Vector3(0, 180, 0)
 use_collision = true
 size = Vector3(10, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Window0" type="CSGBox3D" parent="UpperFloor/WallNorth"]
 position = Vector3(-3, 0.1, 0)
 operation = 2
 size = Vector3(1.2, 1, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="WallEast" type="CSGBox3D" parent="UpperFloor" groups=["outer_walls"]]
 position = Vector3(4.85, 1.4, 0)
 rotation_degrees = Vector3(0, 90, 0)
 use_collision = true
 size = Vector3(7.4, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Window0" type="CSGBox3D" parent="UpperFloor/WallEast"]
 position = Vector3(0, 0.1, 0)
 operation = 2
 size = Vector3(1.2, 1, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="WallWest" type="CSGBox3D" parent="UpperFloor" groups=["outer_walls"]]
 position = Vector3(-4.85, 1.4, 0)
 rotation_degrees = Vector3(0, -90, 0)
 use_collision = true
 size = Vector3(7.4, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Window0" type="CSGBox3D" parent="UpperFloor/WallWest"]
 position = Vector3(0, 0.1, 0)
 operation = 2
 size = Vector3(1.2, 1, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="BedroomWall" type="CSGBox3D" parent="UpperFloor"]
 position = Vector3(1, 1.4, 0)
 rotation_degrees = Vector3(0, 90, 0)
 use_collision = true
 size = Vector3(7.4, 2.8, 0.3)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="Doorway0" type="CSGBox3D" parent="UpperFloor/BedroomWall"]
 position = Vector3(2, -0.35, 0)
 operation = 2
 size = Vector3(1.3, 2.3, 1)
-material = SubResource("wall")
+material = ExtResource("m_wall")
 
 [node name="BedroomDoor" parent="UpperFloor" instance=ExtResource("7")]
 position = Vector3(1, 0, -2)
@@ -293,13 +303,63 @@ script = ExtResource("6")
 position = Vector3(0, -0.1, 0)
 use_collision = true
 size = Vector3(10.6, 0.2, 8.6)
-material = SubResource("roof")
+material = ExtResource("m_roof")
 
 [node name="Hatch" type="CSGBox3D" parent="Roof/Slab"]
 operation = 2
 position = Vector3(0.1, 0, 0.5)
 size = Vector3(1.1, 1, 1.1)
-material = SubResource("roof")
+material = ExtResource("m_roof")
+
+[node name="Model" parent="GroundFloor/HallLamp" instance=ExtResource("p_lamp")]
+
+[node name="Model" parent="GroundFloor/StoreroomLamp" instance=ExtResource("p_lamp")]
+
+[node name="Model" parent="UpperFloor/LandingLamp" instance=ExtResource("p_lamp")]
+
+[node name="Model" parent="UpperFloor/BedroomLamp" instance=ExtResource("p_lamp")]
+
+[node name="Steps" parent="GroundFloor/Stairs" instance=ExtResource("p_stairs")]
+
+[node name="Window0Frame" parent="UpperFloor/WallSouth" instance=ExtResource("p_window_closed")]
+position = Vector3(-2, 0.1, 0)
+
+[node name="Window1Frame" parent="UpperFloor/WallSouth" instance=ExtResource("p_window_closed")]
+position = Vector3(3, 0.1, 0)
+
+[node name="Window0Frame" parent="UpperFloor/WallNorth" instance=ExtResource("p_window_closed")]
+position = Vector3(-3, 0.1, 0)
+
+[node name="Window0Frame" parent="UpperFloor/WallWest" instance=ExtResource("p_window_closed")]
+position = Vector3(0, 0.1, 0)
+
+[node name="Window0Frame" parent="UpperFloor/WallEast" instance=ExtResource("p_window")]
+position = Vector3(0, -1.4, 0)
+
+[node name="FrontLamp" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(-1.5, 2.5, 4.32)
+rotation_degrees = Vector3(0, 0, 0)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 2.0
+omni_range = 6.5
+
+[node name="Model" parent="GroundFloor/FrontLamp" instance=ExtResource("p_wall_lamp")]
+position = Vector3(0, 0, -0.32)
+
+[node name="BackLamp" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(-1.5, 2.5, -4.32)
+rotation_degrees = Vector3(0, 180, 0)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 2.0
+omni_range = 6.5
+
+[node name="Model" parent="GroundFloor/BackLamp" instance=ExtResource("p_wall_lamp")]
+position = Vector3(0, 0, -0.32)
+
+[node name="Eaves" parent="Roof" instance=ExtResource("p_farmhouse_eaves")]
+
+[node name="Chimney" parent="Roof" instance=ExtResource("p_chimney")]
+position = Vector3(4.5, 0, 3.5)
 
 [editable path="GroundFloor/StoreroomCrate"]
 

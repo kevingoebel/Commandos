@@ -55,3 +55,9 @@ func _wants_uniform(operative: Operative) -> bool:
 ## Operatives who can fight never talk.
 func _prefers_talking(operative: Operative) -> bool:
 	return operative.has_ability(&"distract") and not operative.has_ability(&"melee")
+
+
+## Keeps the clickable shape where the body is.
+func lie_down(lying: bool) -> void:
+	rotation.x = -PI / 2.0 if lying else 0.0
+	position.y = 0.35 if lying else 0.0

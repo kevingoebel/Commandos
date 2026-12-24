@@ -5,3 +5,7 @@ extends HelplessState
 
 func update(delta: float) -> void:
 	enemy.stand_still(delta)
+
+
+func animate(model: CharacterModel) -> void:
+	model.play(&"held")

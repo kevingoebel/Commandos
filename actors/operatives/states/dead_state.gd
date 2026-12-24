@@ -9,7 +9,11 @@ func stance() -> String:
 
 func enter() -> void:
 	operative.set_pose(Operative.STANDING_HEIGHT, 0.0)
-	operative.lie_down()
+
+
+func animate(model: CharacterModel) -> void:
+	if model.current() != &"down":
+		model.play(&"die")
 
 
 func physics_update(delta: float) -> void:

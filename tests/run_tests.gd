@@ -77,4 +77,8 @@ func _run() -> void:
 
 	print("%d passed, %d failed" % [passed, failed])
 	OS.remove_logger(errors)
+	# Lets the audio thread release the last sounds, which would be reported as leaks.
+	await process_frame
+	OS.delay_msec(200)
+	await process_frame
 	quit(0 if failed == 0 and passed > 0 else 1)

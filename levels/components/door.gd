@@ -7,6 +7,10 @@ extends Interactable
 
 const OPEN_ANGLE := deg_to_rad(100.0)
 const SWING_SECONDS := 0.3
+const OPEN: AudioStream = preload("res://assets/audio/door_open.ogg")
+const CLOSE: AudioStream = preload("res://assets/audio/door_close.ogg")
+const LOCKED: AudioStream = preload("res://assets/audio/door_locked.ogg")
+const UNLOCK: AudioStream = preload("res://assets/audio/door_unlock.ogg")
 
 @export var locked := false
 ## Item that unlocks the door. Without one, a locked door stays locked.
@@ -36,9 +40,11 @@ func interact(operative: Operative) -> void:
 	if locked:
 		if key == null or not operative.inventory.has(key):
 			operative.notice.emit("The door is locked.")
+			Sound.play(self, LOCKED, 15.0)
 			return
 		locked = false
 		_link.enabled = true
+		Sound.play(self, UNLOCK, 15.0)
 		operative.notice.emit("Unlocked with the %s." % key.display_name.to_lower())
 	set_open(not is_open)
 
@@ -47,6 +53,7 @@ func set_open(open: bool) -> void:
 	if is_open == open:
 		return
 	is_open = open
+	Sound.play(self, OPEN if open else CLOSE)
 	if _swing:
 		_swing.kill()
 	_swing = create_tween()

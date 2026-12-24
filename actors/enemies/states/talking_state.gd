@@ -9,7 +9,15 @@ const TALKING_DISTANCE := 2.5
 var partner: Operative
 
 
+func enter() -> void:
+	super()
+	if partner:
+		partner.gesture = &"talk"
+
+
 func exit() -> void:
+	if partner:
+		partner.gesture = &"idle"
 	partner = null
 
 
@@ -24,3 +32,7 @@ func update(delta: float) -> void:
 
 func indicator() -> String:
 	return "..."
+
+
+func standing_animation() -> StringName:
+	return &"talk"

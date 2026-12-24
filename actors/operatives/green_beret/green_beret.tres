@@ -7,9 +7,11 @@
 [ext_resource type="PackedScene" path="res://abilities/melee/melee.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://abilities/takedown/takedown.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://abilities/carry_bodies/carry_bodies.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/green_beret.glb" id="9"]
 
 [resource]
 script = ExtResource("1")
 id = &"green_beret"
 display_name = "Green Beret"
+model = ExtResource("9")
 abilities = Array[PackedScene]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])

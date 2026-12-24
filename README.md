@@ -2,13 +2,13 @@
 
 A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
 
-**Status:** Phase 7 (second operative) is ready to playtest: a Green Beret and a Spy silence a German radio station and escape by boat. Graphics are placeholders and there is no sound yet. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** Phases 8 to 10 (sound, characters and environment) are ready to playtest: a Green Beret and a Spy silence a German radio station and escape by boat. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 
 - Godot 4.8 (standard build, not .NET)
 - Git with Git LFS, which stores models, textures and audio
-- Blender 5.3, only for editing files in `art_source/`
+- Blender 5.3, only for changing models with the scripts in `art_source/`
 
 ## Open and run
 
@@ -36,3 +36,4 @@ To add a test, create `tests/test_<topic>.gd` that extends `Node`, with methods 
 | [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) | Structure, systems and recorded decisions |
 | [Development roadmap](docs/DEVELOPMENT_ROADMAP.md) | Phases and what "done" means for each |
 | [Asset guidelines](docs/ASSET_GUIDELINES.md) | Getting models, textures and audio into the game |
+| [Credits](docs/CREDITS.md) | Where sounds and textures come from, and their licences |

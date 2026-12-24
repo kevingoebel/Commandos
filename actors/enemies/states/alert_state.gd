@@ -47,3 +47,7 @@ func indicator() -> String:
 
 func is_hostile() -> bool:
 	return true
+
+
+func standing_animation() -> StringName:
+	return &"aim"

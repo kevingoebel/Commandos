@@ -10,10 +10,13 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `core/save_game.gd`: writes a running mission to a file and puts it back
 - `missions/`: the `MissionManager` autoload, `MissionData`, `ObjectiveData` and the first mission
 - `core/player_controller.gd`: selection, orders and the object under the mouse
+- `core/sound.gd`: plays a sound at a place
+- `core/import_materials.gd`: gives imported models the shared materials
 - `core/events.gd`: the `Events` autoload, for noises, shouting, the alarm and messages to the player
 - `core/state.gd`, `core/state_machine.gd`: states for operatives and enemies
 - `abilities/`: `Ability`, with climb, swim, whistle, fight, silent takedown, carry bodies, disguise and distract guards
-- `actors/shared/actor.gd`: movement and lying down, shared by operatives and enemies
+- `actors/shared/actor.gd`: movement and footsteps, shared by operatives and enemies
+- `actors/shared/character_model.gd`: the visible person: model, animations and clothes
 - `actors/shared/health.gd`: health, and whether someone is active, unconscious or dead
 - `combat/`: `WeaponData`, the rifle and bullet tracers
 - `actors/enemies/`: the guard, its eleven states and `EnemyData`
@@ -23,13 +26,13 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `camera/building_view.gd`: opens the building the selected operative is in
 - `interaction/interactable.gd`: base class for everything an operative can use
 - `inventory/`: `Inventory`, `ItemData` and the items
-- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, sabotage point and extraction zone
+- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, sabotage point, extraction zone and grass
 - `levels/buildings/`: the farmhouse and the barn, which levels can share
 - `levels/mission_01/`: the first mission's level
-- `actors/operatives/`: the operative scene, `CharacterData` (ID, name, clothes, speeds, inventory slots and abilities so far) and the data of the Green Beret and the Spy
-- `ui/`: the briefing, HUD, inventory panel, objective list and mission menu
+- `actors/operatives/`: the operative scene, `CharacterData` (ID, name, model, speeds, inventory slots and abilities so far) and the data of the Green Beret and the Spy
+- `ui/`: the briefing, HUD, inventory panel, objective list, mission menu and volume slider
 - `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal, and `stealth.tscn`, which adds guards, cover, haystacks and an alarm to the house
-- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, the Spy, the mission and saving
+- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, animation, sound, the Spy, the mission and saving
 
 ## Folders
 
@@ -47,7 +50,7 @@ Code is grouped by feature: a system's scenes, scripts and resources sit togethe
 | `levels/test/` | One small test level per system |
 | `levels/mission_01/` | The first mission |
 | `assets/` | Imported models, textures, materials and audio |
-| `art_source/` | Blender files, hidden from Godot |
+| `art_source/` | Scripts that build the models in Blender, hidden from Godot |
 | `tests/` | Headless tests |
 
 ## Scenes
@@ -99,6 +102,10 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Bodies.** Guards who are down join the `bodies` group, which `Perception` checks. While a guard is carried, `carrier` is set and the operative moves the body along. To add a hiding place, put `hiding_place.tscn` in a level under the `NavigationRegion3D` and bake again.
 
+**Animation.** The current state decides what an actor looks like: `animate()` runs every frame and picks an animation by name. Walking and running play at the speed of the actor, so feet do not slide. A new state overrides `animate()`, or `standing_animation()` for a guard who may also walk. Animations never decide anything: damage and movement follow the state, so the game plays the same without them.
+
+**Sound.** `Sound.play()` plays something once at a place, with the distance it carries. The listener sits at the camera's focus point, not at the camera. Sounds go to the `Effects` or `Ambience` bus, and a limiter keeps loud moments from distorting. A noise that guards hear is still a separate event, `noise_made`, so give every new noise a sound as well.
+
 **Alarm.** Add a plain node with the `Alarm` script to a level that should have an alarm. Without one, guards only warn those nearby.
 
 **Buildings.** To make a building:
@@ -110,6 +117,8 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 Hidden structure keeps casting shadows, so the lighting inside stays right. Mouse picking and the camera ignore it. Contents and actors on hidden storeys are hidden completely.
 
+**Ground.** `ground.gdshader` mixes grass and earth by a picture of the level, the earth map. `Grass` scatters grass where the same picture is dark. Mission 1's map is drawn by `art_source/mission_01/earth_map.py`. What lies outside the playable area is in `surroundings.tscn`, without collision.
+
 ## Characters
 
 All operatives share one scene. A `CharacterData` resource holds the name, portrait, model, animations, speeds, health, melee values, abilities and starting equipment.
@@ -119,7 +128,7 @@ Each ability is a scene. The HUD lists the abilities of the selected operative. 
 Rules:
 
 - No code checks which character it is dealing with. It checks for an ability, such as `climb`.
-- Adding a character means one data file plus any new abilities. The Spy was added this way. What was missing was added for every character: a clothes colour, and saving the state of abilities.
+- Adding a character means one data file plus any new abilities. The Spy was added this way. What was missing was added for every character: saving the state of abilities, and clothes that can change.
 
 ## Missions and levels
 
@@ -178,13 +187,15 @@ To make a mission:
 | 10 | Navigation cells are 0.1 m, not the default 0.25 m | Keeps ordinary doorways passable. Every navigation mesh must use the same size |
 | 11 | Buildings open around the selected operative only | The player learns what is inside by going in |
 | 12 | Ordinary orders avoid ladders, windows, climbs and water | In a stealth game, the player should choose when to be exposed |
+| 13 | Models are built by scripts in `art_source/`, not kept as `.blend` files | Changes are readable in Git, and one change to the skeleton reaches everyone |
+| 14 | The camera has a 50 degree view, from further away | With the default 75 degrees, people lean outwards at the edges of the screen |
 
 ## Main risks
 
 | Risk | Plan |
 |---|---|
 | Seeing inside multi-storey buildings | Works in the Phase 2 test house. Inner walls can still block the view from low angles |
-| Amount of character animation | One shared skeleton and animation set |
-| Moving across ladders, windows and doors | Works in the test house. Needs real animations in Phase 8 |
+| Amount of character animation | One shared skeleton and animation set, built by script |
+| Moving across ladders, windows and doors | Works, with one climbing animation for ladders, walls and windows |
 | Detection that feels unfair | Cones and suspicion are visible, with values in `EnemyData`. Needs playtesting |
-| Many guards at once | Measured: 50 guards take about 1 ms per frame on an RTX 5070 Ti Laptop. Not yet tested on slower computers |
+| Many guards at once | Measured on an RTX 5070 Ti Laptop: with 52 animated guards, a frame of the test level takes 4.5 ms. Mission 1 with all graphics takes 1.6 ms per frame at 1920 x 1080 on the same computer. Not yet tested on slower computers |

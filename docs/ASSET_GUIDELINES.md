@@ -1,6 +1,6 @@
 # Asset guidelines
 
-Use simple placeholder shapes until a system works. Detailed art comes in Phase 8.
+Use simple placeholder shapes until a system works, and replace them afterwards.
 
 ## Visual direction
 
@@ -10,15 +10,30 @@ Stylised but realistic World War II Europe: believable architecture, military in
 
 | File | Location |
 |---|---|
-| Blender source (`.blend`) | `art_source/` |
+| Scripts that build models, or Blender files | `art_source/` |
 | Exported models (`.glb`) | `assets/models/` |
 | Textures | `assets/textures/` |
 | Godot materials | `assets/materials/` |
 | Sound and music | `assets/audio/` |
 
+Files from elsewhere also need a line in the [credits](CREDITS.md).
+
 Use `snake_case` names that go from general to specific, such as `door_wood_01.glb` or `wall_brick_corner.glb`.
 
 Git LFS handles these file types automatically. If you add a new binary file type, add it to `.gitattributes` first.
+
+## Changing the models
+
+The models are built by Python scripts, so there are no Blender files to edit. After changing a script, run it from the project folder:
+
+```
+blender -b --factory-startup -P art_source/characters/build.py
+blender -b --factory-startup -P art_source/props/build.py
+```
+
+Each takes about ten seconds and replaces the files in `assets/models/`. Add `-- <folder>` to also save a picture of everything it made in that folder, for a quick look.
+
+A model made by hand in Blender works just as well. Follow the rules below.
 
 ## Blender to Godot
 
@@ -29,6 +44,10 @@ Git LFS handles these file types automatically. If you add a new binary file typ
 5. Export as glTF Binary (`.glb`) with **+Y Up** on.
 
 Godot does not read `.blend` files in this project, so export again after every change.
+
+### Materials
+
+Name a material in Blender after a file in `assets/materials/`, such as `wood`, and Godot uses that file for it. Any other name keeps the material from Blender. The textures repeat by the metre, so unwrap at real-world scale. Materials ending in `_wall` or `_floor` need no unwrapping and are meant for walls built in Godot.
 
 ### Collision
 
@@ -59,7 +78,11 @@ Prefer simple shapes to exact ones.
 
 ### Characters
 
-All human characters share one skeleton so that animations can be reused. It is defined with the first character model. Do not animate characters before then.
+All human characters share one skeleton so that animations can be reused. It is defined in `art_source/characters/human.py`, and the animations in `animations.py`.
+
+- To add a character, add a function and an entry to `build.py`, and choose the exported file as `model` in the character's data.
+- Every character needs the same animation names. A test plays them.
+- Separate meshes, such as `Helmet` and `Rifle`, can be shown and hidden. Materials called `clothes` and `trousers` can be recoloured.
 
 ## Poly Haven
 
@@ -67,8 +90,14 @@ Poly Haven assets are CC0, so they can be used commercially without attribution.
 
 - Start with 1K or 2K textures. Use 4K only where the camera gets close enough to show it.
 - Import normal maps in the OpenGL format ("GL"), which is what Godot expects.
+- Also take the "ARM" texture. It holds shadows, roughness and metal in one file, which suits an `ORMMaterial3D`.
+- In the import settings, choose VRAM compression and mipmaps, and turn on "Normal Map" for normal maps.
 - Poly Haven will not cover period buildings, vehicles, weapons and uniforms. Plan to model those in Blender.
 
 ## Other sources
 
-Check the licence before adding anything from elsewhere, and record the source and licence in this document.
+Check the licence before adding anything from elsewhere, and record the source and licence in the [credits](CREDITS.md). Read the licence inside the download too: it can differ from the web page.
+
+### Sound
+
+Use mono `.ogg` files for sounds at a place in the world. End the name of a repeating sound with `_loop` and turn on "Loop" in its import settings. Several versions of one sound go into an `AudioStreamRandomizer`, such as `footstep_ground.tres`.

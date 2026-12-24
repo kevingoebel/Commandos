@@ -20,6 +20,21 @@ func physics_update(delta: float) -> void:
 		update(delta)
 
 
+func animate(model: CharacterModel) -> void:
+	var speed := enemy.ground_velocity()
+	if speed > enemy.data.walk_speed * 1.2:
+		model.play(&"run", speed / 4.0)
+	elif speed > 0.1:
+		model.play(&"walk", speed / 1.5)
+	else:
+		model.play(standing_animation())
+
+
+## What the guard looks like when not walking.
+func standing_animation() -> StringName:
+	return &"idle"
+
+
 @abstract func update(delta: float) -> void
 
 

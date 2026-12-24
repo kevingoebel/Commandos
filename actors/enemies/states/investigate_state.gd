@@ -50,3 +50,7 @@ func indicator() -> String:
 func _go() -> void:
 	_looked = 0.0
 	enemy.go_to(enemy.point_of_interest)
+
+
+func standing_animation() -> StringName:
+	return &"look_around"

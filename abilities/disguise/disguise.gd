@@ -7,8 +7,9 @@ extends Ability
 ## That includes guards who are searching or fighting, and every guard during an alarm.
 const ON_EDGE := 2.0
 const WALKING_TOLERANCE := 1.2
+const RUSTLE: AudioStream = preload("res://assets/audio/rustle.tres")
 
-@export var uniform_colour := Color(0.36, 0.4, 0.44)
+@export var uniform_colour := Color(0.36, 0.40, 0.36)
 
 var worn := false
 
@@ -16,8 +17,11 @@ var worn := false
 func put_on(operative: Operative) -> void:
 	worn = true
 	display_name = "Disguise (worn)"
-	operative.set_clothes(uniform_colour)
+	operative.model.recolour_clothes(uniform_colour)
+	operative.model.show_part("Cap", false)
+	operative.model.show_part("Helmet", true)
 	operative.stance_changed.emit()
+	Sound.play(operative, RUSTLE, 15.0)
 
 
 func fools(operative: Operative, guard: Enemy) -> bool:

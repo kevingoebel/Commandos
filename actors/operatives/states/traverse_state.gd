@@ -3,9 +3,13 @@ extends OperativeState
 ## Crossing a ladder, window or climbable wall. Moves along fixed points and ignores collisions,
 ## and cannot be interrupted. New orders are carried out afterwards.
 
+const STEP_SECONDS := 0.5
+const STEP: AudioStream = preload("res://assets/audio/climb.tres")
+
 var _points: Array[Vector3] = []
 var _facing := Vector3.ZERO
 var _crouched := false
+var _until_step := 0.0
 
 
 func stance() -> String:
@@ -35,8 +39,17 @@ func enter() -> void:
 	operative.set_pose(height, 0.0)
 
 
+func animate(model: CharacterModel) -> void:
+	var is_in_opening := _crouched and _points.size() == 2
+	model.play(&"crouch_walk" if is_in_opening else &"climb")
+
+
 func physics_update(delta: float) -> void:
 	operative.face(_facing.normalized(), delta)
+	_until_step -= delta
+	if _until_step <= 0.0:
+		_until_step = STEP_SECONDS
+		Sound.play(operative, STEP, 15.0)
 	var distance := operative.data.climb_speed * delta
 	while not _points.is_empty():
 		var gap := operative.global_position.distance_to(_points[0])

@@ -3,6 +3,7 @@ extends Resource
 ## Everything that makes one kind of enemy different from another.
 
 @export var display_name := ""
+@export var model: PackedScene
 
 @export var weapon: WeaponData
 

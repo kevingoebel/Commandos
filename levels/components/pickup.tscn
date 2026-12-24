@@ -1,16 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/components/pickup.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/documents.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(0.5, 0.3, 0.5)
-
-[sub_resource type="StandardMaterial3D" id="material"]
-albedo_color = Color(0.95, 0.85, 0.45, 1)
-
-[sub_resource type="BoxMesh" id="mesh"]
-material = SubResource("material")
-size = Vector3(0.35, 0.08, 0.25)
 
 [node name="Pickup" type="StaticBody3D"]
 collision_layer = 8
@@ -22,6 +16,4 @@ focus_height = 0.1
 position = Vector3(0, 0.15, 0)
 shape = SubResource("shape")
 
-[node name="Mesh" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.04, 0)
-mesh = SubResource("mesh")
+[node name="Model" parent="." instance=ExtResource("model")]

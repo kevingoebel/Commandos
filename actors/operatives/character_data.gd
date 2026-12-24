@@ -5,8 +5,7 @@ extends Resource
 ## Permanent and unique. Saved games use it, so never change it after release.
 @export var id: StringName
 @export var display_name := ""
-## Tells placeholder models apart.
-@export var clothes_colour := Color(0.29, 0.36, 0.22)
+@export var model: PackedScene
 
 @export_group("Movement speed (m/s)")
 @export var walk_speed := 2.2

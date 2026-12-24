@@ -52,3 +52,7 @@ func sharpness() -> float:
 
 func indicator() -> String:
 	return "!"
+
+
+func standing_animation() -> StringName:
+	return &"look_around"

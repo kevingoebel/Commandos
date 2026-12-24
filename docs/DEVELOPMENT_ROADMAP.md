@@ -12,9 +12,9 @@ One phase at a time. A phase is finished when its "done when" is true, its tests
 | 5. Combat | Melee, takedowns, damage, carrying and hiding bodies, alarms | Guards react to bodies and alarms | Done |
 | 6. First mission | Objectives, success and failure, transitions, pause menu, save and load | One mission is winnable in at least three ways | Done |
 | 7. Second operative | One new character | They work without changes to the base character code | Done |
-| 8. Sound | Footsteps, shots, alarm, guard voices, ambience, volume | You can play by ear: every noise guards react to is audible | |
-| 9. Characters | Models and animations for operatives and guards | Every state of an operative or guard is recognisable by its movement | |
-| 10. Environment | Buildings, terrain, props, lighting | The first mission has no placeholder boxes left | |
+| 8. Sound | Footsteps, shots, alarm, guard voices, ambience, volume | You can play by ear: every noise guards react to is audible | Ready to playtest |
+| 9. Characters | Models and animations for operatives and guards | Every state of an operative or guard is recognisable by its movement | Ready to playtest |
+| 10. Environment | Buildings, terrain, props, lighting | The first mission has no placeholder boxes left | Ready to playtest |
 | 11. More missions | Planned with the designer | | |
 | 12. More operatives | The other four, one at a time | | |
 | 13. Release | Settings, balancing, slower computers, final title | | |

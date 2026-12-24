@@ -5,15 +5,19 @@ extends CharacterBody3D
 ## their current state.
 
 const TURN_SPEED := 12.0
+const GROUND_STEP: AudioStream = preload("res://assets/audio/footstep_ground.tres")
+const WOOD_STEP: AudioStream = preload("res://assets/audio/footstep_wood.tres")
+const BODY_FALL: AudioStream = preload("res://assets/audio/body_fall.tres")
 
 @onready var states: StateMachine = $StateMachine
 @onready var health: Health = $Health
-@onready var _model: Node3D = $Model
+@onready var model: CharacterModel = $Model
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 
 
 func _ready() -> void:
 	_agent.link_reached.connect(_on_link_reached)
+	health.went_down.connect(func() -> void: Sound.play(self, BODY_FALL, 20.0))
 
 
 ## Horizontal direction to the next point of the path, or zero at the destination.
@@ -41,21 +45,24 @@ func walk(direction: Vector3, speed: float, delta: float) -> void:
 	move_and_slide()
 
 
+func play_footstep(reach: float) -> void:
+	var is_inside := Building.is_built_up(get_tree(), global_position)
+	Sound.play(self, WOOD_STEP if is_inside else GROUND_STEP, reach)
+
+
 func is_down() -> bool:
 	return health.condition != Health.Condition.ACTIVE
 
 
-func lie_down() -> void:
-	_model.rotation.x = -PI / 2.0
-	_model.position = Vector3(0.0, 0.35, 0.9)
-
-
-func stand_up() -> void:
-	_model.rotation.x = 0.0
-	_model.position = Vector3.ZERO
+func ground_velocity() -> float:
+	return Vector2(velocity.x, velocity.z).length()
 
 
 func _on_link_reached(details: Dictionary) -> void:
 	var door := (details["owner"] as Node).get_parent() as Door
 	if door:
 		door.set_open(true)
+
+
+func _process(_delta: float) -> void:
+	states.current.animate(model)

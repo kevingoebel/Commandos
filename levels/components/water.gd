@@ -19,7 +19,18 @@ const AVOIDED_COST := 1000.0
 
 
 func _ready() -> void:
+	set_process(not Engine.is_editor_hint())
 	_update()
+
+
+func _process(_delta: float) -> void:
+	# The river is heard from its nearest point.
+	var camera := get_viewport().get_camera_3d() as TacticalCamera
+	if camera:
+		var focus := to_local(camera.focus)
+		var half := size / 2.0
+		($Flow as Node3D).position = Vector3(
+				clampf(focus.x, -half.x, half.x), 0.0, clampf(focus.z, -half.y, half.y))
 
 
 func contains(point: Vector3) -> bool:

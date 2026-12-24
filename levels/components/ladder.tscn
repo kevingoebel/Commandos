@@ -1,44 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/components/climbable.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/props/ladder.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="shape"]
 resource_local_to_scene = true
 size = Vector3(0.6, 3, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.55, 0.4, 0.22, 1)
-
-[sub_resource type="BoxMesh" id="rail"]
-material = SubResource("wood")
-size = Vector3(0.06, 1, 0.08)
-
-[sub_resource type="Gradient" id="rung_gradient"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.2)
-colors = PackedColorArray(0.55, 0.4, 0.22, 1, 0.55, 0.4, 0.22, 0)
-
-[sub_resource type="GradientTexture2D" id="rung_texture"]
-gradient = SubResource("rung_gradient")
-fill_to = Vector2(0, 1)
-
-[sub_resource type="StandardMaterial3D" id="rungs"]
-transparency = 2
-alpha_scissor_threshold = 0.5
-cull_mode = 2
-albedo_texture = SubResource("rung_texture")
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
-uv1_world_triplanar = true
-
-[sub_resource type="QuadMesh" id="rung_mesh"]
-material = SubResource("rungs")
-size = Vector2(0.5, 1)
-
 [node name="Ladder" type="StaticBody3D"]
 collision_layer = 8
 collision_mask = 0
 script = ExtResource("1")
+section = ExtResource("model")
 prompt_text = "Climb ladder"
 near_end = Vector3(0, 0, 0.5)
 far_end = Vector3(0, 3, -0.8)
@@ -51,18 +24,6 @@ position = Vector3(0, 1.5, 0)
 shape = SubResource("shape")
 
 [node name="Mesh" type="Node3D" parent="."]
-
-[node name="RailLeft" type="MeshInstance3D" parent="Mesh"]
-position = Vector3(-0.27, 0.5, 0)
-mesh = SubResource("rail")
-
-[node name="RailRight" type="MeshInstance3D" parent="Mesh"]
-position = Vector3(0.27, 0.5, 0)
-mesh = SubResource("rail")
-
-[node name="Rungs" type="MeshInstance3D" parent="Mesh"]
-position = Vector3(0, 0.5, 0)
-mesh = SubResource("rung_mesh")
 
 [node name="NavigationLink3D" type="NavigationLink3D" parent="."]
 navigation_layers = 32

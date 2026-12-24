@@ -1,21 +1,25 @@
 class_name TacticalCamera
 extends Camera3D
-## Elevated camera that orbits a focus point on the ground.
+## Elevated camera that orbits a focus point on the ground. It looks from far away through a long
+## lens, so people and buildings do not lean outwards at the edges of the screen.
+
+const EAR_HEIGHT := 2.0
+const FIELD_OF_VIEW := 50.0
 
 ## Area the focus point may move in, on the X and Z axes.
 @export var bounds := Rect2(-50.0, -50.0, 100.0, 100.0)
 
 @export_group("Feel")
 ## Pan speed per second, as a fraction of the distance to the focus point.
-@export var pan_speed := 0.9
+@export var pan_speed := 0.55
 @export var rotate_speed_degrees := 120.0
 @export var drag_degrees_per_pixel := 0.25
 @export var zoom_step := 1.15
 @export var smoothing := 12.0
 
 @export_group("Limits")
-@export var min_distance := 6.0
-@export var max_distance := 40.0
+@export var min_distance := 10.0
+@export var max_distance := 65.0
 @export var min_pitch_degrees := 25.0
 @export var max_pitch_degrees := 80.0
 ## Space kept between the camera and geometry.
@@ -26,12 +30,21 @@ extends Camera3D
 var focus := Vector3.ZERO
 var yaw := 0.0
 var pitch := deg_to_rad(50.0)
-var distance := 18.0
+var distance := 30.0
 
+## The game is heard from the middle of the view, not from the camera high above.
+var _ears := AudioListener3D.new()
 var _smooth_focus := focus
 var _smooth_yaw := yaw
 var _smooth_pitch := pitch
 var _smooth_distance := distance
+
+
+func _ready() -> void:
+	fov = FIELD_OF_VIEW
+	_ears.top_level = true
+	add_child(_ears)
+	_ears.make_current()
 
 
 func focus_on(point: Vector3) -> void:
@@ -68,6 +81,7 @@ func _process(delta: float) -> void:
 	position = _smooth_focus + basis.z * clear_distance
 	# After being pulled in, ease back out instead of jumping.
 	_smooth_distance = minf(_smooth_distance, clear_distance)
+	_ears.global_transform = Transform3D(basis, _smooth_focus + Vector3.UP * EAR_HEIGHT)
 
 
 ## Keeps the camera out of solid geometry. It only reacts when the camera itself would be

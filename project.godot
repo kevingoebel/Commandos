@@ -34,6 +34,12 @@ window/stretch/aspect="expand"
 
 import/blender/enabled=false
 
+[importer_defaults]
+
+scene={
+&"import_script/path": "res://core/import_materials.gd"
+}
+
 [input]
 
 order={

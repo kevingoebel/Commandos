@@ -2,6 +2,14 @@ class_name Enemy
 extends Actor
 ## A guard. Its senses are in Perception, and its behaviour in the states.
 
+const WALK_STEP_SECONDS := 0.55
+const RUN_STEP_SECONDS := 0.32
+const UNDERWEAR := Color(0.85, 0.83, 0.78)
+const ASKING: AudioStream = preload("res://assets/audio/voice_was_ist_das.ogg")
+const HALT: AudioStream = preload("res://assets/audio/voice_halt.ogg")
+const HELP: AudioStream = preload("res://assets/audio/voice_hilfe.ogg")
+const ALARM: AudioStream = preload("res://assets/audio/voice_alarm.ogg")
+
 @export var data: EnemyData
 ## Route to patrol. Without one, the guard stands at its starting position.
 @export var route: PatrolRoute
@@ -19,6 +27,10 @@ var discovered := false
 var uniform_taken := false
 
 var _destination := Vector3.INF
+var _until_step := 0.0
+
+## Guards sound a little different from each other, but always like themselves.
+@onready var _voice_pitch := 0.85 + 0.25 * float(hash(save_id) % 100) / 100.0
 
 @onready var perception: Perception = $Perception
 @onready var idle_state: EnemyState = $StateMachine/Idle
@@ -39,6 +51,7 @@ var _destination := Vector3.INF
 
 func _ready() -> void:
 	super()
+	model.show_model(data.model)
 	perception.data = data
 	perception.heard_noise.connect(_on_heard_noise)
 	perception.saw_body.connect(_on_saw_body)
@@ -70,6 +83,10 @@ func follow_path(speed: float, delta: float) -> void:
 	var direction := path_direction()
 	walk(direction, speed, delta)
 	face(direction, delta)
+	_until_step -= delta
+	if direction and _until_step <= 0.0:
+		_until_step = RUN_STEP_SECONDS if speed > data.walk_speed else WALK_STEP_SECONDS
+		play_footstep(15.0)
 
 
 func stand_still(delta: float) -> void:
@@ -114,9 +131,8 @@ func talk_to(operative: Operative) -> void:
 
 func lose_uniform() -> void:
 	uniform_taken = true
-	var underwear := StandardMaterial3D.new()
-	underwear.albedo_color = Color(0.85, 0.83, 0.78)
-	(_model.get_node("Body") as MeshInstance3D).material_override = underwear
+	model.recolour_clothes(UNDERWEAR)
+	model.show_part("Helmet", false)
 
 
 func shoot(operative: Operative) -> void:
@@ -127,17 +143,23 @@ func shoot(operative: Operative) -> void:
 		return
 	Tracer.spawn(get_parent(), muzzle, aim)
 	Events.noise_made.emit(muzzle, data.weapon.noise)
+	Sound.play(self, data.weapon.sound, 80.0)
+	model.replay(&"shoot")
 	operative.health.take_damage(data.weapon.damage, global_position)
 
 
 ## Sends every guard in the level to the point.
 func raise_alarm(point: Vector3) -> void:
-	get_tree().call_group("alarm", "raise", point)
+	var alarm: Alarm = get_tree().get_first_node_in_group("alarm")
+	if alarm:
+		if not alarm.active:
+			_say(ALARM)
+		alarm.raise(point)
 
 
 func hide_away() -> void:
 	hidden_away = true
-	_model.visible = false
+	model.visible = false
 	remove_from_group("bodies")
 
 
@@ -174,6 +196,7 @@ func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
 	health.restore(state["health"], state["condition"])
 	if is_down():
 		down_state.wakes_in = state["wakes_in"]
+		model.play(&"down", 1.0, 0.0)
 		return
 	states.change_to(states.get_node(NodePath(state["state"])) as EnemyState)
 	(states.current as EnemyState).elapsed = state["elapsed"]
@@ -207,4 +230,12 @@ func _on_guard_shouted(guard: Enemy, point: Vector3) -> void:
 func _on_state_changed() -> void:
 	var state := states.current as EnemyState
 	_indicator.text = state.indicator()
+	if state == suspicious_state:
+		_say(ASKING)
+	elif state == alert_state:
+		_say(HELP if alert_state.found_body else HALT)
 	_indicator.modulate = Color.RED if state.is_hostile() else Color.YELLOW
+
+
+func _say(words: AudioStream) -> void:
+	Sound.play(self, words, 45.0, _voice_pitch)

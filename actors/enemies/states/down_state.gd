@@ -13,15 +13,25 @@ var wakes_in := 0.0
 func enter() -> void:
 	super()
 	wakes_in = UNCONSCIOUS_SECONDS
-	enemy.lie_down()
+	enemy.interaction.lie_down(true)
 	enemy.add_to_group("bodies")
 
 
 func exit() -> void:
 	super()
-	enemy.stand_up()
+	enemy.interaction.lie_down(false)
 	enemy.remove_from_group("bodies")
 	enemy.discovered = false
+
+
+func animate(model: CharacterModel) -> void:
+	model.show_part("Rifle", enemy.carrier == null)
+	if enemy.carrier:
+		model.play(&"carried")
+	elif model.current() == &"carried":
+		model.play(&"down")
+	elif model.current() != &"down":
+		model.play(&"die")
 
 
 func update(delta: float) -> void:

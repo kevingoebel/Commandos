@@ -37,6 +37,7 @@ static func capture(level: Node, selected: Operative) -> Dictionary:
 
 ## Returns the operative who was selected.
 static func restore(level: Node, state: Dictionary) -> Operative:
+	Sound.muted = true
 	MissionManager.facts.assign(state["facts"])
 	MissionManager.facts_changed.emit()
 	var objects: Dictionary = state["objects"]
@@ -50,6 +51,7 @@ static func restore(level: Node, state: Dictionary) -> Operative:
 		elif nodes[id] is Pickup:
 			# Someone had already taken it.
 			nodes[id].queue_free()
+	Sound.muted = false
 	return nodes.get(state["selected"])
 
 
