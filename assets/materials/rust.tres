@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/weathered.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/noise.tres" id="2"]
+
+[resource]
+resource_name = "rust"
+shader = ExtResource("1")
+shader_parameter/noise = ExtResource("2")
+shader_parameter/tint = Color(0.36, 0.23, 0.16, 1)
+shader_parameter/roughness = 0.9
+shader_parameter/streaks = 0.4
+shader_parameter/stains = 0.8
+shader_parameter/damp = 0.2
+shader_parameter/rust = 0.9

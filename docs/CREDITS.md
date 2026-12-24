@@ -31,8 +31,14 @@ The page for the gunshots says CC0, but the file in the download asks for credit
 | Crickets | Crickets Ambient Noise | Wolfgang_ |
 | Siren | Sirens and Alarm Noise | aquinn |
 
-The textures in `assets/textures/` ending in `_diff`, `_nor` and `_arm` come from [Poly Haven](https://polyhaven.com). The file name before the ending is the name of the texture there.
+The textures in `assets/textures/` ending in `_diff`, `_nor` and `_arm` come from [Poly Haven](https://polyhaven.com). The file name before the ending is the name of the texture or model there.
+
+These models in `assets/models/props/` are lighter versions of models from Poly Haven: `rock_07`, `rock_09`, `rock_moss_1` to `rock_moss_3` (Rock Moss Set 01), `fern` (Fern 02), `old_tyre`, `wine_barrel` (Wine Barrel 01), `metal_office_desk`, `worn_metal_rack`, `lifebuoy` and `metal_jerrycan` (Metal Jerrycan Green).
+
+## Fonts
+
+Barlow Condensed in `assets/fonts/`, by The Barlow Project Authors, under the [SIL Open Font License 1.1](https://openfontlicense.org). The licence allows use in games without credit, but its text (`BarlowCondensed-OFL.txt`) must stay with the font files.
 
 ## Made for this project
 
-All models and animations, `leaves.png`, the whistle, the generator's hum and the Morse code. The scripts for the models are in `art_source/`.
+All other models, all animations, icons, portraits and interface graphics, `leaves.png`, `spruce.png`, `camo_net.png`, the sound of the sea (`sea_loop.ogg`), the whistle, the generator's hum and the Morse code. The scripts for the models are in `art_source/`.

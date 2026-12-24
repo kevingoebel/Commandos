@@ -14,6 +14,7 @@ const CHEST_HEIGHT := 1.0
 const WORLD_LAYER := 1
 ## Navigation layers that need no climbing or swimming: walk and door.
 const WALKING_LAYERS := 0b11
+const SWIM_LAYER := 0b10000
 const CARRYING_SPEED_FACTOR := 0.7
 const RUSTLE: AudioStream = preload("res://assets/audio/rustle.tres")
 
@@ -299,6 +300,9 @@ func _move_to(destination: Vector3, run: bool) -> void:
 	if run:
 		crouching = false
 	running = run
+	# An order into the water means swimming there, not walking to the nearest ladder first.
+	for water: Water in get_tree().get_nodes_in_group("water"):
+		water.set_wanted("%s goal" % data.id, can_use_route(SWIM_LAYER) and water.contains(destination))
 	_agent.target_position = destination
 
 
@@ -311,6 +315,8 @@ func _on_link_reached(details: Dictionary) -> void:
 
 func _on_went_down() -> void:
 	put_down()
+	for water: Water in get_tree().get_nodes_in_group("water"):
+		water.set_wanted("%s goal" % data.id, false)
 	_target = null
 	searching = null
 	states.change_to(dead_state)

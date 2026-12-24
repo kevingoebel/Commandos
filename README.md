@@ -2,7 +2,7 @@
 
 A 3D real-time tactical stealth game set in World War II, inspired by Commandos 2: Men of Courage.
 
-**Status:** Phases 8 to 10 (sound, characters and environment) are ready to playtest: a Green Beret and a Spy silence a German radio station and escape by boat. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Status:** ready to playtest are two missions for a Green Beret and a Spy: silencing a radio station in France, and stealing a codebook from a submarine base in Norway. See the [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 
@@ -24,7 +24,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
 
 Add `-- combat house` to run only the test files with those words in their names.
 
-`--fixed-fps 60` runs game time as fast as the computer allows. The exit code is 0 when everything passes and 1 otherwise. On a fresh clone, run `godot --headless --path . --import` once first.
+`--fixed-fps 60` runs game time as fast as the computer allows. The exit code is 0 when everything passes and 1 otherwise. On a fresh clone, run `godot --headless --path . --import` once first. That first import reports that the interface theme cannot be loaded, because its pictures and fonts are imported at the same time. The message does not come back.
 
 To add a test, create `tests/test_<topic>.gd` that extends `Node`, with methods whose names start with `test_`. Use plain `assert()`. Any logged error fails the test.
 

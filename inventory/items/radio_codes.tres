@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://inventory/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/papers.svg" id="icon"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Radio codes"
 description = "Today's codes for the enemy radio."
 fact = &"codes_stolen"
+icon = ExtResource("icon")

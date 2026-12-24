@@ -1,8 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://abilities/ability.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/fight.svg" id="icon"]
 
 [node name="Melee" type="Node"]
 script = ExtResource("1")
 id = &"melee"
 display_name = "Fight"
+icon = ExtResource("icon")
+hint = "Fights any guard. Click one. Everybody nearby hears it."

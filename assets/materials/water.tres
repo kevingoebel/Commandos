@@ -1,17 +1,24 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://assets/materials/water.gdshader" id="1"]
+[ext_resource type="Shader" path="res://assets/materials/sea.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/noise.tres" id="2"]
 
 [sub_resource type="FastNoiseLite" id="noise"]
-frequency = 0.008
-fractal_octaves = 3
+frequency = 0.012
+fractal_type = 2
+fractal_octaves = 4
 
 [sub_resource type="NoiseTexture2D" id="ripples"]
 seamless = true
 as_normal_map = true
-bump_strength = 6.0
+bump_strength = 5.0
 noise = SubResource("noise")
 
 [resource]
 shader = ExtResource("1")
 shader_parameter/ripples = SubResource("ripples")
+shader_parameter/noise = ExtResource("2")
+shader_parameter/deep = Color(0.19, 0.235, 0.18, 1)
+shader_parameter/crest = Color(0.36, 0.42, 0.38, 1)
+shader_parameter/foam = Color(0.40, 0.46, 0.42, 1)
+shader_parameter/wind = Vector2(0.05, -0.3)

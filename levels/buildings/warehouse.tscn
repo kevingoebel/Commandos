@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/building.gd" id="1"]
+[ext_resource type="Script" path="res://levels/components/storey.gd" id="2"]
+[ext_resource type="PackedScene" path="res://levels/components/door.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/props/warehouse.glb" id="walls"]
+[ext_resource type="PackedScene" path="res://assets/models/props/warehouse_roof.glb" id="roof"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lamp.glb" id="lamp"]
+[ext_resource type="Material" path="res://assets/materials/concrete_floor.tres" id="floor"]
+
+[sub_resource type="PlaneMesh" id="floor"]
+material = ExtResource("floor")
+size = Vector2(6.4, 17.4)
+
+[node name="Warehouse" type="Node3D" groups=["buildings"]]
+script = ExtResource("1")
+footprint = Rect2(-3.5, -9, 7, 18)
+
+[node name="GroundFloor" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Walls" parent="GroundFloor" instance=ExtResource("walls")]
+
+[node name="Boards" type="MeshInstance3D" parent="GroundFloor"]
+position = Vector3(0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("floor")
+
+[node name="NorthDoor" parent="GroundFloor" instance=ExtResource("3")]
+position = Vector3(0, 0, -8.82)
+rotation_degrees = Vector3(0, 180, 0)
+save_id = &"warehouse_north_door"
+
+[node name="WestDoor" parent="GroundFloor" instance=ExtResource("3")]
+position = Vector3(-3.32, 0, 3.6)
+rotation_degrees = Vector3(0, -90, 0)
+save_id = &"warehouse_west_door"
+
+[node name="Lamp1" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 3.0, -5)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.5
+omni_range = 7
+
+[node name="Model" parent="GroundFloor/Lamp1" instance=ExtResource("lamp")]
+
+[node name="Lamp2" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 3.0, 1.5)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.5
+omni_range = 7
+
+[node name="Model" parent="GroundFloor/Lamp2" instance=ExtResource("lamp")]
+
+[node name="Roof" type="Node3D" parent="."]
+position = Vector3(0, 3.5, 0)
+script = ExtResource("2")
+
+[node name="Slab" parent="Roof" instance=ExtResource("roof")]
+position = Vector3(0, -3.5, 0)

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://missions/mission_data.gd" id="1"]
+[ext_resource type="Script" path="res://missions/objective_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://levels/mission_02/map.png" id="3"]
+[ext_resource type="Texture2D" path="res://levels/mission_02/picture.jpg" id="4"]
+
+[sub_resource type="Resource" id="enter"]
+script = ExtResource("2")
+description = "Infiltrate the submarine pen"
+fact = &"pen_entered"
+
+[sub_resource type="Resource" id="codebook"]
+script = ExtResource("2")
+description = "Obtain the Enigma codebook"
+fact = &"codebook_stolen"
+
+[sub_resource type="Resource" id="guns"]
+script = ExtResource("2")
+description = "Neutralise the coastal artillery"
+fact = &"guns_silenced"
+
+[sub_resource type="Resource" id="escape"]
+script = ExtResource("2")
+description = "Reach the patrol boat"
+fact = &"escaped"
+
+[sub_resource type="Resource" id="quiet"]
+script = ExtResource("2")
+description = "Finish without raising the alarm"
+fact = &"alarm_raised"
+optional = true
+avoid = true
+
+[resource]
+script = ExtResource("1")
+title = "Operation Stormlantern"
+briefing = "Norway, October 1943. A submarine base on a lonely fjord sends out its boats under the protection of heavy coastal guns. In the pen lies a codebook that would let London read every order they are given.
+
+Get into the pen and take the book from the desk in its north-west corner. The guns must be silent before anyone can leave by sea. They need the breech of the gun itself, the ammunition hoist in the round bunker, and the rangefinder on the terrace of the command bunker. Any one of them will do.
+
+The Green Beret and the Spy start in the woods to the south. There are gates in the south and west, a beach in the south-east, and an ivy-covered wall on the command bunker. A captured patrol boat is waiting between the piers. Neither of them leaves without the other."
+level = "res://levels/mission_02/mission_02.tscn"
+camera_bounds = Rect2(-28, -46, 58, 87)
+map = ExtResource("3")
+map_area = Rect2(-40, -48, 86, 86)
+picture = ExtResource("4")
+objectives = Array[ExtResource("2")]([SubResource("enter"), SubResource("codebook"), SubResource("guns"), SubResource("escape"), SubResource("quiet")])

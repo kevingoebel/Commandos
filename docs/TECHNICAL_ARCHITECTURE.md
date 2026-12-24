@@ -8,7 +8,7 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `ui/briefing.tscn`: the first screen, which introduces the current mission
 - `core/main.tscn`, `core/main.gd`: the scene during a mission. It loads the level and holds the camera, player controller, HUD and menu
 - `core/save_game.gd`: writes a running mission to a file and puts it back
-- `missions/`: the `MissionManager` autoload, `MissionData`, `ObjectiveData` and the first mission
+- `missions/`: the `MissionManager` autoload, `MissionData`, `ObjectiveData` and the two missions
 - `core/player_controller.gd`: selection, orders and the object under the mouse
 - `core/sound.gd`: plays a sound at a place
 - `core/import_materials.gd`: gives imported models the shared materials
@@ -26,13 +26,13 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `camera/building_view.gd`: opens the building the selected operative is in
 - `interaction/interactable.gd`: base class for everything an operative can use
 - `inventory/`: `Inventory`, `ItemData` and the items
-- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, sabotage point, extraction zone and grass
-- `levels/buildings/`: the farmhouse and the barn, which levels can share
-- `levels/mission_01/`: the first mission's level
+- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, sabotage point, entry zone, extraction zone and grass
+- `levels/buildings/`: the farmhouse, barn, round bunker, warehouse and submarine pen, which levels can share
+- `levels/mission_01/`, `levels/mission_02/`: the levels of the missions, with their maps and briefing pictures
 - `actors/operatives/`: the operative scene, `CharacterData` (ID, name, model, speeds, inventory slots and abilities so far) and the data of the Green Beret and the Spy
-- `ui/`: the briefing, HUD, inventory panel, objective list, mission menu and volume slider
+- `ui/`: the theme, briefing, HUD with its operative cards, action bar and minimap, inventory panel, objective list, mission menu and volume slider
 - `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal, and `stealth.tscn`, which adds guards, cover, haystacks and an alarm to the house
-- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, animation, sound, the Spy, the mission and saving
+- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, animation, sound, the Spy, both missions and saving
 
 ## Folders
 
@@ -48,9 +48,9 @@ Code is grouped by feature: a system's scenes, scripts and resources sit togethe
 | `levels/components/` | Reusable level parts: doors, ladders, storeys, patrol routes, spawns |
 | `levels/buildings/` | Buildings shared by levels |
 | `levels/test/` | One small test level per system |
-| `levels/mission_01/` | The first mission |
-| `assets/` | Imported models, textures, materials and audio |
-| `art_source/` | Scripts that build the models in Blender, hidden from Godot |
+| `levels/mission_01/`, `levels/mission_02/` | The missions |
+| `assets/` | Imported models, textures, materials, audio, fonts and pictures for the interface |
+| `art_source/` | Scripts that build the models and pictures, hidden from Godot |
 | `tests/` | Headless tests |
 
 ## Scenes
@@ -76,15 +76,15 @@ Operative / Enemy (CharacterBody3D)
 
 **Navigation.** Doors, ladders, windows and water are links or regions on named navigation layers. A character's abilities set the layers on their `NavigationAgent3D`, so pathfinding only returns routes they can take. After changing level geometry, select the `NavigationRegion3D` and press **Bake NavigationMesh**. When an operative reaches a door link, the door opens and they walk on. Ladders, windows and climbable walls are `TraversalLink`s: a state moves the operative along fixed points until they are across.
 
-Special routes and water have a travel cost of 1000, so ordinary orders avoid them when any normal route exists. Use travel cost for this, because the enter cost of a link has no effect in Godot 4.8. Water becomes cheap while someone swims in it, so swimmers can cross to either bank.
+Special routes and water have a travel cost of 1000, so ordinary orders avoid them when any normal route exists. Use travel cost for this, because the enter cost of a link has no effect in Godot 4.8. Water becomes cheap while someone swims in it or has been ordered into it, so swimmers can cross to either bank. `Water.set_wanted()` keeps the list of reasons.
 
 The mesh allows steps of up to 0.1 m, because that is what a character body can climb. Anything higher needs a ramp as its collision shape, including stairs.
 
 **States.** `StateMachine` runs one child `State` at a time. An operative is on the ground, crossing a `TraversalLink`, swimming, attacking or dead.
 
-**Abilities.** An ability is a scene listed in `CharacterData`. It has an ID, a name and the navigation layers it opens up. Abilities the player triggers, such as the whistle, extend `Ability`, set an input action and override `activate()`. An ability can also hide its operative from guards in plain sight, with `fools()`, and remember its state in saved games.
+**Abilities.** An ability is a scene listed in `CharacterData`. It has an ID, a name, an icon and the navigation layers it opens up. Abilities the player triggers, such as the whistle, extend `Ability`, set an input action and override `activate()`. All others have a hint, which the button in the action bar shows. An ability can also hide its operative from guards in plain sight, with `fools()`, and remember its state in saved games.
 
-**Water.** `Water` is a rectangle with its own navigation region. It must lie at most 0.2 m below its banks, or the two meshes do not join. Swimming ignores collisions, so do not put obstacles in the water yet.
+**Water.** `Water` is a rectangle with its own navigation region. Its mesh joins the banks where they are at most 0.2 m higher. Higher banks, such as a quay, need a ladder: a `TraversalLink` on the swim layer with a travel cost of 2. `holes` are the parts of the rectangle that are land. Swimming ignores collisions, so do not put obstacles in the water yet.
 
 **Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it.
 
@@ -96,7 +96,7 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Enemy states.** Idle, Patrol and Return are calm states: they turn to Suspicious when suspicion passes 0.35 or a noise is heard. At full suspicion, every state except Alert and Combat turns to Alert. Held and Down switch the senses off.
 
-**Placing guards.** Add `enemy.tscn` to a level and turn it to face its post. For a patrol, add a `PatrolRoute` with `PatrolPoint` children and select it as the guard's route. To make another kind of enemy, duplicate `sentry.tres` and change its values.
+**Placing guards.** Add `enemy.tscn` to a level and turn it to face its post. For a patrol, add a `PatrolRoute` with `PatrolPoint` children and select it as the guard's route. For a post on a tower or a roof, set `lookout_height` to its height above the ground, so that the guard watches the ground and the cone is drawn there. To make another kind of enemy, duplicate `sentry.tres` and change its values.
 
 **Combat.** `Health` reports damage and going down through signals. It does not know who it belongs to. A guard's weapon is a `WeaponData` resource, chosen in `EnemyData`. Guards aim at a point they can see at that moment, or do not fire.
 
@@ -115,9 +115,19 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 3. Put walls, floors, contents and lamps directly under their storey.
 4. Add outer walls to the `outer_walls` group, with +Z pointing outdoors.
 
-Hidden structure keeps casting shadows, so the lighting inside stays right. Mouse picking and the camera ignore it. Contents and actors on hidden storeys are hidden completely.
+Hidden structure keeps casting shadows, so the lighting inside stays right. Mouse picking and the camera ignore it. Contents and actors on hidden storeys are hidden completely. Whoever swims below a building, as in the dock of the submarine pen, counts as on its ground floor.
 
-**Ground.** `ground.gdshader` mixes grass and earth by a picture of the level, the earth map. `Grass` scatters grass where the same picture is dark. Mission 1's map is drawn by `art_source/mission_01/earth_map.py`. What lies outside the playable area is in `surroundings.tscn`, without collision.
+**Ground.** `ground.gdshader` mixes grass, earth, cobblestones, concrete slabs and water by a picture of the level, the earth map. Its red, green, blue and alpha channels are explained at the top of the shader. `Grass` scatters grass where the red channel is low, or within its `bareness`. The maps are drawn by `art_source/mission_01/earth_map.py` and `art_source/mission_02/land.py`, which also builds the land and coast of mission 2. What lies outside the playable area is in `Surroundings`, without collision.
+
+**Worn surfaces.** Most materials use `weathered.gdshader`. It adds streaks, stains, damp feet of walls, moss and rust to a texture, by position in the world, so no two copies of a model look the same. Set `world_mapped` for boxes built in Godot, which have no fitting UVs. Seas and rivers share `sea.gdshader`.
+
+**Interface.** `ui/theme.tres` is the theme of the whole project. Buttons for actions are `ActionButton`s: they send the same input action as the key they show, so there is one way through the code for both. `ActionBar` builds its buttons from the abilities of the selected operative, and there is one `OperativeCard` for each operative. The `Minimap` shows `MissionData.map`, a picture of `map_area` from above.
+
+**Pictures of a level.** After changing how a level looks, retake its map and its briefing picture:
+
+```
+godot --path . --resolution 1600x900 --script art_source/ui/level_pictures.gd -- mission_02
+```
 
 ## Performance
 
@@ -129,6 +139,8 @@ The game is limited to 60 frames per second (project setting **Application > Run
 | 60 frames per second | 29% | 49 W |
 | 60 frames per second and 1440 lines | 21% | 34 W |
 | 30 frames per second and 1440 lines | 18% | 22 W |
+
+With the new look of Phase 11, both missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.
 
 Lamps with shadows are the most expensive part of a level for the processor. Their shadows are only redrawn when something within their range changes, so do not set properties of walls and props every frame, not even to the same value.
 
@@ -151,6 +163,7 @@ Objectives wait for a **fact**, such as `radio_disabled`. Anything in the level 
 
 - `SabotagePoint`: when used
 - `ItemData`: when an operative takes the item
+- `EntryZone`: once any operative has been inside
 - `ExtractionZone`: while every living operative is inside
 - the alarm: `alarm_raised`
 
@@ -159,7 +172,7 @@ An objective can be optional, and can be something to **avoid**. A required obje
 To make a mission:
 
 1. Build a level in `levels/mission_<number>/`, with its operatives, and bake its navigation mesh.
-2. Create a `MissionData` resource in `missions/` that points to the level.
+2. Create a `MissionData` resource in `missions/` that points to the level. Give it a map and a picture with the script under **Pictures of a level**.
 3. Set it as the next mission of the one before.
 
 **Saving.** Every node with a `save_id` looks after its own state in `save_state()` and `load_state()`. Loading starts the level afresh and then restores each node. IDs are permanent and unique within a level, and a test checks that. After a change that old files cannot survive, raise `SaveGame.VERSION`; old files are then ignored.
@@ -201,7 +214,9 @@ To make a mission:
 | 11 | Buildings open around the selected operative only | The player learns what is inside by going in |
 | 12 | Ordinary orders avoid ladders, windows, climbs and water | In a stealth game, the player should choose when to be exposed |
 | 13 | Models are built by scripts in `art_source/`, not kept as `.blend` files | Changes are readable in Git, and one change to the skeleton reaches everyone |
-| 14 | The camera has a 50 degree view, from further away | With the default 75 degrees, people lean outwards at the edges of the screen |
+| 14 | The camera has a 26 degree view, from far away | Close to the flat view of the reference pictures. With the default 75 degrees, people lean outwards at the edges of the screen |
+| 15 | Seeing the edge of a cone matters more than seeing all cones, so only the watched guard shows one | Thirteen cones at once would hide the harbour. V shows all |
+| 16 | Buttons send input actions instead of calling the game | Mouse and keyboard cannot drift apart, and the keys stay changeable |
 
 ## Main risks
 
@@ -211,4 +226,4 @@ To make a mission:
 | Amount of character animation | One shared skeleton and animation set, built by script |
 | Moving across ladders, windows and doors | Works, with one climbing animation for ladders, walls and windows |
 | Detection that feels unfair | Cones and suspicion are visible, with values in `EnemyData`. Needs playtesting |
-| Many guards at once | Measured on an RTX 5070 Ti Laptop: with 52 animated guards, a frame of the test level takes 4.5 ms. Mission 1 with all graphics takes 1.6 ms per frame at 1920 x 1080 on the same computer. Not yet tested on slower computers |
+| Many guards at once | Measured on an RTX 5070 Ti Laptop: with 52 animated guards, a frame of the test level takes 4.5 ms. The missions with all graphics take about 2.4 ms per frame on the graphics card at 1440 lines on the same computer. Not yet tested on slower computers |

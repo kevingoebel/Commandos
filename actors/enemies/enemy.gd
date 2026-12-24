@@ -15,6 +15,8 @@ const ALARM: AudioStream = preload("res://assets/audio/voice_alarm.ogg")
 @export var route: PatrolRoute
 ## Permanent and unique within a level. Saved games use it, so never change it after release.
 @export var save_id: StringName
+## How far below its feet lies the ground this guard watches, for posts on a tower or a roof.
+@export var lookout_height := 0.0
 
 ## Where the last interesting thing was seen or heard.
 var point_of_interest := Vector3.ZERO
@@ -46,6 +48,7 @@ var _until_step := 0.0
 @onready var down_state: DownState = $StateMachine/Down
 @onready var interaction: EnemyInteraction = $Model/Interaction
 @onready var _indicator: Label3D = $Indicator
+@onready var _sign: Sprite3D = $Indicator/Sign
 @onready var _home := global_transform
 
 
@@ -234,7 +237,10 @@ func _on_state_changed() -> void:
 		_say(ASKING)
 	elif state == alert_state:
 		_say(HELP if alert_state.found_body else HALT)
-	_indicator.modulate = Color.RED if state.is_hostile() else Color.YELLOW
+	_indicator.modulate = Color(1.0, 0.16, 0.08) if state.is_hostile() else Color(1.0, 0.85, 0.2)
+	# A triangle around single signs, not around the dots of a conversation.
+	_sign.visible = _indicator.text.length() == 1
+	_sign.modulate = _indicator.modulate
 
 
 func _say(words: AudioStream) -> void:

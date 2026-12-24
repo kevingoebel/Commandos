@@ -4,7 +4,8 @@ extends Node3D
 ##
 ## Children are either structure (walls, floors, stairs) or contents (physics bodies, such as
 ## doors and containers) and lamps. Hidden structure keeps casting shadows so the lighting does not change.
-## Outer walls belong in the "outer_walls" group, with their local +Z axis pointing outdoors.
+## Outer walls belong in the "outer_walls" group, with their local +Z axis pointing outdoors. They
+## may be parts of an imported building.
 
 const OUTER_WALLS := &"outer_walls"
 
@@ -17,13 +18,13 @@ func update_view(hidden_from_view: bool, to_camera: Vector3) -> void:
 			(child as CollisionObject3D).visible = not hidden_from_view
 		elif child is Light3D:
 			(child as Light3D).visible = not hidden_from_view
-		elif child is Node3D:
-			var is_near_wall := child.is_in_group(OUTER_WALLS) \
-					and (child as Node3D).global_basis.z.dot(to_camera) > 0.1
-			_show_structure(child, not hidden_from_view and not is_near_wall)
+		else:
+			_show_structure(child, not hidden_from_view, to_camera)
 
 
-func _show_structure(node: Node, shown: bool) -> void:
+func _show_structure(node: Node, shown: bool, to_camera: Vector3) -> void:
+	if node.is_in_group(OUTER_WALLS) and (node as Node3D).global_basis.z.dot(to_camera) > 0.1:
+		shown = false
 	var geometry := node as GeometryInstance3D
 	if geometry:
 		var setting := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown \
@@ -32,4 +33,4 @@ func _show_structure(node: Node, shown: bool) -> void:
 		if geometry.cast_shadow != setting:
 			geometry.cast_shadow = setting
 	for child: Node in node.get_children():
-		_show_structure(child, shown)
+		_show_structure(child, shown, to_camera)

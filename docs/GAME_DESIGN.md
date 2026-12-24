@@ -17,13 +17,15 @@ Gameplay quality, modular systems and flexible level design come before visual c
 
 ## Controls
 
+Every action also has a button on the screen, which shows its key.
+
 | Input | Use |
 |---|---|
 | Click | Walk to a point, use an object, attack or talk to a guard, pick up a body or take its uniform, or select an operative |
 | Double-click | Run. A crouching operative stands up first |
 | C | Crouch or stand |
 | 1 to 6 | Select an operative |
-| I | Open or close the inventory |
+| I | Open or close the backpack |
 | T | Whistle (Green Beret) |
 | G | Put down the body being carried |
 | Esc | Pause menu |
@@ -75,9 +77,10 @@ The other four are still to be designed.
 
 - Clicking a ladder, window or climbable wall always uses it, starting from the end that is the shortest walk away.
 - An ordinary move order prefers doors and stairs, however long the walk. It uses another route only when there is no other way. The player therefore decides when to take a risk.
-- To cross a river instead of using a bridge, click in the water first, then on the far bank.
+- To cross a river instead of using a bridge, click in the water first, then on the far bank. An order into the water always means swimming there directly.
 - A climb cannot be interrupted. A new order is carried out afterwards.
 - Swimming operatives cannot crouch, but can pick up things within reach.
+- From the sea, ladders lead up to quays and piers. A beach needs no ladder.
 
 ## Buildings
 
@@ -88,7 +91,8 @@ A building opens up when the selected operative goes inside: higher storeys and 
 - **Vision:** guards see in a cone that walls and closed doors block. The near part sees everyone. The far part misses crouching and swimming operatives. Low walls hide crouching operatives.
 - **Hearing:** actions make noise with a radius. Running carries 9 m, walking 2.5 m and a whistle 12 m. Crouching is silent. Walls and floors halve these distances.
 - **Suspicion:** builds while a guard can see an operative and fades when they cannot. It builds in a quarter of a second up close and in two seconds at the edge of the cone. Alerted guards are three times as quick.
-- **Signs:** the cone turns from green to yellow to red. A guard shows "?" when suspicious and "!" when alerted.
+- **Lookouts:** a guard on a tower or a roof watches the ground below. Whoever stands close under the wall is out of sight.
+- **Signs:** the cone turns from green to yellow to red. A guard shows "?" in a warning triangle when suspicious and "!" when alerted. The cones on screen are those of the guard under the mouse, or else the nearest to the selected operative, and of every guard who has noticed something.
 - **Calling for help:** a guard who recognises an operative shouts, and guards within 15 m come to search.
 - **Bodies and the alarm:** see [Combat](#combat).
 
@@ -134,7 +138,7 @@ Being seen should be dangerous but survivable. Silence is the stronger weapon.
 - Missions have primary and secondary objectives, and conditions for failure and success.
 - Objectives describe an outcome, such as "the radio is disabled", not a method.
 - The player can save during a mission, except during a climb or an attack. There is one quicksave. Orders are not saved, so operatives stand still after loading.
-- Each mission opens with a briefing. Winning, losing and pausing all lead to the same menu.
+- Each mission opens with a briefing. Any mission can be chosen there. Winning, losing and pausing all lead to the same menu.
 
 The first mission must be winnable in at least three clearly different ways.
 
@@ -157,6 +161,30 @@ Occupied France, May 1943, at dusk. A radio station in a farmhouse reports Allie
 
 The codes are in the locked storeroom. The key is upstairs, but the storeroom also has windows.
 
+### Mission 2: Operation Stormlantern (proposal)
+
+Norway, October 1943, under a grey sky. Submarines leave a small harbour under the protection of coastal guns. The Green Beret and the Spy steal the codebook from the submarine pen and leave on a captured patrol boat. Thirteen guards protect the harbour, one of them on a tower and one on the terrace of the command bunker.
+
+| Objective | Kind |
+|---|---|
+| Infiltrate the submarine pen | Primary |
+| Obtain the Enigma codebook | Primary |
+| Neutralise the coastal artillery | Primary |
+| Reach the patrol boat | Primary |
+| Finish without raising the alarm | Optional |
+
+| Way in | Who |
+|---|---|
+| South gate or west gate, on foot or in uniform | Everyone |
+| Ivy on the command bunker, up to its terrace | Green Beret |
+| From the beach in the south-east through the sea, then up a ladder at the quay, in the pen or at the pier | Green Beret |
+
+| Way to silence the guns | Where | Drawback |
+|---|---|---|
+| Jam the breech | At the gun, next to the south gate | In view of the quay |
+| Wreck the ammunition hoist | Inside the round bunker | Loud |
+| Blind the rangefinder | Terrace of the command bunker | A guard stands there |
+
 ## Levels
 
 Levels are large European wartime locations with several buildings, interiors, roofs, multiple entrances, hiding places, hazards and patrols.
@@ -165,14 +193,23 @@ Levels are large European wartime locations with several buildings, interiors, r
 
 Stylised but believable. The camera looks down from far away through a long lens. Guards, operatives and anything usable must stand out from the ground, so the light is never darker than dusk. Lit windows, lamps over doors and red lights on machines draw the eye to places that matter.
 
+The reference for the look is a harbour under an overcast sky: muddy cobbles with wheel tracks and puddles, streaked concrete, rust, worn paint and wet stone. Nothing looks new, and nothing has one flat colour.
+
 ## Interface
 
-Selected operative, health, abilities, inventory, interaction prompts, objectives and a pause menu. The volume is set in the briefing and the pause menu, and remembered.
+| Part of the screen | Contents |
+|---|---|
+| Bottom left | A card for each operative: portrait, health, stance and items. The selected one has a green frame. Above them, name and stance; next to them, buttons for the menu, all cones and the camera |
+| Bottom right | Buttons for crouch, stand, backpack and the abilities of the selected operative. An ability without a key explains how it is used |
+| Top right | The map, which turns with the camera: operatives green, guards red, the view as an outline. A click moves the camera there. Below it, the mission time and the objectives |
+| Top | Messages, and "ALARM" while there is one |
+
+The pause menu lists the controls. The volume is set in the briefing and the pause menu, and remembered.
 
 ## Open questions
 
 - Is the Spy right as the second operative?
 - Who are the other four operatives?
-- Is the proposed first mission right?
+- Are the two proposed missions right?
 - What happens when one operative dies: does the mission fail, or continue without them? For now it continues.
 - What is the final title? "Commandos" is an existing game series, so a public release needs a different name.

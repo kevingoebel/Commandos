@@ -6,40 +6,33 @@
 visible = false
 script = ExtResource("1")
 
-[node name="Margin" type="MarginContainer" parent="."]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 16
-
-[node name="Sides" type="HBoxContainer" parent="Margin"]
+[node name="Sides" type="HBoxContainer" parent="."]
 layout_mode = 2
 theme_override_constants/separation = 32
 
-[node name="CarriedSide" type="VBoxContainer" parent="Margin/Sides"]
-custom_minimum_size = Vector2(260, 200)
+[node name="CarriedSide" type="VBoxContainer" parent="Sides"]
+custom_minimum_size = Vector2(260, 160)
 layout_mode = 2
 
-[node name="CarriedTitle" type="Label" parent="Margin/Sides/CarriedSide"]
+[node name="CarriedTitle" type="Label" parent="Sides/CarriedSide"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"Heading"
 
-[node name="CarriedItems" type="VBoxContainer" parent="Margin/Sides/CarriedSide"]
+[node name="CarriedItems" type="VBoxContainer" parent="Sides/CarriedSide"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ContainerSide" type="VBoxContainer" parent="Margin/Sides"]
+[node name="ContainerSide" type="VBoxContainer" parent="Sides"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 200)
+custom_minimum_size = Vector2(260, 160)
 layout_mode = 2
 
-[node name="ContainerTitle" type="Label" parent="Margin/Sides/ContainerSide"]
+[node name="ContainerTitle" type="Label" parent="Sides/ContainerSide"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"Heading"
 
-[node name="ContainerItems" type="VBoxContainer" parent="Margin/Sides/ContainerSide"]
+[node name="ContainerItems" type="VBoxContainer" parent="Sides/ContainerSide"]
 unique_name_in_owner = true
 layout_mode = 2

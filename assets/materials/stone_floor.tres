@@ -1,18 +1,23 @@
-[gd_resource type="ORMMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_diff.jpg" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_nor.jpg" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_arm.jpg" id="3"]
+[ext_resource type="Shader" path="res://assets/materials/weathered.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/noise.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_diff.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_nor.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_arm.jpg" id="5"]
 
 [resource]
 resource_name = "stone_floor"
-albedo_color = Color(0.8, 0.78, 0.74, 1)
-albedo_texture = ExtResource("1")
-orm_texture = ExtResource("3")
-normal_enabled = true
-normal_texture = ExtResource("2")
-uv1_scale = Vector3(0.4, 0.4, 0.4)
-texture_filter = 5
-uv1_triplanar = true
-uv1_triplanar_sharpness = 8.0
-uv1_world_triplanar = true
+shader = ExtResource("1")
+shader_parameter/noise = ExtResource("2")
+shader_parameter/colour_map = ExtResource("3")
+shader_parameter/normal_map = ExtResource("4")
+shader_parameter/orm_map = ExtResource("5")
+shader_parameter/repeats = 0.75
+shader_parameter/world_mapped = true
+shader_parameter/fade = 0.5
+shader_parameter/tint = Color(0.8, 0.77, 0.71, 1)
+shader_parameter/streaks = 0.0
+shader_parameter/stains = 0.8
+shader_parameter/damp = 0.0
+shader_parameter/moss = 0.35

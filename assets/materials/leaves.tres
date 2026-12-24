@@ -6,7 +6,7 @@
 resource_name = "leaves"
 transparency = 2
 alpha_scissor_threshold = 0.4
-albedo_color = Color(1, 1, 1, 1)
+albedo_color = Color(0.80, 0.86, 0.78, 1)
 albedo_texture = ExtResource("1")
 roughness = 0.9
 metallic_specular = 0.2

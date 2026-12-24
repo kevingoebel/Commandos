@@ -6,6 +6,9 @@ extends Resource
 @export var id: StringName
 @export var display_name := ""
 @export var model: PackedScene
+@export var portrait: Texture2D
+## Stands for what this operative is best at.
+@export var emblem: Texture2D
 
 @export_group("Movement speed (m/s)")
 @export var walk_speed := 2.2

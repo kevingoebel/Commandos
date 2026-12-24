@@ -38,6 +38,7 @@ shape = SubResource("shape")
 navigation_layers = 43
 path_desired_distance = 0.3
 target_desired_distance = 0.2
+path_height_offset = 0.15
 
 [node name="Inventory" type="Node" parent="."]
 script = ExtResource("2")

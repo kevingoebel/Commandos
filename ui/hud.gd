@@ -1,8 +1,10 @@
 extends Control
-## Shows the selected operative, prompts, short messages, the inventory and the controls.
+## Everything on the screen during a mission: the team, the actions, the map, the objectives,
+## prompts, short messages and the inventory.
 
 const NOTICE_SECONDS := 3.0
 const PROMPT_OFFSET := Vector2(20, 20)
+const CARD: PackedScene = preload("res://ui/operative_card.tscn")
 
 @export var player_controller: PlayerController
 
@@ -10,8 +12,8 @@ var _operative: Operative
 
 @onready var _name_label: Label = %NameLabel
 @onready var _stance_label: Label = %StanceLabel
-@onready var _abilities_label: Label = %AbilitiesLabel
-@onready var _health_bar: ProgressBar = %HealthBar
+@onready var _cards: HBoxContainer = %Cards
+@onready var _action_bar: ActionBar = %ActionBar
 @onready var _alarm: Control = %Alarm
 @onready var _prompt: Control = %Prompt
 @onready var _prompt_label: Label = %PromptLabel
@@ -22,6 +24,12 @@ var _operative: Operative
 
 
 func _ready() -> void:
+	(%Minimap as Minimap).player_controller = player_controller
+	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
+		var card: OperativeCard = CARD.instantiate()
+		_cards.add_child(card)
+		card.show_operative(operative, _cards.get_child_count())
+		card.pressed.connect(player_controller.select.bind(operative))
 	player_controller.selection_changed.connect(_on_selection_changed)
 	Events.notice.connect(_on_notice)
 	Events.alarm_changed.connect(_alarm.set_visible)
@@ -47,41 +55,19 @@ func _on_selection_changed(operative: Operative) -> void:
 	if _operative:
 		_operative.stance_changed.disconnect(_on_stance_changed)
 		_operative.notice.disconnect(_on_notice)
-		_operative.health.changed.disconnect(_on_health_changed)
 	_operative = operative
 	_operative.stance_changed.connect(_on_stance_changed)
 	_operative.notice.connect(_on_notice)
-	_operative.health.changed.connect(_on_health_changed)
 	_name_label.text = operative.data.display_name
 	_on_stance_changed()
-	_on_health_changed()
+	for card: OperativeCard in _cards.get_children():
+		card.show_selected(card.operative == operative)
+	_action_bar.show_operative(operative)
 	_inventory_panel.show_operative(operative)
 
 
 func _on_stance_changed() -> void:
 	_stance_label.text = _operative.stance()
-	_show_abilities()
-
-
-func _on_health_changed() -> void:
-	_health_bar.max_value = _operative.health.maximum
-	_health_bar.value = _operative.health.current
-
-
-func _show_abilities() -> void:
-	var names := PackedStringArray()
-	for ability: Ability in _operative.abilities.get_children():
-		names.append(ability.display_name + _key_hint(ability.input_action))
-	_abilities_label.text = ", ".join(names)
-	_abilities_label.visible = not names.is_empty()
-
-
-## The key for an action, such as " (T)".
-func _key_hint(action: StringName) -> String:
-	if not action:
-		return ""
-	var key := InputMap.action_get_events(action)[0] as InputEventKey
-	return " (%s)" % OS.get_keycode_string(key.physical_keycode)
 
 
 func _on_notice(text: String) -> void:

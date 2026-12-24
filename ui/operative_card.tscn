@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/operative_card.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/stand.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/crouch.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/selected.png" id="4"]
+
+[node name="OperativeCard" type="Button"]
+custom_minimum_size = Vector2(144, 182)
+focus_mode = 0
+theme_type_variation = &"Card"
+script = ExtResource("1")
+
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -9.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Top" type="HBoxContainer" parent="Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Portrait" type="TextureRect" parent="Lines/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 100)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Number" type="Label" parent="Lines/Top/Portrait"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 5.0
+offset_right = 24.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.93, 0.78, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+
+[node name="Stances" type="VBoxContainer" parent="Lines/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="StandSlot" type="PanelContainer" parent="Lines/Top/Stances"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"Slot"
+
+[node name="Stand" type="TextureRect" parent="Lines/Top/Stances/StandSlot"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CrouchSlot" type="PanelContainer" parent="Lines/Top/Stances"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"Slot"
+
+[node name="Crouch" type="TextureRect" parent="Lines/Top/Stances/CrouchSlot"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthBar" type="ProgressBar" parent="Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 11)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+
+[node name="ItemSlot" type="PanelContainer" parent="Lines"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"Slot"
+
+[node name="Items" type="HBoxContainer" parent="Lines/ItemSlot"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Selected" type="NinePatchRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+texture = ExtResource("4")
+patch_margin_left = 24
+patch_margin_top = 24
+patch_margin_right = 24
+patch_margin_bottom = 24

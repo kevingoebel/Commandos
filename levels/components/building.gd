@@ -33,12 +33,13 @@ static func is_built_up(tree: SceneTree, point: Vector3) -> bool:
 			func(building: Building) -> bool: return building._storey_at(point) >= 0)
 
 
-## Index of the storey the point is on, or -1 when it is outside.
+## Index of the storey the point is on, or -1 when it is outside. Whoever is below the ground floor
+## swims in the dock of the building, and counts as on the ground floor.
 func _storey_at(point: Vector3) -> int:
 	var local := to_local(point)
 	if not footprint.has_point(Vector2(local.x, local.z)):
 		return -1
-	var result := -1
+	var result := 0
 	var storeys := _storeys()
 	for i in storeys.size():
 		if local.y >= storeys[i].position.y - FLOOR_TOLERANCE:

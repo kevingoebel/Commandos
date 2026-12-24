@@ -30,6 +30,7 @@ static func capture(level: Node, selected: Operative) -> Dictionary:
 		"version": VERSION,
 		"mission": MissionManager.mission.resource_path,
 		"facts": MissionManager.facts,
+		"seconds": MissionManager.seconds,
 		"selected": selected.save_id,
 		"objects": objects,
 	}
@@ -40,6 +41,8 @@ static func restore(level: Node, state: Dictionary) -> Operative:
 	Sound.muted = true
 	MissionManager.facts.assign(state["facts"])
 	MissionManager.facts_changed.emit()
+	# Files from before the mission clock do not have it.
+	MissionManager.seconds = state.get("seconds", 0.0)
 	var objects: Dictionary = state["objects"]
 	var nodes := _saveable_nodes(level)
 	# Hiding places and operatives refer to guards, so guards come first.

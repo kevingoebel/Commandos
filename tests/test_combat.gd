@@ -206,7 +206,7 @@ func test_losing_operatives() -> void:
 	var hud: Control = main.get_node("UI/HUD")
 	var first := controller.selected
 	first.health.take_damage(40.0, Vector3.ZERO)
-	assert((hud.get_node("%HealthBar") as ProgressBar).value == 60.0)
+	assert((hud.get_node("%Cards").get_child(0) as OperativeCard).health_bar.value == 60.0)
 	first.health.kill()
 	assert(controller.selected != first and controller.selected != null)
 	assert(MissionManager.status == MissionManager.Status.RUNNING)

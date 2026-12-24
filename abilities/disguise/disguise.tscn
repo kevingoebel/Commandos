@@ -1,8 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://abilities/disguise/disguise.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/disguise.svg" id="icon"]
 
 [node name="Disguise" type="Node"]
 script = ExtResource("1")
 id = &"disguise"
 display_name = "Disguise"
+icon = ExtResource("icon")
+hint = "Wears the uniform of a guard who is down. Click one. Then walk, and keep away from alarmed guards."

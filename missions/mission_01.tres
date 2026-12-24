@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://missions/mission_data.gd" id="1"]
 [ext_resource type="Script" path="res://missions/objective_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://levels/mission_01/map.png" id="3"]
+[ext_resource type="Texture2D" path="res://levels/mission_01/picture.jpg" id="4"]
 
 [sub_resource type="Resource" id="silence"]
 script = ExtResource("2")
@@ -36,4 +38,8 @@ The set is on the upper floor. It needs its antenna on the roof, and power from 
 The Green Beret and the Spy land in the field to the south-east. A boat is waiting on the west bank, to the north. Neither of them leaves without the other."
 level = "res://levels/mission_01/mission_01.tscn"
 camera_bounds = Rect2(-29, -29, 58, 58)
+map = ExtResource("3")
+map_area = Rect2(-32, -32, 64, 64)
+picture = ExtResource("4")
 objectives = Array[ExtResource("2")]([SubResource("silence"), SubResource("escape"), SubResource("codes"), SubResource("quiet")])
+next_mission = "res://missions/mission_02.tres"

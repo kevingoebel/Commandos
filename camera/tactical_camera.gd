@@ -4,22 +4,22 @@ extends Camera3D
 ## lens, so people and buildings do not lean outwards at the edges of the screen.
 
 const EAR_HEIGHT := 2.0
-const FIELD_OF_VIEW := 50.0
+const FIELD_OF_VIEW := 26.0
 
 ## Area the focus point may move in, on the X and Z axes.
 @export var bounds := Rect2(-50.0, -50.0, 100.0, 100.0)
 
 @export_group("Feel")
 ## Pan speed per second, as a fraction of the distance to the focus point.
-@export var pan_speed := 0.55
+@export var pan_speed := 0.35
 @export var rotate_speed_degrees := 120.0
 @export var drag_degrees_per_pixel := 0.25
 @export var zoom_step := 1.15
 @export var smoothing := 12.0
 
 @export_group("Limits")
-@export var min_distance := 10.0
-@export var max_distance := 65.0
+@export var min_distance := 18.0
+@export var max_distance := 105.0
 @export var min_pitch_degrees := 25.0
 @export var max_pitch_degrees := 80.0
 ## Space kept between the camera and geometry.
@@ -28,9 +28,10 @@ const FIELD_OF_VIEW := 50.0
 
 ## Where the camera is heading. The visible position follows smoothly.
 var focus := Vector3.ZERO
-var yaw := 0.0
-var pitch := deg_to_rad(50.0)
-var distance := 30.0
+## Seen from a corner, so walls and streets run diagonally across the screen.
+var yaw := deg_to_rad(45.0)
+var pitch := deg_to_rad(41.0)
+var distance := 50.0
 
 ## The game is heard from the middle of the view, not from the camera high above.
 var _ears := AudioListener3D.new()

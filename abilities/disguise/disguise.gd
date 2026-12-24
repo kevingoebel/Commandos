@@ -16,7 +16,7 @@ var worn := false
 
 func put_on(operative: Operative) -> void:
 	worn = true
-	display_name = "Disguise (worn)"
+	display_name = "In uniform"
 	operative.model.recolour_clothes(uniform_colour)
 	operative.model.show_part("Cap", false)
 	operative.model.show_part("Helmet", true)

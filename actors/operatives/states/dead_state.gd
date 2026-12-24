@@ -17,4 +17,6 @@ func animate(model: CharacterModel) -> void:
 
 
 func physics_update(delta: float) -> void:
-	operative.walk(Vector3.ZERO, 0.0, delta)
+	# Drowned operatives drift at the surface instead of sinking out of the level.
+	if operative.water_here() == null:
+		operative.walk(Vector3.ZERO, 0.0, delta)

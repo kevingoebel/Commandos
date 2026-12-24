@@ -37,6 +37,11 @@ func _ready() -> void:
 		_player_controller.camera.focus_on(selected.global_position)
 
 
+func _process(delta: float) -> void:
+	if MissionManager.status == MissionManager.Status.RUNNING:
+		MissionManager.seconds += delta
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("quick_save"):
 		quicksave()

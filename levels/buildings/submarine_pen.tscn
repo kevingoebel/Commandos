@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/building.gd" id="1"]
+[ext_resource type="Script" path="res://levels/components/storey.gd" id="2"]
+[ext_resource type="PackedScene" path="res://levels/components/door.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/props/submarine_pen.glb" id="walls"]
+[ext_resource type="PackedScene" path="res://assets/models/props/submarine_pen_roof.glb" id="roof"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lamp.glb" id="lamp"]
+
+[node name="SubmarinePen" type="Node3D" groups=["buildings"]]
+script = ExtResource("1")
+footprint = Rect2(-13, -8, 26, 16)
+
+[node name="GroundFloor" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Walls" parent="GroundFloor" instance=ExtResource("walls")]
+
+[node name="NorthDoor" parent="GroundFloor" instance=ExtResource("3")]
+position = Vector3(-9.3, 0, -7.4)
+rotation_degrees = Vector3(0, 180, 0)
+save_id = &"pen_north_door"
+
+[node name="Lamp1" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(-9.8, 4.6, 5)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 2.4
+omni_range = 10
+light_specular = 0.2
+
+[node name="Model" parent="GroundFloor/Lamp1" instance=ExtResource("lamp")]
+
+[node name="Lamp2" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(-9.8, 4.6, -4.5)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 2.4
+omni_range = 10
+light_specular = 0.2
+
+[node name="Model" parent="GroundFloor/Lamp2" instance=ExtResource("lamp")]
+
+[node name="Lamp3" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 5.2, 5.6)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 2.0
+omni_range = 10
+light_specular = 0.2
+
+[node name="Model" parent="GroundFloor/Lamp3" instance=ExtResource("lamp")]
+
+[node name="Lamp4" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 5.2, -5.6)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 2.0
+omni_range = 10
+light_specular = 0.2
+
+[node name="Model" parent="GroundFloor/Lamp4" instance=ExtResource("lamp")]
+
+[node name="Lamp5" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(9, 5.2, 0)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 2.0
+omni_range = 11
+light_specular = 0.2
+
+[node name="Model" parent="GroundFloor/Lamp5" instance=ExtResource("lamp")]
+
+[node name="Roof" type="Node3D" parent="."]
+position = Vector3(0, 6.6, 0)
+script = ExtResource("2")
+
+[node name="Slab" parent="Roof" instance=ExtResource("roof")]
+position = Vector3(0, -6.6, 0)

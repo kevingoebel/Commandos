@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "dark_glass"
+albedo_color = Color(0.045, 0.06, 0.065, 1)
+roughness = 0.15
+metallic_specular = 0.7

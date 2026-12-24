@@ -1,9 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://abilities/ability.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/swim.svg" id="icon"]
 
 [node name="Swim" type="Node"]
 script = ExtResource("1")
 id = &"swim"
 display_name = "Swim"
+icon = ExtResource("icon")
+hint = "Swims through deep water. Click a place on the other side."
 navigation_layers = 16

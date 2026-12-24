@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://actors/shared/health.gd" id="6"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_interaction.gd" id="7"]
 [ext_resource type="Script" path="res://actors/shared/character_model.gd" id="model"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/warning.svg" id="warning"]
+[ext_resource type="FontFile" path="res://assets/fonts/BarlowCondensed-SemiBold.ttf" id="font"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -107,8 +109,17 @@ shape = SubResource("shape")
 position = Vector3(0, 2.3, 0)
 billboard = 1
 pixel_size = 0.01
-font_size = 96
-outline_size = 24
+font = ExtResource("font")
+font_size = 68
+outline_size = 10
+
+[node name="Sign" type="Sprite3D" parent="Indicator"]
+position = Vector3(0, 0.09, 0)
+visible = false
+pixel_size = 0.0075
+billboard = 1
+render_priority = -1
+texture = ExtResource("warning")
 
 [node name="VisionCone" type="MeshInstance3D" parent="." groups=["vision_cones"] node_paths=PackedStringArray("enemy")]
 cast_shadow = 0

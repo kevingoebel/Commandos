@@ -15,7 +15,9 @@ var selected: Operative
 ## The object under the mouse, if it can be used.
 var hovered: Interactable
 
-var _vision_cones_shown := true
+## The guard whose view is shown: the last one the player pointed at.
+var watched: Enemy
+var _all_vision_cones := false
 
 
 func _ready() -> void:
@@ -24,6 +26,7 @@ func _ready() -> void:
 	select_index(0)
 	if selected:
 		camera.focus_on(selected.global_position)
+		watched = _nearest_guard(selected.global_position)
 
 
 func _process(_delta: float) -> void:
@@ -31,10 +34,13 @@ func _process(_delta: float) -> void:
 		hovered = null
 	else:
 		_hover(get_viewport().get_mouse_position())
+	_update_vision_cones()
 
 
 func _hover(screen_position: Vector2) -> void:
 	hovered = _pick(screen_position).get("collider") as Interactable
+	if hovered is EnemyInteraction:
+		watched = hovered.owner
 
 
 func select(operative: Operative) -> void:
@@ -56,7 +62,7 @@ func select_index(index: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_vision_cones"):
-		_show_vision_cones(not _vision_cones_shown)
+		toggle_vision_cones()
 	for i in MAX_OPERATIVES:
 		if event.is_action_pressed("select_operative_%d" % (i + 1)):
 			select_index(i)
@@ -70,8 +76,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			ability.activate(selected)
 	if event.is_action_pressed("toggle_crouch"):
 		selected.toggle_crouch()
-	elif event.is_action_pressed("drop_body"):
-		selected.put_down()
 	elif event.is_action_pressed("camera_focus"):
 		camera.focus_on(selected.global_position)
 	elif event is InputEventMouseButton and event.is_action_pressed("order"):
@@ -89,10 +93,22 @@ func _on_operative_down() -> void:
 	all_operatives_down.emit()
 
 
-func _show_vision_cones(shown: bool) -> void:
-	_vision_cones_shown = shown
+## Shows what every guard sees, or only the one being watched and those who are on to someone.
+func toggle_vision_cones() -> void:
+	_all_vision_cones = not _all_vision_cones
+
+
+func _update_vision_cones() -> void:
 	for cone: VisionCone in get_tree().get_nodes_in_group("vision_cones"):
-		cone.visible = shown
+		cone.visible = _all_vision_cones or cone.enemy == watched or cone.is_important()
+
+
+func _nearest_guard(point: Vector3) -> Enemy:
+	var nearest: Enemy = null
+	for guard: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if nearest == null or guard.global_position.distance_to(point) < nearest.global_position.distance_to(point):
+			nearest = guard
+	return nearest
 
 
 func _pick(screen_position: Vector2) -> Dictionary:

@@ -65,7 +65,7 @@ func test_the_alarm_fails_only_the_optional_objective() -> void:
 	var quiet: ObjectiveData = MissionManager.mission.objectives[3]
 	assert(MissionManager.is_failed(quiet))
 	assert(MissionManager.status == MissionManager.Status.RUNNING)
-	assert(_objectives_text().contains("[failed] " + quiet.description))
+	assert(_objectives_text().contains(quiet.description + " (optional) (failed)"))
 
 
 func test_a_required_objective_can_fail_the_mission() -> void:
@@ -117,8 +117,20 @@ func test_guards_stay_on_duty() -> void:
 			assert(guard.patrol_state.index >= 2, "%s is stuck" % guard.name)
 
 
+func test_the_briefing_offers_every_mission() -> void:
+	MissionManager.mission = load(MissionManager.FIRST_MISSION)
+	var briefing: Node = (load("res://ui/briefing.tscn") as PackedScene).instantiate()
+	add_child(briefing)
+	var buttons := briefing.get_node("%Missions").get_children()
+	var files := Array(DirAccess.get_files_at("res://missions")).filter(
+			func(file: String) -> bool: return file.ends_with(".tres"))
+	assert(buttons.size() == files.size(), "A mission is missing from the chain of next missions")
+	assert((buttons[0] as Button).disabled and not (buttons[1] as Button).disabled)
+	briefing.free()
+
+
 func test_everything_that_changes_has_a_unique_save_id() -> void:
-	for path: String in [MISSION, "res://levels/test/stealth_mission.tres"]:
+	for path: String in [MISSION, "res://missions/mission_02.tres", "res://levels/test/stealth_mission.tres"]:
 		var level: Node = (load((load(path) as MissionData).level) as PackedScene).instantiate()
 		add_child(level)
 		var seen: Array[StringName] = []
@@ -137,7 +149,7 @@ func _win_with(point_path: String) -> void:
 	var point: SabotagePoint = _level.get_node(point_path)
 	await _use(point)
 	assert(point.done)
-	assert(_objectives_text().begins_with("[x]"))
+	assert(_objectives_text().contains("[s]1. "))
 	assert(MissionManager.status == MissionManager.Status.RUNNING)
 	_spy.order_move(_exit(), true)
 	_operative.order_move(_exit(), true)
@@ -180,7 +192,7 @@ func _exit() -> Vector3:
 
 
 func _objectives_text() -> String:
-	return (_main.get_node("UI/HUD/Objectives/Margin/List") as Label).text
+	return (_main.get_node("UI/HUD").get_node("%List") as ObjectiveList).text
 
 
 func _press(action: StringName) -> void:

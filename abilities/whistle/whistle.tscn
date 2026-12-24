@@ -1,9 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://abilities/whistle/whistle.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/whistle.svg" id="icon"]
 
 [node name="Whistle" type="Node"]
 script = ExtResource("1")
 id = &"whistle"
 display_name = "Whistle"
+icon = ExtResource("icon")
+hint = "Makes guards nearby come and look."
 input_action = &"ability_whistle"

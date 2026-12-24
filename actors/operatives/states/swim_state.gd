@@ -24,7 +24,7 @@ func enter() -> void:
 	operative.velocity = Vector3.ZERO
 	operative.crouching = false
 	_water = operative.water_here()
-	_water.set_occupied(true)
+	_water.set_wanted("%s swims" % operative.data.id, true)
 	_until_stroke = STROKE_SECONDS
 	Sound.play(operative, SPLASH)
 
@@ -34,7 +34,7 @@ func animate(model: CharacterModel) -> void:
 
 
 func exit() -> void:
-	_water.set_occupied(false)
+	_water.set_wanted("%s swims" % operative.data.id, false)
 
 
 # shortcut: ignores collisions, so piers and boats in the water need a hole in its navigation mesh

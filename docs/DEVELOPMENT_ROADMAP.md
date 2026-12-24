@@ -15,7 +15,7 @@ One phase at a time. A phase is finished when its "done when" is true, its tests
 | 8. Sound | Footsteps, shots, alarm, guard voices, ambience, volume | You can play by ear: every noise guards react to is audible | Ready to playtest |
 | 9. Characters | Models and animations for operatives and guards | Every state of an operative or guard is recognisable by its movement | Ready to playtest |
 | 10. Environment | Buildings, terrain, props, lighting | The first mission has no placeholder boxes left | Ready to playtest |
-| 11. More missions | Planned with the designer | | |
+| 11. More missions | The harbour, with the new look and screen layout, then a jungle camp | The harbour is winnable in at least three ways, and both missions look like the reference pictures | Harbour ready to playtest |
 | 12. More operatives | The other four, one at a time | | |
 | 13. Release | Settings, balancing, slower computers, final title | | |
 
@@ -23,6 +23,6 @@ One phase at a time. A phase is finished when its "done when" is true, its tests
 
 | Before | Needed |
 |---|---|
-| Phase 11 | Approval of, or changes to, the proposed first mission and the Spy |
+| Phase 11 | Approval of, or changes to, the two proposed missions and the Spy |
 | Phase 11 | What happens when one of several operatives dies |
-| Phase 11 | How many missions there will be, and their settings |
+| Phase 11 | How many missions there will be, and their settings after the harbour and the jungle camp |

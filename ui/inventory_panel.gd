@@ -59,7 +59,9 @@ func _fill(list: VBoxContainer, from: Inventory, to: Inventory) -> void:
 		var button := Button.new()
 		button.text = item.display_name
 		button.tooltip_text = item.description
-		button.add_theme_font_size_override("font_size", 20)
+		button.icon = item.icon
+		button.add_theme_constant_override("icon_max_width", 30)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.disabled = to == null or to.is_full()
 		# Keyboard focus would steal the arrow keys from the camera.
 		button.focus_mode = Control.FOCUS_NONE

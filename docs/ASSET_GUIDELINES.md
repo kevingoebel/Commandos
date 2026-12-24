@@ -4,7 +4,7 @@ Use simple placeholder shapes until a system works, and replace them afterwards.
 
 ## Visual direction
 
-Stylised but realistic World War II Europe: believable architecture, military installations and vegetation, with atmospheric lighting.
+Stylised but realistic World War II Europe: believable architecture, military installations and vegetation, with atmospheric lighting. Everything is worn, wet or dirty. No flags or symbols of the regime.
 
 ## Where files go
 
@@ -15,6 +15,8 @@ Stylised but realistic World War II Europe: believable architecture, military in
 | Textures | `assets/textures/` |
 | Godot materials | `assets/materials/` |
 | Sound and music | `assets/audio/` |
+| Icons, frames and portraits for the interface | `assets/ui/` |
+| Fonts | `assets/fonts/` |
 
 Files from elsewhere also need a line in the [credits](CREDITS.md).
 
@@ -31,7 +33,17 @@ blender -b --factory-startup -P art_source/characters/build.py
 blender -b --factory-startup -P art_source/props/build.py
 ```
 
-Each takes about ten seconds and replaces the files in `assets/models/`. Add `-- <folder>` to also save a picture of everything it made in that folder, for a quick look.
+Each replaces its files in `assets/models/`. Add `-- <folder>` to also save a picture of everything it made in that folder, for a quick look. `props/kit.py` holds the shared building blocks, `props/harbour.py` the models for the harbour, and `props/build.py` everything else.
+
+The other scripts explain themselves at the top:
+
+| Script in `art_source/` | Makes |
+|---|---|
+| `props/polyhaven.py` | Light game models from Poly Haven downloads |
+| `mission_01/earth_map.py`, `mission_02/land.py` | The ground of each mission |
+| `mission_02/sea_sound.py` | The sound of the waves |
+| `ui/portraits.py`, `ui/frames.py` | Portraits, panels and buttons |
+| `ui/level_pictures.gd` | The map and briefing picture of a mission. Runs in Godot |
 
 A model made by hand in Blender works just as well. Follow the rules below.
 
@@ -92,7 +104,12 @@ Poly Haven assets are CC0, so they can be used commercially without attribution.
 - Import normal maps in the OpenGL format ("GL"), which is what Godot expects.
 - Also take the "ARM" texture. It holds shadows, roughness and metal in one file, which suits an `ORMMaterial3D`.
 - In the import settings, choose VRAM compression and mipmaps, and turn on "Normal Map" for normal maps.
+- Scanned models have far too many polygons. Reduce them with `props/polyhaven.py`: 400 to 900 faces are enough for this camera.
 - Poly Haven will not cover period buildings, vehicles, weapons and uniforms. Plan to model those in Blender.
+
+## Icons
+
+Icons are `.svg` files of 96 x 96 in one colour, `#ddd6b8`. Only the warning triangle is white, because the game colours it. After importing a new one, turn on "Mipmaps", or it flickers when drawn small.
 
 ## Other sources
 

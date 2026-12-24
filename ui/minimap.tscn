@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/minimap.gd" id="1"]
+[ext_resource type="Shader" path="res://ui/minimap.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/compass.png" id="3"]
+
+[sub_resource type="ShaderMaterial" id="picture"]
+shader = ExtResource("2")
+
+[node name="Minimap" type="Control"]
+custom_minimum_size = Vector2(320, 340)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 320.0
+offset_bottom = 340.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Map" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("picture")
+layout_mode = 0
+offset_left = 36.0
+offset_top = 36.0
+offset_right = 284.0
+offset_bottom = 284.0
+
+[node name="Marks" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+
+[node name="Compass" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Clock" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 314.0
+offset_right = 320.0
+offset_bottom = 340.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "00:00:00"
+horizontal_alignment = 1

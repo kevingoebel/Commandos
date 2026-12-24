@@ -1,8 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://abilities/ability.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/carry_bodies/carry_bodies.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/carry.svg" id="icon"]
 
 [node name="CarryBodies" type="Node"]
 script = ExtResource("1")
 id = &"carry_bodies"
-display_name = "Carry bodies"
+display_name = "Carry"
+icon = ExtResource("icon")
+hint = "Picks up a body. Click one. The same key puts it down."
+input_action = &"drop_body"

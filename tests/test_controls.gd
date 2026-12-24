@@ -49,6 +49,40 @@ func test_keys_select_and_crouch() -> void:
 	assert(_controller.selected == _second)
 
 
+func test_buttons_do_the_same_as_keys() -> void:
+	await _load_main()
+	var hud := get_child(0).get_node("UI/HUD")
+	(hud.get_node("%Crouch") as Button).pressed.emit()
+	await _wait(3)
+	assert(_first.crouching)
+	assert((hud.get_node("%Crouch") as Button).disabled and not (hud.get_node("%Stand") as Button).disabled)
+	(hud.get_node("%Backpack") as Button).pressed.emit()
+	await _wait(3)
+	assert((hud.get_node("%InventoryPanel") as Control).visible)
+	(hud.get_node("%Cards").get_child(1) as Button).pressed.emit()
+	assert(_controller.selected == _second)
+
+
+func test_abilities_without_a_key_explain_themselves() -> void:
+	await _load_main()
+	var notices: Array[String] = []
+	_first.notice.connect(func(text: String) -> void: notices.append(text))
+	(get_child(0).get_node("UI/HUD").get_node("%Abilities").get_child(0) as Button).pressed.emit()
+	assert(notices == [_first.get_ability(&"climb").hint], str(notices))
+
+
+func test_map_turns_with_the_camera_and_moves_it() -> void:
+	await _load_main()
+	var map: Minimap = get_child(0).get_node("UI/HUD").get_node("%Minimap")
+	for yaw: float in [0.0, 45.0, 200.0]:
+		_camera.yaw = deg_to_rad(yaw)
+		# What lies ahead of the camera is at the top of the map.
+		var ahead := Vector3.FORWARD.rotated(Vector3.UP, _camera.yaw) * 10.0
+		var place := map.to_map(ahead) - map.to_map(Vector3.ZERO)
+		assert(place.normalized().distance_to(Vector2.UP) < 0.01, "%s at %s" % [place, yaw])
+		assert(map.to_world(map.to_map(ahead)).distance_to(ahead) < 0.01)
+
+
 func test_camera_stays_inside_bounds() -> void:
 	await _load_main()
 	Input.action_press("camera_right")

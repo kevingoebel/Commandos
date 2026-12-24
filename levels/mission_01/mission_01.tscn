@@ -1,5 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/models/props/lamp_post.glb" id="lamp_post"]
+[ext_resource type="PackedScene" path="res://assets/models/props/oil_drums.glb" id="oil_drums"]
+[ext_resource type="PackedScene" path="res://assets/models/props/old_tyre.glb" id="old_tyre"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sandbag_wall.glb" id="sandbag_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/props/truck.glb" id="truck"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wine_barrel.glb" id="wine_barrel"]
+[ext_resource type="PackedScene" path="res://assets/models/props/grass_clump.glb" id="grass_clump"]
 [ext_resource type="PackedScene" path="res://levels/buildings/farmhouse.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://levels/buildings/barn.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://actors/enemies/enemy.tscn" id="3"]
@@ -50,16 +57,20 @@ sky_material = SubResource("sky_material")
 [sub_resource type="Environment" id="environment"]
 background_mode = 2
 sky = SubResource("sky")
-tonemap_mode = 2
+tonemap_mode = 4
+tonemap_exposure = 1.4
 ambient_light_source = 2
-ambient_light_color = Color(0.45, 0.55, 0.8, 1)
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.62, 0.68, 0.82, 1)
+ambient_light_energy = 0.8
 ssao_enabled = true
+ssao_radius = 1.4
+ssao_intensity = 2.6
+ssao_power = 1.6
 glow_enabled = true
-glow_intensity = 0.5
-fog_enabled = true
-fog_light_color = Color(0.42, 0.4, 0.46, 1)
-fog_density = 0.0025
+glow_intensity = 0.35
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 0.98
 
 [node name="Mission01" type="Node3D"]
 
@@ -69,9 +80,12 @@ environment = SubResource("environment")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-32, -40, 0)
 light_color = Color(1, 0.84, 0.66, 1)
-light_energy = 1.3
+light_energy = 1.7
 shadow_enabled = true
-directional_shadow_max_distance = 120.0
+shadow_blur = 2.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.45
+directional_shadow_max_distance = 170.0
 
 [node name="Crickets" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("17")
@@ -210,6 +224,35 @@ save_id = &"yard_haystack_field"
 position = Vector3(12, 0, -14)
 save_id = &"yard_haystack_north"
 
+[node name="Truck" parent="Navigation" instance=ExtResource("truck")]
+position = Vector3(23.4, 0, -1.2)
+rotation_degrees = Vector3(0, 78, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="OilDrums" parent="Navigation" instance=ExtResource("oil_drums")]
+position = Vector3(15.0, 0, 4.9)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="Barrels" parent="Navigation" instance=ExtResource("wine_barrel")]
+position = Vector3(9.9, 0, -9.3)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Barrels2" parent="Navigation" instance=ExtResource("wine_barrel")]
+position = Vector3(9.95, 0, -8.4)
+rotation_degrees = Vector3(0, 70, 0)
+
+[node name="Tyre" parent="Navigation" instance=ExtResource("old_tyre")]
+position = Vector3(15.1, 0, 9.6)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="Sandbags" parent="Navigation" instance=ExtResource("sandbag_wall")]
+position = Vector3(-6.4, 0, -4.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LampBridge" parent="Navigation" instance=ExtResource("lamp_post")]
+position = Vector3(-8.6, 0, 6.6)
+rotation_degrees = Vector3(0, 140, 0)
+
 [node name="Surroundings" parent="." instance=ExtResource("surroundings")]
 
 [node name="Grass" type="MultiMeshInstance3D" parent="."]
@@ -217,6 +260,15 @@ cast_shadow = 0
 script = ExtResource("grass")
 tuft = ExtResource("grass_tuft")
 earth_map = ExtResource("earth_map")
+count = 19000
+
+[node name="TallGrass" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+script = ExtResource("grass")
+tuft = ExtResource("grass_clump")
+earth_map = ExtResource("earth_map")
+count = 3600
+bareness = Vector2(0.1, 0.6)
 
 [node name="ExtractionZone" parent="." instance=ExtResource("9")]
 position = Vector3(-18, 0, -24)

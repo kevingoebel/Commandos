@@ -22,7 +22,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.05, 0.06, 0.05, 0.85)
+color = Color(0.03, 0.035, 0.03, 0.62)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -32,75 +32,113 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Lines" type="VBoxContainer" parent="Center"]
-custom_minimum_size = Vector2(900, 0)
+[node name="Panels" type="HBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Center/Lines"]
+[node name="Panel" type="PanelContainer" parent="Center/Panels"]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Panels/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="Lines" type="VBoxContainer" parent="Center/Panels/Panel/Margin"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panels/Panel/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_type_variation = &"Title"
 
-[node name="Reason" type="Label" parent="Center/Lines"]
+[node name="Reason" type="Label" parent="Center/Panels/Panel/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
 autowrap_mode = 2
 
-[node name="Objectives" type="Label" parent="Center/Lines"]
+[node name="Heading" type="Label" parent="Center/Panels/Panel/Margin/Lines"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"Heading"
+text = "OBJECTIVES:"
+
+[node name="Objectives" type="RichTextLabel" parent="Center/Panels/Panel/Margin/Lines"]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
 script = ExtResource("2")
 
-[node name="Resume" type="Button" parent="Center/Lines"]
+[node name="Resume" type="Button" parent="Center/Panels/Panel/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
 text = "Resume"
 
-[node name="Next" type="Button" parent="Center/Lines"]
+[node name="Next" type="Button" parent="Center/Panels/Panel/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
 text = "Next mission"
 
-[node name="Restart" type="Button" parent="Center/Lines"]
+[node name="Restart" type="Button" parent="Center/Panels/Panel/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
 text = "Restart mission"
 
-[node name="Save" type="Button" parent="Center/Lines"]
+[node name="Save" type="Button" parent="Center/Panels/Panel/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
 text = "Save (F5)"
 
-[node name="Load" type="Button" parent="Center/Lines"]
+[node name="Load" type="Button" parent="Center/Panels/Panel/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
 text = "Load quicksave (F9)"
 
-[node name="VolumeLine" type="HBoxContainer" parent="Center/Lines"]
+[node name="VolumeLine" type="HBoxContainer" parent="Center/Panels/Panel/Margin/Lines"]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Label" type="Label" parent="Center/Lines/VolumeLine"]
+[node name="Label" type="Label" parent="Center/Panels/Panel/Margin/Lines/VolumeLine"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
 text = "Volume"
 
-[node name="Volume" type="HSlider" parent="Center/Lines/VolumeLine"]
+[node name="Volume" type="HSlider" parent="Center/Panels/Panel/Margin/Lines/VolumeLine"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 script = ExtResource("3")
 
-[node name="Quit" type="Button" parent="Center/Lines"]
+[node name="Quit" type="Button" parent="Center/Panels/Panel/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
 text = "Quit"
+
+[node name="Controls" type="PanelContainer" parent="Center/Panels"]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Panels/Controls"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="Lines" type="VBoxContainer" parent="Center/Panels/Controls/Margin"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Center/Panels/Controls/Margin/Lines"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "CONTROLS:"
+
+[node name="Keys" type="RichTextLabel" parent="Center/Panels/Controls/Margin/Lines"]
+layout_mode = 2
+bbcode_enabled = true
+text = "[table=2][cell padding=0,1,24,1][color=#edc754]Click[/color][/cell][cell padding=0,1,0,1]walk, use, attack or select[/cell][cell padding=0,1,24,1][color=#edc754]Double-click[/color][/cell][cell padding=0,1,0,1]run[/cell][cell padding=0,1,24,1][color=#edc754]1 to 6[/color][/cell][cell padding=0,1,0,1]select an operative[/cell][cell padding=0,1,24,1][color=#edc754]C[/color][/cell][cell padding=0,1,0,1]crouch or stand up[/cell][cell padding=0,1,24,1][color=#edc754]I[/color][/cell][cell padding=0,1,0,1]backpack[/cell][cell padding=0,1,24,1][color=#edc754]T[/color][/cell][cell padding=0,1,0,1]whistle[/cell][cell padding=0,1,24,1][color=#edc754]G[/color][/cell][cell padding=0,1,0,1]put down a body[/cell][cell padding=0,1,24,1][color=#edc754]W A S D[/color][/cell][cell padding=0,1,0,1]move the view[/cell][cell padding=0,1,24,1][color=#edc754]Q  E[/color][/cell][cell padding=0,1,0,1]turn the view, or hold the middle mouse button[/cell][cell padding=0,1,24,1][color=#edc754]Mouse wheel[/color][/cell][cell padding=0,1,0,1]zoom[/cell][cell padding=0,1,24,1][color=#edc754]F[/color][/cell][cell padding=0,1,0,1]find the selected operative[/cell][cell padding=0,1,24,1][color=#edc754]V[/color][/cell][cell padding=0,1,0,1]what all guards see[/cell][cell padding=0,1,24,1][color=#edc754]F5  F9[/color][/cell][cell padding=0,1,0,1]save and load[/cell][cell padding=0,1,24,1][color=#edc754]Esc[/color][/cell][cell padding=0,1,0,1]this menu[/cell][/table]"
+fit_content = true

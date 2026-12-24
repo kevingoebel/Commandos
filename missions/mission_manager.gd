@@ -15,6 +15,8 @@ const ALARM_FACT := &"alarm_raised"
 var mission: MissionData = load(FIRST_MISSION)
 var status := Status.RUNNING
 var facts: Array[StringName] = []
+## How long the mission has been running.
+var seconds := 0.0
 ## Why the mission was lost.
 var reason := ""
 ## A loaded game, waiting for its level.
@@ -31,6 +33,7 @@ func _ready() -> void:
 func begin() -> void:
 	status = Status.RUNNING
 	facts = []
+	seconds = 0.0
 	reason = ""
 	facts_changed.emit()
 

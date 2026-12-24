@@ -124,10 +124,11 @@ func test_abilities_come_from_character_data() -> void:
 	await _load_main()
 	assert(_operative.has_ability(&"climb") and _operative.has_ability(&"swim"))
 	assert(not _second_operative().has_ability(&"climb"))
-	var label: Label = _main.get_node("UI/HUD").get_node("%AbilitiesLabel")
-	assert(label.text == "Climb walls, Swim, Whistle (T), Fight, Silent takedown, Carry bodies" and label.visible)
+	var buttons: Node = _main.get_node("UI/HUD").get_node("%Abilities")
+	var names := buttons.get_children().map(func(button: Button) -> String: return button.text)
+	assert(names == ["Climb", "Swim", "Whistle", "Fight", "Takedown", "Carry"], str(names))
 	_controller.select(_second_operative())
-	assert(not label.visible)
+	assert(buttons.get_child_count() == 0)
 
 
 func _second_operative() -> Operative:

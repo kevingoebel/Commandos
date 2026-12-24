@@ -1,167 +1,17 @@
 """Builds every prop and exports it to assets/models/props/. Run from the project folder:
 
-    blender -b --factory-startup -P art_source/props/build.py -- [preview folder]
+    blender -b --factory-startup -P art_source/props/build.py -- [preview folder [names]]
 
 Units are metres, the front faces -Y and the origin is on the ground, as described in
 docs/ASSET_GUIDELINES.md. Materials only have a name here. On import, Godot replaces those that
 also exist in assets/materials/; see core/import_materials.gd."""
-import math, os, random, sys
-import bpy, bmesh
-import numpy as np
-from mathutils import Matrix, Vector as V
-
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OUT = os.path.join(ROOT, "assets", "models", "props")
-TEXTURES = os.path.join(ROOT, "assets", "textures")
-# Materials without a file in assets/materials/ keep these colours.
-COLOURS = {"iron": (.09, .09, .10), "brass": (.55, .40, .16), "black": (.03, .03, .03), "paper": (.82, .77, .62), "canvas": (.42, .40, .28),
-           "cream": (.75, .70, .55), "white_paint": (.72, .72, .68), "shutter": (.16, .27, .24), "red": (.45, .08, .05), "rope": (.5, .42, .28)}
-
-
-class Prop:
-    """Collects polygons with a material and UVs in metres."""
-
-    def __init__(self, seed=1):
-        self.verts, self.faces, self.uvs, self.mats, self.normals, self.names = [], [], [], [], [], []
-        self.smooth = []
-        self.rng = random.Random(seed)
-
-    def poly(self, points, material, uvs=None, normals=None, smooth=False):
-        if material not in self.names:
-            self.names.append(material)
-        points = [V(p) for p in points]
-        n = (points[1] - points[0]).cross(points[-1] - points[0])
-        n = n.normalized() if n.length > 1e-9 else V((0, 0, 1))
-        if uvs is None:
-            uvs = [box_uv(p, n) for p in points]
-        start = len(self.verts)
-        self.verts += points
-        self.faces.append(tuple(range(start, start + len(points))))
-        self.uvs.append(uvs)
-        self.normals.append(normals or [n] * len(points))
-        self.mats.append(self.names.index(material))
-        self.smooth.append(smooth)
-
-    def box(self, material, centre, size, turn=None, jitter=0.0, grain=None):
-        """grain: the axis (0-2) the planks run along, so the texture follows them."""
-        c, h, turn = V(centre), V(size) / 2, turn or Matrix()
-        j = lambda: V([self.rng.uniform(-jitter, jitter) for _ in range(3)])
-        corners = {(x, y, z): V((x * h.x, y * h.y, z * h.z)) + j() for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)}
-        shift = V([self.rng.uniform(0, 2) for _ in range(2)])
-        for axis in range(3):
-            a, b = [i for i in range(3) if i != axis]
-            for s in (-1, 1):
-                ring = []
-                for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-                    k = [0, 0, 0]
-                    k[axis], k[a], k[b] = s, u, v
-                    ring.append(corners[tuple(k)])
-                if (ring[1] - ring[0]).cross(ring[-1] - ring[0])[axis] * s < 0:
-                    ring.reverse()
-                across, up = a, b
-                if grain == b:
-                    across, up = b, a
-                self.poly([c + turn @ p for p in ring], material, [(p[across] + shift.x, p[up] + shift.y) for p in ring])
-
-    def tube(self, material, points, radii, sides=10, caps=True):
-        points = [V(p) for p in points]
-        radii = radii if isinstance(radii, (list, tuple)) else [radii] * len(points)
-        rings, along = [], 0.0
-        side = None
-        for i, p in enumerate(points):
-            d = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
-            side = d.orthogonal().normalized() if side is None else (side - d * side.dot(d)).normalized()
-            up = d.cross(side)
-            if i:
-                along += (p - points[i - 1]).length
-            rings.append([(p + (side * math.cos(t) + up * math.sin(t)) * radii[i], side * math.cos(t) + up * math.sin(t), (t / math.tau * max(radii) * 6.28, along))
-                          for t in [math.tau * k / sides for k in range(sides + 1)]])
-        for r0, r1 in zip(rings, rings[1:]):
-            for k in range(sides):
-                q = [r0[k], r0[k + 1], r1[k + 1], r1[k]]
-                self.poly([x[0] for x in q], material, [x[2] for x in q], [x[1] for x in q], True)
-        if caps:
-            self.poly([x[0] for x in rings[0][:-1]][::-1], material)
-            self.poly([x[0] for x in rings[-1][:-1]], material)
-
-    def grid(self, material, rows, closed=False, flip=False, scale=1.0, start=0.0):
-        """A smooth surface through rows of points."""
-        rows = [[V(p) for p in r] for r in rows]
-        n, m = len(rows), len(rows[0])
-        at = lambda i, k: rows[min(max(i, 0), n - 1)][k % (m - 1) if closed else min(max(k, 0), m - 1)]
-        def normal(i, k):
-            x = (at(i, k + 1) - at(i, k - 1)).cross(at(i + 1, k) - at(i - 1, k))
-            x = x.normalized() if x.length > 1e-9 else V((0, 0, 1))
-            return -x if flip else x
-        u = [[0.0] * m for _ in rows]
-        v = [[start] * m for _ in rows]
-        for i in range(n):
-            for k in range(m):
-                if k: u[i][k] = u[i][k - 1] + (rows[n // 2][k] - rows[n // 2][k - 1]).length * scale
-                if i: v[i][k] = v[i - 1][k] + (rows[i][k] - rows[i - 1][k]).length * scale
-        for i in range(n - 1):
-            for k in range(m - 1):
-                q = [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]
-                if flip: q.reverse()
-                self.poly([rows[a][b] for a, b in q], material, [(u[a][b], v[a][b]) for a, b in q], [normal(a, b) for a, b in q], True)
-
-    def leaf(self, points, material, normal):
-        """A picture seen from both sides, and lit the same on both."""
-        uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
-        self.poly(points, material, uvs, [normal] * 4, True)
-        self.poly(points[::-1], material, uvs[::-1], [normal] * 4, True)
-
-    def card(self, centre, facing, size, material="leaves", normal=None):
-        """A square with a cluster of leaves, turned at random around the direction it faces."""
-        f = V(facing).normalized()
-        a = f.orthogonal().normalized()
-        a = Matrix.Rotation(self.rng.uniform(0, math.tau), 3, f) @ a
-        b = f.cross(a)
-        h = size / 2
-        n = V(normal or f).normalized()
-        self.leaf([V(centre) - a * h - b * h, V(centre) + a * h - b * h, V(centre) + a * h + b * h, V(centre) - a * h + b * h], material, n)
-
-    def finish(self, name):
-        mesh = bpy.data.meshes.new(name)
-        mesh.from_pydata(self.verts, [], self.faces)
-        for n in self.names:
-            mesh.materials.append(material(n))
-        mesh.polygons.foreach_set("material_index", self.mats)
-        mesh.polygons.foreach_set("use_smooth", self.smooth)
-        layer = mesh.uv_layers.new(name="UVMap")
-        layer.data.foreach_set("uv", [c for f in self.uvs for uv in f for c in uv])
-        mesh.update()
-        mesh.normals_split_custom_set([tuple(n) for f in self.normals for n in f])
-        o = bpy.data.objects.new(name, mesh)
-        bpy.context.scene.collection.objects.link(o)
-        return o
-
-
-def box_uv(p, n):
-    a = max(range(3), key=lambda i: abs(n[i]))
-    return ((p.y, p.z), (p.x, p.z), (p.x, p.y))[a]
-
-
-def material(name):
-    m = bpy.data.materials.get(name)
-    if not m:
-        m = bpy.data.materials.new(name)
-        m.use_nodes = True
-        b = m.node_tree.nodes["Principled BSDF"]
-        c = COLOURS.get(name, (.5, .5, .5))
-        b.inputs["Base Color"].default_value = (*c, 1)
-        b.inputs["Roughness"].default_value = .4 if name in ("iron", "brass", "black") else .8
-        b.inputs["Metallic"].default_value = .6 if name in ("iron", "brass") else 0
-        m.diffuse_color = (*(SKETCH.get(name) or c), 1)
-        m.use_backface_culling = True
-    return m
-
-
-# Rough colours of textured materials, only for the preview.
-SKETCH = {"wood": (.42, .28, .16), "wood_dark": (.25, .20, .16), "stone": (.5, .48, .42), "hay": (.62, .5, .24), "metal_green": (.18, .25, .17), "bark": (.27, .22, .16),
-          "leaves": (.17, .28, .10), "grass": (.25, .35, .12), "roof_tiles": (.42, .18, .10), "slates": (.35, .33, .30), "lit_glass": (1, .75, .35), "plaster": (.6, .58, .52)}
-Z = V((0, 0, 1))
-turn = lambda degrees, axis="Z": Matrix.Rotation(math.radians(degrees), 3, axis)
+import os, sys
+import bpy
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+from kit import *
+import harbour
 
 
 # --- Props ---
@@ -645,6 +495,12 @@ def grass_tuft():
     return b
 
 
+def grass_clump():
+    b = Prop(34)
+    blades(b, 17, .20, .40)
+    return b
+
+
 def reeds():
     b = Prop(33)
     blades(b, 34, .35, 1.1)
@@ -654,46 +510,17 @@ def reeds():
 PROPS = {"crate_single": crate_single, "crate_stack": crate_stack, "crate_row": crate_row, "chest": chest, "stone_wall_5m": lambda: stone_wall(5.0), "stone_wall_6m": lambda: stone_wall(6.0),
          "hedge_10m": hedge, "ivy": ivy, "ladder": ladder, "haystack": haystack, "boat": boat, "radio": radio, "generator": generator, "antenna": antenna, "door": door,
          "window": window, "window_closed": window_closed, "lamp": lamp, "wall_lamp": wall_lamp, "documents": documents, "stairs": stairs, "farmhouse_eaves": eaves, "barn_roof": barn_roof, "chimney": chimney,
-         "tree_01": lambda: tree(41, 7.5, 2.9, .3), "tree_02": lambda: tree(42, 6.0, 2.4, -.4), "bush": bush, "grass_tuft": grass_tuft, "reeds": reeds}
+         "tree_01": lambda: tree(41, 7.5, 2.9, .3), "tree_02": lambda: tree(42, 6.0, 2.4, -.4), "bush": bush, "grass_tuft": grass_tuft, "grass_clump": grass_clump, "reeds": reeds}
 
 
-# Solid props: width, depth and height of the box that blocks walking and sight.
+# Solid props: the boxes that block walking and sight, as (width, depth, height, x, y, z, angle).
 SOLID = {"crate_single": (1.4, 1.4, 1.2), "crate_stack": (2, 2, 2), "crate_row": (3, 1.5, 2), "stone_wall_5m": (5, .4, 1.2), "stone_wall_6m": (6, .4, 1.2),
          "hedge_10m": (10, .8, 2), "boat": (1.6, 3.6, .8), "chimney": (.9, .9, 1.5)}
+SOLID = {name: [(*size, 0, 0, 0, 0)] for name, size in SOLID.items()} | harbour.SOLID
+PROPS |= harbour.PROPS
 
 
 # --- Leaves ---
-
-def stamp(image, x, y, length, width, angle, colour):
-    """Draws one leaf, over what is there already."""
-    size = image.shape[0]
-    reach = int(length) + 2
-    x0, x1, y0, y1 = max(int(x) - reach, 0), min(int(x) + reach, size), max(int(y) - reach, 0), min(int(y) + reach, size)
-    if x0 >= x1 or y0 >= y1:
-        return
-    gy, gx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
-    u = ((gx - x) * math.cos(angle) + (gy - y) * math.sin(angle)) / length
-    v = (-(gx - x) * math.sin(angle) + (gy - y) * math.cos(angle)) / width
-    shape = np.clip(1 - np.abs(2 * u - 1) ** 2.2, 0, 1) ** .8 * (u > 0) * (u < 1)
-    inside = np.abs(v) < shape
-    shade = .80 + .25 * v + .15 * u
-    shade = np.where(np.abs(v) < .08, shade * 1.35, shade)
-    part = image[y0:y1, x0:x1]
-    for c in range(3):
-        part[..., c] = np.where(inside, np.clip(colour[c] * shade, 0, 1), part[..., c])
-    part[..., 3] = np.where(inside, 1.0, part[..., 3])
-
-
-def save(image, name):
-    size = image.shape[0]
-    solid = image[..., 3] > 0
-    image[~solid, :3] = image[solid, :3].mean(axis=0)     # no dark edges when the picture is scaled down
-    picture = bpy.data.images.new(name, size, size, alpha=True)
-    picture.pixels.foreach_set(image.astype(np.float32).ravel())
-    picture.filepath_raw = os.path.join(TEXTURES, name + ".png")
-    picture.file_format = "PNG"
-    picture.save()
-
 
 def leaf_texture():
     rng = random.Random(5)
@@ -716,10 +543,12 @@ def preview(objects, path):
     shading.show_specular_highlight = False
     shading.background_type, shading.background_color = "VIEWPORT", (.55, .57, .6)
     scene.view_settings.view_transform = "Standard"
-    columns = 7
+    columns = min(7, len(objects))
     for i, o in enumerate(objects):
-        s = 1.7 / max(max(o.dimensions), .1)
-        c = sum((V(p) for p in o.bound_box), V()) / 8
+        corners = [p.matrix_basis @ V(q) for p in ([o] if o.data else o.children) for q in p.bound_box]
+        low, high = [V([f(q[k] for q in corners) for k in range(3)]) for f in (min, max)]
+        s = 1.7 / max(max(high - low), .1)
+        c = (low + high) / 2
         o.scale = (s, s, s)
         o.rotation_euler.z = math.radians(-35)
         o.location = V((i % columns * 2.1, 0, -(i // columns) * 2.1)) - o.rotation_euler.to_matrix() @ (c * s)
@@ -735,29 +564,57 @@ def preview(objects, path):
     bpy.ops.render.render(write_still=True)
 
 
+def export(name):
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), use_selection=True, export_format="GLB", export_yup=True, export_tangents=False)
+
+
 def main():
     arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(TEXTURES, exist_ok=True)
-    leaf_texture()
+    only = arguments[1:]
+    if not only:
+        leaf_texture()
+        harbour.spruce_texture()
+        harbour.camo_texture()
     objects = []
     for name, make in PROPS.items():
-        o = make().finish(name)
+        if only and name not in only:
+            continue
+        made = make()
         bpy.ops.object.select_all(action="DESELECT")
-        o.select_set(True)
-        if name in SOLID:
-            w, d, h = SOLID[name]
+        if isinstance(made, Prop):
+            o = made.finish(name)
+        else:      # a building: parts with a place and a direction, joined only for the preview
+            o = bpy.data.objects.new(name, None)
+            bpy.context.scene.collection.objects.link(o)
+            for part, prop, place, angle in made:
+                part = prop.finish(part)
+                part.location, part.rotation_euler.z, part.parent = place, math.radians(angle), o
+                part.select_set(not part.name.startswith("Roof"))
+        o.select_set(isinstance(made, Prop))
+        for i, (w, d, h, x, y, z, angle) in enumerate(SOLID.get(name, ())):
             block = Prop()
-            block.box("black", (0, 0, h / 2), (w, d, h))
-            block = block.finish(name + "-convcolonly")
+            block.box("black", (0, 0, 0), (w, d, h))
+            block = block.finish(f"{name}{i or ''}-convcolonly")
+            block.location, block.rotation_euler.z = (x, y, z + h / 2), math.radians(angle)
             block.select_set(True)
             block.hide_render = True
-        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), use_selection=True, export_format="GLB", export_yup=True, export_tangents=False)
+        export(name)
+        roof = [p for p in o.children if p.name.startswith("Roof")]
+        if roof:       # a storey of its own, so the game can lift it off
+            bpy.ops.object.select_all(action="DESELECT")
+            roof[0].select_set(True)
+            export(name + "_roof")
+            roof[0].name = name + "_top"     # the next building has a part called Roof as well
+        for part in o.children:
+            part.name = name + part.name
         objects.append(o)
-        print("built", name, len(o.data.polygons), "faces")
+        print("built", name, sum(len(p.data.polygons) for p in ([o] if o.data else o.children)), "faces")
     if arguments:
         preview(objects, os.path.join(arguments[0], "props.png"))
 
 
-main()
+if __name__ == "__main__":
+    main()

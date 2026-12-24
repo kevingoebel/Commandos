@@ -1,9 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://abilities/ability.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/climb.svg" id="icon"]
 
 [node name="Climb" type="Node"]
 script = ExtResource("1")
 id = &"climb"
-display_name = "Climb walls"
+display_name = "Climb"
+icon = ExtResource("icon")
+hint = "Climbs walls with ivy. Click the ivy, or a place behind it."
 navigation_layers = 4

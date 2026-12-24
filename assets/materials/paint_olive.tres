@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/weathered.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/noise.tres" id="2"]
+
+[resource]
+resource_name = "paint_olive"
+shader = ExtResource("1")
+shader_parameter/noise = ExtResource("2")
+shader_parameter/tint = Color(0.335, 0.345, 0.235, 1)
+shader_parameter/roughness = 0.62
+shader_parameter/streaks = 0.35
+shader_parameter/stains = 0.45
+shader_parameter/damp = 0.55
+shader_parameter/rust = 0.3
