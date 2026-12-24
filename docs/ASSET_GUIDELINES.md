@@ -33,7 +33,7 @@ blender -b --factory-startup -P art_source/characters/build.py
 blender -b --factory-startup -P art_source/props/build.py
 ```
 
-Each replaces its files in `assets/models/`. Add `-- <folder>` to also save a picture of everything it made in that folder, for a quick look. `props/kit.py` holds the shared building blocks, `props/harbour.py` the models for the harbour, `props/jungle.py` those for the jungle, and `props/build.py` everything else.
+Each replaces its files in `assets/models/`. Add `-- <folder>` to also save a picture of everything it made in that folder, for a quick look. `props/kit.py` holds the shared building blocks, `props/harbour.py` the models for the harbour, `props/jungle.py` those for the jungle, `props/items.py` the things people carry, and `props/build.py` everything else.
 
 The other scripts explain themselves at the top:
 

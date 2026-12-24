@@ -7,12 +7,16 @@ extends Interactable
 @onready var inventory: Inventory = $Inventory
 
 
+func _ready() -> void:
+	inventory.title = display_name
+
+
 func prompt(_operative: Operative) -> String:
 	return "Search %s" % display_name
 
 
 func interact(operative: Operative) -> void:
-	operative.searching = self
+	operative.searching = inventory
 
 
 func save_state() -> Dictionary:

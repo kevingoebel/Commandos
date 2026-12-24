@@ -39,6 +39,7 @@ func physics_update(delta: float) -> void:
 	if operative.water_here():
 		operative.states.change_to(operative.swim_state)
 		return
+	operative.update_search()
 	operative.update_interaction()
 	var direction := operative.path_direction()
 	# Using an object or following the path can start a climb.
@@ -49,7 +50,7 @@ func physics_update(delta: float) -> void:
 	if operative.carrying:
 		operative.carrying.global_transform = \
 				operative.global_transform.translated(Vector3.UP * CARRY_HEIGHT)
-	operative.face(direction, delta)
+	operative.face(-operative.peek_eye.basis.z if operative.peeking else direction, delta)
 	if direction:
 		_make_footsteps(delta)
 

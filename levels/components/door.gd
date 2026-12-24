@@ -58,6 +58,18 @@ func interact(operative: Operative) -> void:
 	set_open(not is_open)
 
 
+func look_prompt(_operative: Operative) -> String:
+	return "Look through"
+
+
+## Works for locked doors too, through the keyhole.
+func look(operative: Operative) -> void:
+	var ahead := global_basis.z
+	if ahead.dot(global_position - operative.global_position) < 0.0:
+		ahead = -ahead
+	operative.peek(global_position + ahead * 0.35, ahead)
+
+
 func _has_key(operative: Operative) -> bool:
 	return key != null and operative.inventory.has(key)
 

@@ -54,7 +54,7 @@ func test_stealing_the_codes_through_the_storeroom_window() -> void:
 	_operative.global_position = Vector3(7, 0, 0)
 	var crate: ItemContainer = _level.get_node("Navigation/House/GroundFloor/StoreroomCrate")
 	await _use(crate)
-	assert(_operative.searching == crate)
+	assert(_operative.searching == crate.inventory)
 	assert(crate.inventory.move_to(_operative.inventory, crate.inventory.items[0]))
 	assert(MissionManager.facts.has(&"codes_stolen"))
 
@@ -130,13 +130,13 @@ func test_the_briefing_offers_every_mission() -> void:
 
 
 func test_everything_that_changes_has_a_unique_save_id() -> void:
-	for path: String in [MISSION, "res://missions/mission_02.tres", "res://levels/test/stealth_mission.tres"]:
+	for path: String in [MISSION, "res://missions/mission_02.tres", "res://missions/mission_03.tres", "res://levels/test/stealth_mission.tres"]:
 		var level: Node = (load((load(path) as MissionData).level) as PackedScene).instantiate()
 		add_child(level)
 		var seen: Array[StringName] = []
 		for node: Node in level.find_children("*", "PhysicsBody3D", true, false):
 			if node is Actor or node is Interactable \
-					and not node is TraversalLink and not node is EnemyInteraction:
+					and not node is TraversalLink and not node is EnemyInteraction and not node is Exchange:
 				var id: StringName = node.get("save_id")
 				assert(id and not seen.has(id), "%s: %s" % [path, node.name])
 				seen.append(id)

@@ -49,6 +49,15 @@ func interact(operative: Operative) -> void:
 	operative.traverse(self, ends[0], ends[1])
 
 
+func look_prompt(operative: Operative) -> String:
+	return "Look through" if operative.can_use_route(_link().navigation_layers) else ""
+
+
+func look(operative: Operative) -> void:
+	var ends := _ends_from(operative.global_position)
+	operative.peek(ends[1], ends[1] - ends[0])
+
+
 ## Both ends in world space, closest first.
 func _ends_from(from: Vector3) -> Array[Vector3]:
 	var near := to_global(near_end)

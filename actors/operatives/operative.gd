@@ -5,6 +5,7 @@ extends Actor
 
 signal stance_changed
 signal searching_changed
+signal peeking_changed
 ## A short message for the player, such as "The door is locked."
 signal notice(text: String)
 
@@ -16,6 +17,10 @@ const WORLD_LAYER := 1
 const WALKING_LAYERS := 0b11
 const SWIM_LAYER := 0b10000
 const CARRYING_SPEED_FACTOR := 0.7
+const PEEKING_HEIGHT := 1.5
+const THROWING_DISTANCE := 10.0
+## The owner of what is being searched may walk away, or be carried off.
+const SEARCHING_DISTANCE := 3.5
 const RUSTLE: AudioStream = preload("res://assets/audio/rustle.tres")
 
 const TEAM := &"operatives"
@@ -35,13 +40,24 @@ var crouching := false:
 
 var running := false
 
-## The container being searched. Moving away ends the search.
-var searching: ItemContainer:
+## What is being searched: a container, a body or the backpack of a colleague. Moving away ends it.
+var searching: Inventory:
 	set(value):
 		if searching == value:
 			return
 		searching = value
 		searching_changed.emit()
+
+## True while looking through an opening. Moving away ends it.
+var peeking := false:
+	set(value):
+		if peeking == value:
+			return
+		peeking = value
+		peeking_changed.emit()
+
+## Where the eyes are while peeking, on the other side of the opening. -Z is straight ahead.
+var peek_eye: Transform3D
 
 var save_id: StringName:
 	get:
@@ -55,6 +71,7 @@ var carrying: Enemy
 
 var _target: Interactable
 var _target_point := Vector3.ZERO
+var _looks_at_target := false
 var _visible_height := STANDING_HEIGHT
 var _navigation_layers := 0
 
@@ -64,6 +81,8 @@ var _navigation_layers := 0
 @onready var traverse_state: TraverseState = $StateMachine/Traverse
 @onready var swim_state: SwimState = $StateMachine/Swim
 @onready var attack_state: AttackState = $StateMachine/Attack
+@onready var work_state: WorkState = $StateMachine/Work
+@onready var exchange: Exchange = $Exchange
 @onready var dead_state: DeadState = $StateMachine/Dead
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 @onready var _selection_ring: Node3D = $SelectionRing
@@ -73,6 +92,8 @@ func _ready() -> void:
 	super()
 	model.show_model(data.model)
 	inventory.capacity = data.inventory_slots
+	inventory.title = data.display_name
+	inventory.items.assign(data.items)
 	for scene: PackedScene in data.abilities:
 		var ability: Ability = scene.instantiate()
 		abilities.add_child(ability)
@@ -98,7 +119,47 @@ func order_interact(target: Interactable, run := false) -> void:
 		return
 	_target = target
 	_target_point = target.focus_point(self)
+	_looks_at_target = false
 	_move_to(_target_point, run)
+
+
+## Goes to the object and looks at it, without using it.
+func order_look(target: Interactable, run := false) -> void:
+	order_interact(target, run)
+	_looks_at_target = true
+
+
+## Looks from a place on the far side of an opening.
+func peek(floor_point: Vector3, ahead: Vector3) -> void:
+	ahead.y = 0.0
+	peek_eye = Transform3D(Basis.looking_at(ahead), floor_point + Vector3.UP * PEEKING_HEIGHT)
+	peeking = true
+
+
+## Uses something from the backpack to feel better.
+func use_remedy(item: ItemData) -> void:
+	if health.current >= health.maximum:
+		notice.emit("I'm not hurt.")
+	elif inventory.remove(item):
+		health.heal(item.heals)
+		Sound.play(self, RUSTLE, 15.0)
+
+
+## Throws something from the backpack. It lies there until someone takes it.
+func throw(item: ItemData, place: Vector3) -> void:
+	var hand := head_position()
+	var query := PhysicsRayQueryParameters3D.create(hand, place + Vector3.UP * 0.2, WORLD_LAYER)
+	if states.current != ground_state or carrying:
+		notice.emit("I can't throw anything now.")
+	elif hand.distance_to(place) > THROWING_DISTANCE:
+		notice.emit("That is too far away.")
+	elif not get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+		notice.emit("There is something in the way.")
+	elif inventory.remove(item):
+		_move_to(global_position, false)
+		work_state.start(&"throw", 0.6)
+		face_at_once(place)
+		Pickup.drop(get_parent(), item, place).fly_from(hand)
 
 
 func toggle_crouch() -> void:
@@ -165,7 +226,7 @@ func traverse(link: TraversalLink, entry: Vector3, exit_point: Vector3) -> void:
 ## True when there is nothing left to do.
 func is_idle() -> bool:
 	# Asking the agent while climbing would make it plan a route from the middle of the wall.
-	return states.current != traverse_state and states.current != attack_state \
+	return states.current not in [traverse_state, attack_state, work_state] \
 			and _target == null and _agent.is_navigation_finished()
 
 
@@ -271,15 +332,27 @@ func update_interaction() -> void:
 	if not is_instance_valid(_target):
 		_target = null
 		return
-	if _target is EnemyInteraction:
+	if _target is EnemyInteraction or _target is Exchange:
 		_follow_target()
 	if _can_reach(_target):
 		var target := _target
 		order_move(global_position, running)
-		target.interact(self)
+		if _looks_at_target:
+			target.look(self)
+		else:
+			target.interact(self)
 	elif _agent.is_navigation_finished():
 		_target = null
 		notice.emit("I can't reach that.")
+
+
+func update_search() -> void:
+	if searching and (searching.get_parent() as Node3D).global_position.distance_to(global_position) > SEARCHING_DISTANCE:
+		searching = null
+
+
+func face_at_once(point: Vector3) -> void:
+	rotation.y = atan2(point.x - global_position.x, point.z - global_position.z)
 
 
 func _follow_target() -> void:
@@ -302,8 +375,9 @@ func _move_to(destination: Vector3, run: bool) -> void:
 	if is_down():
 		return
 	searching = null
+	peeking = false
 	run = run and not carrying
-	if states.current == attack_state and attack_state.can_be_interrupted():
+	if states.current == work_state or states.current == attack_state and attack_state.can_be_interrupted():
 		states.change_to(ground_state)
 	if run:
 		crouching = false
@@ -329,6 +403,7 @@ func _on_went_down() -> void:
 		water.set_wanted("%s goal" % data.id, false)
 	_target = null
 	searching = null
+	peeking = false
 	states.change_to(dead_state)
 
 

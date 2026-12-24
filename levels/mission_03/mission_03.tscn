@@ -84,6 +84,10 @@
 [ext_resource type="Script" path="res://inventory/item_data.gd" id="e82"]
 
 [ext_resource type="Material" path="res://assets/materials/jungle_water.tres" id="river"]
+[ext_resource type="Resource" path="res://inventory/items/cigarettes.tres" id="cigarettes"]
+[ext_resource type="Resource" path="res://inventory/items/first_aid_kit.tres" id="first_aid_kit"]
+[ext_resource type="Resource" path="res://inventory/items/food_tin.tres" id="food_tin"]
+[ext_resource type="Resource" path="res://inventory/items/wine.tres" id="wine"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.45, 0.52, 0.46, 1)
@@ -505,7 +509,7 @@ save_id = &"key_chest"
 display_name = "chest"
 
 [node name="Inventory" parent="Navigation/KeyChest" index="1"]
-items = Array[ExtResource("e82")]([ExtResource("e30")])
+items = Array[ExtResource("e82")]([ExtResource("e30"), ExtResource("first_aid_kit"), ExtResource("wine")])
 
 [node name="CrateSingle7" parent="Navigation" instance=ExtResource("e26")]
 position = Vector3(-11.5, 1.6, -12)
@@ -4527,6 +4531,7 @@ save_id = &"camp_cage"
 data = ExtResource("e77")
 
 [node name="HutGuard" parent="Enemies" instance=ExtResource("e80")]
+leaves_post = false
 position = Vector3(-6.35, 1.6, -13.6)
 rotation_degrees = Vector3(0, 80, 0)
 save_id = &"camp_hut"
@@ -4589,6 +4594,7 @@ position = Vector3(3.2, 0, -3.4)
 script = ExtResource("e79")
 
 [node name="YardGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e80")]
+carries = Array[ExtResource("e82")]([ExtResource("cigarettes")])
 position = Vector3(-1.4, 0, -5.6)
 rotation_degrees = Vector3(0, 60, 0)
 save_id = &"camp_yard"
@@ -4629,6 +4635,7 @@ position = Vector3(4.4, 0, -18.6)
 script = ExtResource("e79")
 
 [node name="RoadGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e80")]
+carries = Array[ExtResource("e82")]([ExtResource("wine")])
 position = Vector3(-1.2, 0, -12.2)
 rotation_degrees = Vector3(0, -60, 0)
 save_id = &"camp_road"
@@ -4636,12 +4643,14 @@ route = NodePath("../../Routes/Road")
 data = ExtResource("e77")
 
 [node name="RadioOperatorGuard" parent="Enemies" instance=ExtResource("e80")]
+leaves_post = false
 position = Vector3(13, 0, -26.1)
 rotation_degrees = Vector3(0, 178, 0)
 save_id = &"camp_radio_operator"
 data = ExtResource("e77")
 
 [node name="FireEastGuard" parent="Enemies" instance=ExtResource("e80")]
+carries = Array[ExtResource("e82")]([ExtResource("food_tin")])
 position = Vector3(12.85, 0, -16.4)
 rotation_degrees = Vector3(0, -90, 0)
 save_id = &"camp_fire_east"
@@ -4679,6 +4688,7 @@ route = NodePath("../../Routes/Bridge")
 data = ExtResource("e77")
 
 [node name="MachineGunGuard" parent="Enemies" instance=ExtResource("e80")]
+leaves_post = false
 position = Vector3(13.6, 0, -6.4)
 rotation_degrees = Vector3(0, 88, 0)
 save_id = &"camp_machine_gun"
@@ -4719,6 +4729,7 @@ script = ExtResource("e79")
 wait_seconds = 3
 
 [node name="WestGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e80")]
+carries = Array[ExtResource("e82")]([ExtResource("food_tin")])
 position = Vector3(-37, 0, -5)
 rotation_degrees = Vector3(0, -100, 0)
 save_id = &"camp_west"

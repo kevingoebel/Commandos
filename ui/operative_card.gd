@@ -4,6 +4,8 @@ extends Button
 
 const DIMMED := Color(1, 1, 1, 0.22)
 const DEAD := Color(0.35, 0.3, 0.3)
+## More would make the card wider. The backpack shows them all.
+const SHOWN_ITEMS := 3
 
 var operative: Operative
 
@@ -34,7 +36,7 @@ func _refresh() -> void:
 	for icon: Node in %Items.get_children():
 		icon.queue_free()
 	_add_icon(operative.data.emblem)
-	for item: ItemData in operative.inventory.items:
+	for item: ItemData in operative.inventory.items.slice(0, SHOWN_ITEMS):
 		_add_icon(item.icon)
 
 

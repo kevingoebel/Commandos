@@ -112,6 +112,23 @@ func test_unusable_files_are_ignored() -> void:
 	assert(SaveGame.read().is_empty(), "No file")
 
 
+func test_loot_and_tied_guards_come_back() -> void:
+	await _start()
+	var wine: ItemData = load("res://inventory/items/wine.tres")
+	Pickup.drop(_level, wine, Vector3(12, 0, -14))
+	var guard := _guard("RiverGuard")
+	guard.health.take_damage(1000.0, Vector3.ZERO, false)
+	guard.tied = true
+	guard.inventory.add(wine)
+
+	await _save_and_load()
+	var dropped := get_tree().get_nodes_in_group(Pickup.DROPPED)
+	assert(dropped.size() == 1 and (dropped[0] as Pickup).item == wine)
+	assert((dropped[0] as Pickup).global_position.distance_to(Vector3(12, 0, -14)) < 0.1)
+	guard = _guard("RiverGuard")
+	assert(guard.tied and guard.is_down() and guard.inventory.has(wine))
+
+
 func _save_and_load() -> void:
 	_main.call("quicksave")
 	var state := SaveGame.read()

@@ -3,13 +3,25 @@ extends Interactable
 ## What operatives can do with a guard. It depends on their abilities, and on whether the guard
 ## is down.
 
+const TYING_SECONDS := 1.5
+
 @onready var enemy: Enemy = owner
 
 
 func prompt(operative: Operative) -> String:
+	if _can_be_tied():
+		return "Tie up"
 	if enemy.is_down():
 		return "Take uniform" if _wants_uniform(operative) else "Pick up body"
 	return "Talk to guard" if _prefers_talking(operative) else "Attack"
+
+
+func look_prompt(_operative: Operative) -> String:
+	return "Search body" if enemy.is_down() else ""
+
+
+func look(operative: Operative) -> void:
+	operative.searching = enemy.inventory
 
 
 func focus_point(_operative: Operative) -> Vector3:
@@ -34,8 +46,18 @@ func interact(operative: Operative) -> void:
 		operative.notice.emit("I can't fight him.")
 
 
+func _can_be_tied() -> bool:
+	return enemy.health.condition == Health.Condition.UNCONSCIOUS and not enemy.tied
+
+
 func _handle_body(operative: Operative) -> void:
-	if _wants_uniform(operative):
+	if _can_be_tied():
+		# The guard may wake up first, or be found.
+		operative.work_state.start(&"crouch_idle", TYING_SECONDS, func() -> void:
+			if _can_be_tied():
+				enemy.tied = true
+				Sound.play(enemy, Operative.RUSTLE, 15.0))
+	elif _wants_uniform(operative):
 		if enemy.uniform_taken:
 			operative.notice.emit("Someone has already taken his uniform.")
 		else:

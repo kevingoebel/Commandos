@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stealth/watch_marker.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/views.svg" id="eye"]
+
+[sub_resource type="StandardMaterial3D" id="ring_material"]
+resource_local_to_scene = true
+shading_mode = 0
+
+[sub_resource type="TorusMesh" id="ring"]
+inner_radius = 0.34
+outer_radius = 0.42
+
+[node name="WatchMarker" type="Node3D"]
+visible = false
+script = ExtResource("1")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.05, 0)
+cast_shadow = 0
+material_override = SubResource("ring_material")
+mesh = SubResource("ring")
+
+[node name="Eye" type="Sprite3D" parent="."]
+position = Vector3(0, 1.1, 0)
+pixel_size = 0.0085
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("eye")

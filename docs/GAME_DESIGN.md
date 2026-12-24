@@ -1,6 +1,6 @@
 # Game design
 
-This document describes the intended game. The [roadmap](DEVELOPMENT_ROADMAP.md) shows what exists today.
+This document describes the intended game. The [roadmap](DEVELOPMENT_ROADMAP.md) shows what exists today, and the [reference analysis](REFERENCE_ANALYSIS.md) compares it with Commandos 2.
 
 ## Vision
 
@@ -21,11 +21,13 @@ Every action also has a button on the screen, which shows its key.
 
 | Input | Use |
 |---|---|
-| Click | Walk to a point, use an object, attack or talk to a guard, pick up a body or take its uniform, or select an operative |
+| Click | Walk to a point, use an object, attack or talk to a guard, tie up or pick up a body, take a uniform, or select an operative |
 | Double-click | Run. A crouching operative stands up first |
+| Right-click, or R and then a click | [Look](#looking): through an opening, into a backpack, or who watches a place. Also stops looking, and cancels a throw |
+| Tab | Mark everything usable and all guards |
 | C | Crouch or stand |
 | 1 to 6 | Select an operative |
-| I | Open or close the backpack |
+| I | Open or close the backpack. Click an item to use or throw it |
 | T | Whistle (Green Beret) |
 | G | Put down the body being carried |
 | Esc | Pause menu |
@@ -42,11 +44,11 @@ All of these can be changed in the Input Map in the project settings.
 
 The game will have six operatives. Several can be in a level at once, and unselected ones stay in the world and remain vulnerable.
 
-Everyone can walk, run, crouch, use objects, climb ladders and climb through windows.
+Everyone can walk, run, crouch, look through openings, use objects and items, throw lures, tie up and search guards, swap items, climb ladders and climb through windows.
 
 **Green Beret (first operative):** climbing walls, swimming, whistling to distract guards, melee combat, stealth takedowns, and carrying and hiding bodies.
 
-**Spy (second operative, proposal):** disguise and distraction. Treads softly, but cannot fight, carry bodies, climb walls or swim.
+**Spy (second operative, proposal):** disguise and distraction. Treads softly, but cannot fight, carry bodies, climb walls or swim. Starts with a packet of cigarettes.
 
 - **Disguise:** the Spy takes the uniform of a guard who is dead or unconscious, so someone else must deal with that guard first. Each guard has one uniform.
 - A uniform fools guards while the Spy stands or walks. Crouching, running and climbing give the Spy away.
@@ -67,6 +69,32 @@ The other four are still to be designed.
 - Each operative has a limited number of inventory slots. The Green Beret has eight.
 - The game does not pause while the inventory is open.
 
+## Looking
+
+Looking is never noticed, and the game goes on meanwhile.
+
+| Look at | Result |
+|---|---|
+| A door, window, ladder or climbable wall | The operative walks there and looks to the other side. A picture shows the view, and the mouse turns it. Locked doors have a keyhole. Moving away or a right-click ends it |
+| A guard who is down | Shows what he carries |
+| Another operative | Opens both backpacks, to swap items |
+| A guard on duty | Says what kind of guard he is, which weapon he has, and whether something tempting would lure him away |
+| Anything else | Leaves a mark on the ground that shows who sees that place, and their cones. Red: they see everyone. Yellow: only those who stand. Green: nobody. A second look removes it |
+
+## Items
+
+| Item | Use |
+|---|---|
+| Cigarettes | Thrown. A guard who sees them fetches them and smokes for 14 seconds, half as watchful as usual. They can be taken back from his pockets |
+| Wine | Thrown. A guard who sees it drinks it and falls asleep, like an unconscious guard |
+| First-aid kit | Heals all wounds |
+| Tinned food | Gives back 40 health |
+| Keys and papers | Open locks, or are the goal of a mission |
+
+- Things can be thrown up to 10 m, where nothing is in the way. Operatives can pick them up again.
+- Only one guard goes for each lure. Lookouts and guards of important posts stay where they are, as do guards who are searching.
+- Some guards carry items, and chests hold them.
+
 ## Getting around
 
 | Route | Who |
@@ -86,7 +114,7 @@ The other four are still to be designed.
 
 ## Buildings
 
-A building opens up when the selected operative goes inside: higher storeys and the walls facing the camera disappear. From outside it stays closed, so the player must go in or look through an opening to know what is there.
+A building opens up when the selected operative goes inside: higher storeys and the walls facing the camera disappear. From outside it stays closed, so the player must go in or look through an opening to know what is there. The map and the marks do not show guards inside closed buildings either. Looking up or down a ladder inside a building opens that storey.
 
 ## Stealth
 
@@ -120,6 +148,7 @@ The Japanese guards in Burma have a grunt, a shout, a yell and a whistle instead
 | Combat | Aims, chases and shoots. Raises the alarm after 4 seconds |
 | Search | Checks around the last known position |
 | Talking | Looks at an operative in uniform. Shows "..." |
+| Lured | Fetches cigarettes or wine and enjoys them. Shows "..." |
 | Return to patrol | Walks back to the route |
 | Held | In the grip of an operative. Notices nothing |
 | Down | Unconscious or dead |
@@ -132,6 +161,7 @@ Being seen should be dangerous but survivable. Silence is the stronger weapon.
 - **Fist fight:** attacking a guard who does see the operative takes three punches and knocks him out. It makes some noise, and a new order ends it.
 - **Guards shoot** at up to 9 m, every 1.2 seconds, for 20 of the operative's 100 health. They only fire at what they can see, so cover stops shots. Other guards hear the shots.
 - **Unconscious guards** wake after 60 seconds, or 4 seconds after another guard finds them. They then search for the attacker.
+- **Tying up** takes 1.5 seconds. A tied guard stays down until another guard finds him. An unconscious guard must be tied before he can be carried or his uniform taken.
 - **Bodies** are noticed only in the near part of a cone. Carrying one is slow, and rules out running, crouching, climbing and swimming.
 - **Hiding places** such as haystacks hold two bodies. Guards never find them, and unconscious guards do not wake up there.
 - **Alarm:** raised by a guard who finds a dead body, or who has been fighting for 4 seconds. Every guard comes to search, and recognises operatives twice as fast. It ends after 30 seconds without fighting.
@@ -228,9 +258,10 @@ The reference for the look is a harbour under an overcast sky: muddy cobbles wit
 
 | Part of the screen | Contents |
 |---|---|
-| Bottom left | A card for each operative: portrait, health, stance and items. The selected one has a green frame. Above them, name and stance; next to them, buttons for the menu, all cones and the camera |
-| Bottom right | Buttons for crouch, stand, backpack and the abilities of the selected operative. An ability without a key explains how it is used |
-| Top right | The map, which turns with the camera: operatives green, guards red, the view as an outline. A click moves the camera there. Below it, the mission time and the objectives |
+| Bottom left | A card for each operative: portrait, health, stance and items. The selected one has a green frame. Above them, name and stance; next to them, buttons for the menu, all cones, marking everything usable and the camera |
+| Top left | What the operative sees through an opening |
+| Bottom right | Buttons for crouch, stand, look, backpack and the abilities of the selected operative. An ability without a key explains how it is used |
+| Top right | The map, which turns with the camera: operatives green, guards red unless they are inside a closed building, the view as an outline. A click moves the camera there. Below it, the mission time and the objectives |
 | Top | Messages, and "ALARM" while there is one |
 
 The pause menu lists the controls. The volume is set in the briefing and the pause menu, and remembered.
@@ -238,7 +269,8 @@ The pause menu lists the controls. The volume is set in the briefing and the pau
 ## Open questions
 
 - Is the Spy right as the second operative?
-- Who are the other four operatives?
+- Who are the other four operatives? A proposal: a diver, an explosives expert, a sniper and a driver.
+- Should everyone be able to swim and to carry bodies, as in Commandos 2? For now both are skills of the Green Beret.
 - Are the three proposed missions right?
 - Should a mission fail when the person to rescue dies? For now it does.
 - What happens when one operative dies: does the mission fail, or continue without them? For now it continues.

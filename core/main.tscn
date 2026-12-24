@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="4"]
 [ext_resource type="Script" path="res://camera/building_view.gd" id="5"]
 [ext_resource type="PackedScene" path="res://ui/mission_menu.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://stealth/watch_marker.tscn" id="7"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -19,6 +20,8 @@ script = ExtResource("2")
 [node name="PlayerController" type="Node" parent="." node_paths=PackedStringArray("camera")]
 script = ExtResource("3")
 camera = NodePath("../TacticalCamera")
+
+[node name="WatchMarker" parent="PlayerController" instance=ExtResource("7")]
 
 [node name="BuildingView" type="Node" parent="." node_paths=PackedStringArray("camera", "player_controller")]
 script = ExtResource("5")

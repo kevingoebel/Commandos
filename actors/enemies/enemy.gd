@@ -13,6 +13,10 @@ const UNDERWEAR := Color(0.85, 0.83, 0.78)
 @export var save_id: StringName
 ## Sits at its post, with something to sit on half a metre behind it. Only for guards without a route.
 @export var sits := false
+## What is in its pockets.
+@export var carries: Array[ItemData] = []
+## Whether something tempting can lure it away.
+@export var leaves_post := true
 ## How far below its feet lies the ground this guard watches, for posts on a tower or a roof.
 @export var lookout_height := 0.0
 
@@ -25,6 +29,8 @@ var hidden_away := false
 ## True once another guard has seen this one lying down.
 var discovered := false
 var uniform_taken := false
+## Tied up, so it stays down until another guard comes.
+var tied := false
 
 var _destination := Vector3.INF
 var _until_step := 0.0
@@ -42,8 +48,10 @@ var _until_step := 0.0
 @onready var search_state: EnemyState = $StateMachine/Search
 @onready var return_state: EnemyState = $StateMachine/Return
 @onready var talking_state: TalkingState = $StateMachine/Talking
+@onready var lured_state: LuredState = $StateMachine/Lured
 @onready var held_state: EnemyState = $StateMachine/Held
 @onready var down_state: DownState = $StateMachine/Down
+@onready var inventory: Inventory = $Inventory
 @onready var interaction: EnemyInteraction = $Model/Interaction
 @onready var _indicator: Label3D = $Indicator
 @onready var _sign: Sprite3D = $Indicator/Sign
@@ -56,6 +64,9 @@ func _ready() -> void:
 	perception.data = data
 	perception.heard_noise.connect(_on_heard_noise)
 	perception.saw_body.connect(_on_saw_body)
+	perception.saw_lure.connect(_on_saw_lure)
+	inventory.title = data.display_name
+	inventory.items.assign(carries)
 	health.hurt.connect(_on_hurt)
 	health.went_down.connect(func() -> void: states.change_to(down_state))
 	states.changed.connect(_on_state_changed)
@@ -130,6 +141,17 @@ func talk_to(operative: Operative) -> void:
 	states.change_to(talking_state)
 
 
+## What a good look at the guard tells.
+func description() -> String:
+	return "%s with a %s. %s" % [data.display_name, data.weapon.display_name.to_lower(),
+			"Might leave the post for something tempting." if can_be_lured() else "Will not leave the post."]
+
+
+## Nobody climbs down from a tower for a cigarette.
+func can_be_lured() -> bool:
+	return leaves_post and lookout_height == 0.0
+
+
 func lose_uniform() -> void:
 	uniform_taken = true
 	model.recolour_clothes(UNDERWEAR)
@@ -180,6 +202,8 @@ func save_state() -> Dictionary:
 		"wakes_in": down_state.wakes_in,
 		"discovered": discovered,
 		"uniform_taken": uniform_taken,
+		"tied": tied,
+		"items": inventory.save_state(),
 		"found_body": body.save_id if body else &"",
 	}
 
@@ -193,6 +217,8 @@ func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
 	discovered = state["discovered"]
 	if state["uniform_taken"]:
 		lose_uniform()
+	tied = state["tied"]
+	inventory.load_state(state["items"])
 	alert_state.found_body = nodes.get(state["found_body"])
 	health.restore(state["health"], state["condition"])
 	if is_down():
@@ -215,6 +241,13 @@ func _on_saw_body(body: Enemy) -> void:
 	point_of_interest = body.global_position
 	alert_state.found_body = body
 	states.change_to(alert_state)
+
+
+func _on_saw_lure(lure: Pickup) -> void:
+	if can_be_lured() and states.current in [idle_state, patrol_state, return_state]:
+		lure.wanted_by = self
+		lured_state.lure = lure
+		states.change_to(lured_state)
 
 
 func _on_hurt(from: Vector3) -> void:

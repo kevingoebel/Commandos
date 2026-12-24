@@ -10,6 +10,8 @@ extends Resource
 ## Stands for what this operative is best at.
 @export var emblem: Texture2D
 
+## What they carry at the start of a mission.
+@export var items: Array[ItemData] = []
 ## Becomes true when they die. For people a mission must keep alive.
 @export var death_fact: StringName
 

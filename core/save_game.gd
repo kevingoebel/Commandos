@@ -5,7 +5,7 @@ extends RefCounted
 ## Every node with a save_id looks after its own state, in save_state() and load_state().
 
 ## Raise this when old files can no longer be read.
-const VERSION := 2
+const VERSION := 3
 
 ## Tests use a file of their own, so they never touch the player's.
 static var path := "user://quicksave.save"
@@ -33,6 +33,8 @@ static func capture(level: Node, selected: Operative) -> Dictionary:
 		"seconds": MissionManager.seconds,
 		"selected": selected.save_id,
 		"objects": objects,
+		"dropped": level.get_tree().get_nodes_in_group(Pickup.DROPPED).map(
+				func(pickup: Pickup) -> Array: return [pickup.item.resource_path, pickup.global_position]),
 	}
 
 
@@ -54,6 +56,8 @@ static func restore(level: Node, state: Dictionary) -> Operative:
 		elif nodes[id] is Pickup:
 			# Someone had already taken it.
 			nodes[id].queue_free()
+	for dropped: Array in state["dropped"]:
+		Pickup.drop(level, load(dropped[0]) as ItemData, dropped[1])
 	Sound.muted = false
 	return nodes.get(state["selected"])
 

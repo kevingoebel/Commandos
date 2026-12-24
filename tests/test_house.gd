@@ -147,7 +147,7 @@ func test_save_ids_are_unique() -> void:
 	await _load_main()
 	var seen: Array[StringName] = []
 	for node: Node in _main.get_node("World").find_children("*", "StaticBody3D", true, false):
-		if node is Interactable and not node is TraversalLink:
+		if node is Interactable and not node is TraversalLink and not node is Exchange:
 			var id := (node as Interactable).save_id
 			assert(id != &"" and not seen.has(id), str(node.name))
 			seen.append(id)

@@ -8,6 +8,10 @@ extends TraversalLink
 @export var section: PackedScene
 
 
+func look_prompt(operative: Operative) -> String:
+	return "Look beyond" if super(operative) else ""
+
+
 func _update() -> void:
 	super()
 	if not is_node_ready():

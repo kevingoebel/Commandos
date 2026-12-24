@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://actors/operatives/states/dead_state.gd" id="8"]
 [ext_resource type="Script" path="res://actors/shared/health.gd" id="9"]
 [ext_resource type="Script" path="res://actors/shared/character_model.gd" id="model"]
+[ext_resource type="Script" path="res://actors/operatives/states/work_state.gd" id="work"]
+[ext_resource type="Script" path="res://actors/operatives/exchange.gd" id="exchange"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 resource_local_to_scene = true
@@ -61,6 +63,9 @@ script = ExtResource("6")
 [node name="Attack" type="Node" parent="StateMachine"]
 script = ExtResource("7")
 
+[node name="Work" type="Node" parent="StateMachine"]
+script = ExtResource("work")
+
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("8")
 
@@ -69,6 +74,12 @@ script = ExtResource("9")
 
 [node name="Model" type="Node3D" parent="."]
 script = ExtResource("model")
+
+[node name="Exchange" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("exchange")
+focus_height = 1.0
 
 [node name="SelectionRing" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

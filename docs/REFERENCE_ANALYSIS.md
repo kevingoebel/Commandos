@@ -1,0 +1,77 @@
+# Reference analysis: Commandos 2
+
+What Commandos 2: Men of Courage lets the player do, and what this game does with it. The aim is the same depth, not a copy: names, characters, missions and art are our own.
+
+The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.com/steam/apps/6830/manuals/Commandos2%20PC%20Manual.pdf). The rules of this game are in the [game design](GAME_DESIGN.md).
+
+**Status:** *Yes* is in the game. *Partly* is in the game in a simpler form. *Phase 13* needs one of the four operatives still to be designed. *Open* is not planned yet.
+
+## What makes it work
+
+1. **Information costs a look, not a life.** The player can look into a room before entering, ask who sees a spot, and mark everything usable. Failure then feels like the player's mistake.
+2. **Guards are people with habits.** They like cigarettes, fall for noises and wake each other. That gives several quiet ways past every post.
+3. **Everything lies somewhere.** Guards and cupboards hold the items that solve the next problem, so searching pays off.
+4. **Everyone shares the basics, and specialists open extra routes.** Losing or lacking a specialist changes the plan but does not end it.
+
+## Seeing and knowing
+
+| Mechanic | In Commandos 2 | Here | Status |
+|---|---|---|---|
+| Looking through openings | A small picture shows what is behind a door, window, trap door or ladder. The mouse turns it | The same, from inside and outside. Also over the edge of a climbable wall | Yes |
+| Who sees this place? | A mark on the ground shows every guard who can see it | The same, and its colour tells whether crouching helps | Yes |
+| View of a guard | The player picks a guard to see his view | The view of the guard under the mouse, or of the nearest. V shows all | Yes |
+| Marking usable things and guards | One key for things, one for guards | One key for both | Yes |
+| Information about a guard | Binoculars show weapon, health and whether he leaves his post | Looking at a guard shows his weapon and whether he can be lured away, without an item | Yes |
+| Looking into buildings from afar | With binoculars | Only up close | Open |
+| Several views at once | Split screen, and a camera that follows someone | One view. F finds the operative | Open |
+
+## Moving
+
+| Mechanic | In Commandos 2 | Here | Status |
+|---|---|---|---|
+| Staying low | Crawling: unseen in the far part of a view, and nearly silent | Crouching does this | Yes |
+| Swimming | Everyone | Operatives with the skill | Partly |
+| Diving | Everyone, with limited air. The diver stays down | | Phase 13 |
+| Climbing walls | One specialist | Operatives with the skill | Yes |
+| Poles and wires | Three specialists, with limited stamina | | Phase 13 |
+| Jumping out of windows | One specialist, with injuries | Everyone climbs through, slowly | Open |
+| Keeping close to walls | Not seen in the far part of a view | | Open |
+| Locked doors | Keys, lock picks, explosives or brute force | Keys, and brute force on weak locks | Partly |
+| Fences | Cut with wire cutters, some under current | | Phase 13 |
+
+## Dealing with guards
+
+| Mechanic | In Commandos 2 | Here | Status |
+|---|---|---|---|
+| Knocking out and tying up | Tied guards stay down until another guard frees them | The same | Yes |
+| Searching bodies | Weapons, ammunition, uniforms and keys | Items. The uniform is taken with a click | Yes |
+| Carrying and hiding bodies | Everyone can carry | Operatives with the skill | Partly |
+| Cigarettes | A guard who sees the packet fetches it and smokes | The same | Yes |
+| Wine | Makes a guard sleep for a while, or for good with sleeping pills | Makes him sleep. No pills | Partly |
+| Noises | Whistle, noise maker, trained animals | Whistle | Partly |
+| Disguise | Uniforms of three ranks. Higher ranks fool more guards | One kind of uniform | Partly |
+| Giving orders to guards | The spy tells them where to look or go | The Spy holds a guard's attention | Partly |
+| Guns, grenades, traps, poison, sniper rifle | Many, with limited ammunition | Knife and fists | Phase 13 |
+
+## Guards
+
+| Mechanic | In Commandos 2 | Here | Status |
+|---|---|---|---|
+| Two parts of the view | Near: everyone. Far: only those who stand | The same | Yes |
+| Alarm and searching | Guards search, then calm down slowly | The same | Yes |
+| Guards who never leave their post | Yes | Yes, chosen for each guard | Yes |
+| Lookouts and machine guns | Yes, and the player can take over a gun | Lookouts only | Partly |
+| Patrols in formation | Led by an officer. Some take prisoners | Single guards on routes | Open |
+| Snipers, dogs, grenades | Yes | | Open |
+| Footprints | Guards follow them in snow and sand | | Open |
+
+## Things
+
+| Mechanic | In Commandos 2 | Here | Status |
+|---|---|---|---|
+| Backpack | Limited space | Limited to eight items | Yes |
+| Swapping items between operatives | Yes | Yes | Yes |
+| First-aid kits and food | Give back health | The same | Yes |
+| Leaving things on the ground | Yes | By throwing cigarettes and wine | Partly |
+| Combining items | Such as pills and wine | | Open |
+| Switches, vehicles, boats, explosives | Yes | Sabotage points only | Phase 13 |

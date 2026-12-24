@@ -12,7 +12,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 from kit import *
 import harbour
-import jungle
+import jungle, items
 
 
 # --- Props ---
@@ -518,7 +518,7 @@ PROPS = {"crate_single": crate_single, "crate_stack": crate_stack, "crate_row": 
 SOLID = {"crate_single": (1.4, 1.4, 1.2), "crate_stack": (2, 2, 2), "crate_row": (3, 1.5, 2), "stone_wall_5m": (5, .4, 1.2), "stone_wall_6m": (6, .4, 1.2),
          "hedge_10m": (10, .8, 2), "boat": (1.6, 3.6, .8), "chimney": (.9, .9, 1.5)}
 SOLID = {name: [(*size, 0, 0, 0, 0)] for name, size in SOLID.items()} | harbour.SOLID | jungle.SOLID
-PROPS |= harbour.PROPS | jungle.PROPS
+PROPS |= harbour.PROPS | jungle.PROPS | items.PROPS
 
 
 # --- Leaves ---

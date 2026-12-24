@@ -28,6 +28,17 @@ func take_damage(amount: float, from: Vector3, lethal := true) -> void:
 		_go_down(Condition.DEAD if lethal else Condition.UNCONSCIOUS)
 
 
+func heal(amount: float) -> void:
+	if condition == Condition.ACTIVE:
+		current = minf(current + amount, maximum)
+		changed.emit()
+
+
+func fall_asleep() -> void:
+	if condition == Condition.ACTIVE:
+		_go_down(Condition.UNCONSCIOUS)
+
+
 func kill() -> void:
 	current = 0.0
 	changed.emit()

@@ -19,8 +19,8 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `actors/shared/character_model.gd`: the visible person: model, animations and clothes
 - `actors/shared/health.gd`: health, and whether someone is active, unconscious or dead
 - `combat/`: `WeaponData`, the rifle and bullet tracers
-- `actors/enemies/`: the guard, its eleven states and `EnemyData`
-- `stealth/`: `Perception` (sight and hearing), `VisionCone` and `Alarm`
+- `actors/enemies/`: the guard, its twelve states and `EnemyData`
+- `stealth/`: `Perception` (sight and hearing), `VisionCone`, `WatchMarker` and `Alarm`
 - `core/visible_ray.gd`: ray casts that ignore anything hidden from the player
 - `camera/tactical_camera.gd`: pan, rotate, zoom and keeping out of geometry
 - `camera/building_view.gd`: opens the building the selected operative is in
@@ -30,9 +30,9 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `levels/buildings/`: the farmhouse, barn, round bunker, warehouse, submarine pen, hut on stilts and radio shack, which levels can share
 - `levels/mission_01/` to `levels/mission_03/`: the levels of the missions, with their maps and briefing pictures
 - `actors/operatives/`: the operative scene, `CharacterData` (ID, name, model, speeds, inventory slots and abilities so far) and the data of the Green Beret, the Spy and the informant of mission 3
-- `ui/`: the theme, briefing, HUD with its operative cards, action bar and minimap, inventory panel, objective list, mission menu and volume slider
+- `ui/`: the theme, briefing, HUD with its operative cards, action bar, minimap, peek view and highlights, inventory panel, objective list, mission menu and volume slider
 - `levels/test/`: `courtyard.tscn` for movement and `house.tscn` for interaction and traversal, and `stealth.tscn`, which adds guards, cover, haystacks and an alarm to the house
-- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, stealth, combat, animation, sound, the Spy, all missions and saving. `mission_test.gd` is the base for tests of a whole level
+- `tests/`: the test runner, and tests for the project, movement, controls, house, traversal, looking, stealth, combat, items and other tricks, animation, sound, the Spy, all missions and saving. `mission_test.gd` is the base for tests of a whole level
 
 ## Folders
 
@@ -80,7 +80,7 @@ Special routes and water have a travel cost of 1000, so ordinary orders avoid th
 
 The mesh allows steps of up to 0.1 m, because that is what a character body can climb. Anything higher needs a ramp as its collision shape, including stairs.
 
-**States.** `StateMachine` runs one child `State` at a time. An operative is on the ground, crossing a `TraversalLink`, swimming, attacking or dead.
+**States.** `StateMachine` runs one child `State` at a time. An operative is on the ground, crossing a `TraversalLink`, swimming, attacking, busy with the hands or dead.
 
 **Abilities.** An ability is a scene listed in `CharacterData`. It has an ID, a name, an icon and the navigation layers it opens up. Abilities the player triggers, such as the whistle, extend `Ability`, set an input action and override `activate()`. All others have a hint, which the button in the action bar shows. An ability can also hide its operative from guards in plain sight, with `fools()`, and remember its state in saved games.
 
@@ -89,6 +89,12 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 **Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it.
 
 **Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Guards carry one as a child, `EnemyInteraction`, which decides what a click does from the abilities of the operative: attack, talk, pick up the body or take its uniform.
+
+**Looking.** An `Interactable` with something to see returns a `look_prompt()` and overrides `look()`, which is called within reach, like `interact()`. Openings call `Operative.peek()` with a place on the far side and a direction. The `PeekView` puts its camera there; it shares the world with the game and only draws while it is open. A `WatchMarker` asks every guard with `Perception.view_of()`, which uses the same distances, angles and rays as their sight.
+
+**Items.** `ItemData` says what an item does: `heals`, or `enjoyed_for` and `sedates` for lures. Whatever has an `Inventory` can be searched by setting `Operative.searching`: chests, guards who are down and colleagues. Give a guard items with `carries`, and clear `leaves_post` for one who must not be lured. `Pickup.drop()` puts an item on the ground. It joins the `lures` group if guards like it, which `Perception` checks, and the `dropped` group, which saved games contain.
+
+**Actions with a target.** `PlayerController.choose_target()` lets the next click choose a place, for the look button and for throwing. Use it for future tools as well.
 
 **Doors.** A door cuts a gap in the navigation mesh and bridges it with a link. Locking a door turns the link off, so pathfinding treats it as a wall. With `breaking_noise`, a lock can also be broken without the key. A door can set a fact when it is opened.
 
@@ -117,6 +123,8 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 3. Put walls, floors, contents and lamps directly under their storey.
 4. Add outer walls to the `outer_walls` group, with +Z pointing outdoors.
 
+`Building.is_secret()` tells whether a point is inside a building that is closed. The map and the highlights use it.
+
 Hidden structure keeps casting shadows, so the lighting inside stays right. Mouse picking and the camera ignore it. Contents and actors on hidden storeys are hidden completely. Whoever swims below a building, as in the dock of the submarine pen, counts as on its ground floor.
 
 **Ground.** `ground.gdshader` mixes grass, earth, cobblestones, concrete slabs and water by a picture of the level, the earth map. Its red, green, blue and alpha channels are explained at the top of the shader. `Grass` scatters grass where the red channel is low, or within its `bareness`. The maps are drawn by `art_source/mission_01/earth_map.py` and the `land.py` of missions 2 and 3, which also build the land, coast and river. They share `art_source/ground_kit.py`. What lies outside the playable area is in `Surroundings`, without collision.
@@ -140,6 +148,8 @@ The game is limited to 60 frames per second (project setting **Application > Run
 | Without limits | 96% | 138 W |
 | 60 frames per second | 29% | 49 W |
 | 60 frames per second and 1440 lines | 21% | 34 W |
+
+The picture of an open peek view adds about 9 W, measured in mission 3. It costs nothing while it is closed.
 | 30 frames per second and 1440 lines | 18% | 22 W |
 
 With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.

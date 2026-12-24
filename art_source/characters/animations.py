@@ -234,6 +234,17 @@ def talk(t):
 
 # --- Operatives ---
 
+def throw(t):
+    back, out = smooth(t, 0, .35), smooth(t, .38, .62)
+    p = idle(0)
+    p["hips_rot"] = rot(-6 * back + 16 * out, -18 * back + 40 * out)
+    p["chest"] = rot(-8 * back + 18 * out, -14 * back + 30 * out)
+    p["leg_l"] = ("foot", (.05, -.22 * back, 0), 0, 8)
+    p["arm_r"] = ("fk", -50 * back + 190 * out - 60 * smooth(t, .6, 1), 14, 18 + 74 * back - 80 * out)
+    p["arm_l"] = ("fk", 40 * back - 34 * out, 18, 24)
+    return p
+
+
 def climb(t):
     p = {"hips": (.02 * math.sin(TAU * t), .10, .02), "hips_rot": rot(8), "chest": rot(-2), "neck": rot(-14), "head": rot(-12)}
     for side, s in S.items():
@@ -321,6 +332,16 @@ def guard_talk(t):
     return p
 
 
+# With the rifle on the back and one hand going to the mouth.
+def enjoy(t):
+    up = smooth(t, .12, .28) * (1 - smooth(t, .52, .68))
+    p = idle(t)
+    p["arm_r"] = ("ik", V((-.26, -.20, 1.10)).lerp(V((-.03, -.19, 1.55)), up), (-1, .1, -.8))
+    p["head"] = rot(3 - 9 * up, 5 * math.sin(TAU * t))
+    p["weapon"] = ((-.30, .16, .62), (-.22, .20, 1.72), (-1, 0, 0))
+    return p
+
+
 def look_around(t):
     p = with_rifle(idle(t), AT_HIP)
     p["hips"] = (0, 0, -.05)
@@ -356,10 +377,10 @@ EVERYONE = {"idle": (idle, 3.6, True, 8), "die": (die, .9, False, 14), "down": (
 OPERATIVE = EVERYONE | {
     "walk": (walk, .92, True, 16), "run": (run, .64, True, 16), "crouch_idle": (crouch_idle, 3.0, True, 6), "crouch_walk": (crouch_walk, .95, True, 16),
     "climb": (climb, 1.0, True, 10), "swim": (swim, 1.5, True, 14), "tread_water": (tread_water, 1.8, True, 12), "punch": (punch, .6, False, 14),
-    "takedown": (takedown, 1.0, False, 14), "carry_idle": (carry_idle, 3.0, True, 6), "carry_walk": (carry_walk, .95, True, 16)}
+    "takedown": (takedown, 1.0, False, 14), "throw": (throw, .6, False, 14), "carry_idle": (carry_idle, 3.0, True, 6), "carry_walk": (carry_walk, .95, True, 16)}
 GUARD = EVERYONE | {
     "idle": (guard_idle, 3.6, True, 8), "walk": (guard_walk, 1.0, True, 16), "run": (guard_run, .68, True, 16), "talk": (guard_talk, 2.6, True, 12), "sit": (sit, 4.4, True, 10),
-    "look_around": (look_around, 3.0, True, 10), "aim": (aim, 2.0, True, 6), "shoot": (shoot, .6, False, 14), "held": (held, .5, True, 8)}
+    "look_around": (look_around, 3.0, True, 10), "aim": (aim, 2.0, True, 6), "shoot": (shoot, .6, False, 14), "held": (held, .5, True, 8), "enjoy": (enjoy, 3.2, True, 16)}
 
 
 def bake(armature, animations):

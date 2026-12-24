@@ -8,6 +8,9 @@ signal changed
 ## Highest number of items. Zero means unlimited.
 @export var capacity := 0
 
+## Whose or what it is, for the player.
+var title := ""
+
 
 func has(item: ItemData) -> bool:
 	return items.has(item)
@@ -29,6 +32,15 @@ func add(item: ItemData) -> bool:
 ## Returns false, and moves nothing, when the item is not here or the other inventory is full.
 func move_to(other: Inventory, item: ItemData) -> bool:
 	if not has(item) or not other.add(item):
+		return false
+	items.erase(item)
+	changed.emit()
+	return true
+
+
+## Returns false when the item is not here.
+func remove(item: ItemData) -> bool:
+	if not has(item):
 		return false
 	items.erase(item)
 	changed.emit()

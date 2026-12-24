@@ -81,6 +81,11 @@
 [ext_resource type="Script" path="res://stealth/alarm.gd" id="e79"]
 
 [ext_resource type="Material" path="res://assets/materials/sea.tres" id="sea"]
+[ext_resource type="Resource" path="res://inventory/items/cigarettes.tres" id="cigarettes"]
+[ext_resource type="Resource" path="res://inventory/items/first_aid_kit.tres" id="first_aid_kit"]
+[ext_resource type="Resource" path="res://inventory/items/food_tin.tres" id="food_tin"]
+[ext_resource type="Resource" path="res://inventory/items/wine.tres" id="wine"]
+[ext_resource type="Script" path="res://inventory/item_data.gd" id="item_data"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.52, 0.57, 0.62, 1)
@@ -2506,6 +2511,7 @@ data = ExtResource("e75")
 [node name="Enemies" type="Node3D" parent="."]
 
 [node name="SouthGateGuard" parent="Enemies" instance=ExtResource("e76")]
+carries = Array[ExtResource("item_data")]([ExtResource("cigarettes")])
 position = Vector3(8, 0, 20)
 rotation_degrees = Vector3(0, -8, 0)
 save_id = &"harbour_south_gate"
@@ -2611,6 +2617,7 @@ script = ExtResource("e78")
 wait_seconds = 4
 
 [node name="QuayGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e76")]
+carries = Array[ExtResource("item_data")]([ExtResource("first_aid_kit")])
 position = Vector3(16.5, 0, 16.6)
 rotation_degrees = Vector3(0, -60, 0)
 save_id = &"harbour_quay"
@@ -2639,6 +2646,7 @@ script = ExtResource("e78")
 wait_seconds = 5
 
 [node name="BoatGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e76")]
+carries = Array[ExtResource("item_data")]([ExtResource("wine")])
 position = Vector3(16, 0, 4.4)
 rotation_degrees = Vector3(0, -85, 0)
 save_id = &"harbour_boat"
@@ -2667,6 +2675,7 @@ save_id = &"harbour_flak_nest"
 route = NodePath("../../Routes/FlakNest")
 
 [node name="InnerGateGuard" parent="Enemies" instance=ExtResource("e76")]
+leaves_post = false
 position = Vector3(4, 0, -8.2)
 rotation_degrees = Vector3(0, -12, 0)
 save_id = &"harbour_inner_gate"
@@ -2702,12 +2711,14 @@ script = ExtResource("e78")
 wait_seconds = 3
 
 [node name="NorthYardGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e76")]
+carries = Array[ExtResource("item_data")]([ExtResource("cigarettes")])
 position = Vector3(6.6, 0, -13.6)
 rotation_degrees = Vector3(0, 180, 0)
 save_id = &"harbour_north_yard"
 route = NodePath("../../Routes/NorthYard")
 
 [node name="PenDoorGuard" parent="Enemies" instance=ExtResource("e76")]
+leaves_post = false
 position = Vector3(9.6, 0, -29)
 rotation_degrees = Vector3(0, -10, 0)
 save_id = &"harbour_pen_door"
@@ -2800,6 +2811,7 @@ script = ExtResource("e78")
 wait_seconds = 3
 
 [node name="WoodsGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e76")]
+carries = Array[ExtResource("item_data")]([ExtResource("food_tin")])
 position = Vector3(-16.4, 0, 8.6)
 rotation_degrees = Vector3(0, -90, 0)
 save_id = &"harbour_woods"

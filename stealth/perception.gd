@@ -6,6 +6,10 @@ extends Node3D
 
 signal heard_noise(point: Vector3)
 signal saw_body(body: Enemy)
+signal saw_lure(lure: Pickup)
+
+## Who a guard would see at a place: nobody, only someone who stands, or also someone who crouches.
+enum View { NOTHING, STANDING, EVERYONE }
 
 const CHECK_SECONDS := 0.1
 ## Physics layers that block sight: world and sight_blockers.
@@ -46,6 +50,7 @@ func _physics_process(delta: float) -> void:
 		_until_check += CHECK_SECONDS
 		_look()
 		_look_for_bodies()
+		_look_for_lures()
 
 
 func _look() -> void:
@@ -73,6 +78,27 @@ func _look_for_bodies() -> void:
 				and _is_in_cone(point, data.vision_range * data.near_part) \
 				and not _is_blocked(point, SIGHT_MASK):
 			saw_body.emit(body)
+
+
+## Only one guard goes for each.
+func _look_for_lures() -> void:
+	for lure: Pickup in get_tree().get_nodes_in_group(Pickup.LURES):
+		var point := lure.global_position + Vector3.UP * 0.2
+		if lure.wanted_by == null and _is_in_cone(point, data.vision_range) and not _is_blocked(point, SIGHT_MASK):
+			saw_lure.emit(lure)
+
+
+## Whether the guard would see someone at a place.
+func view_of(place: Vector3) -> View:
+	if not is_physics_processing():
+		return View.NOTHING
+	var low := place + Vector3.UP * (Operative.CROUCHING_HEIGHT - 0.15)
+	var high := place + Vector3.UP * (Operative.STANDING_HEIGHT - 0.15)
+	if _is_in_cone(low, data.vision_range * data.near_part) and not _is_blocked(low, SIGHT_MASK):
+		return View.EVERYONE
+	if _is_in_cone(high, data.vision_range) and not _is_blocked(high, SIGHT_MASK):
+		return View.STANDING
+	return View.NOTHING
 
 
 ## Returns INF when the operative cannot be seen.

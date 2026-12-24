@@ -22,6 +22,7 @@ func exit() -> void:
 	enemy.interaction.lie_down(false)
 	enemy.remove_from_group("bodies")
 	enemy.discovered = false
+	enemy.tied = false
 
 
 func animate(model: CharacterModel) -> void:
@@ -40,8 +41,10 @@ func update(delta: float) -> void:
 	enemy.stand_still(delta)
 	if enemy.health.condition != Health.Condition.UNCONSCIOUS:
 		return
-	wakes_in -= delta
+	if not enemy.tied:
+		wakes_in -= delta
 	if enemy.discovered:
+		enemy.tied = false
 		wakes_in = minf(wakes_in, FOUND_SECONDS)
 	if wakes_in <= 0.0:
 		enemy.health.wake_up(WAKE_HEALTH)

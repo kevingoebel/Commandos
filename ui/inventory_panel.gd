@@ -1,10 +1,12 @@
 class_name InventoryPanel
 extends PanelContainer
-## Shows what the selected operative carries, next to the container being searched.
-## While searching, clicking an item moves it to the other side.
+## Shows what the selected operative carries, next to what is being searched. While searching,
+## clicking an item moves it to the other side. Otherwise it uses the item.
+
+signal item_chosen(item: ItemData)
 
 var _operative: Operative
-var _container: ItemContainer
+var _container: Inventory
 var _opened_by_player := false
 
 @onready var _carried_title: Label = %CarriedTitle
@@ -33,10 +35,10 @@ func toggle() -> void:
 
 func _on_searching_changed() -> void:
 	if _container:
-		_container.inventory.changed.disconnect(_refresh)
+		_container.changed.disconnect(_refresh)
 	_container = _operative.searching
 	if _container:
-		_container.inventory.changed.connect(_refresh)
+		_container.changed.connect(_refresh)
 	_refresh()
 
 
@@ -45,10 +47,10 @@ func _refresh() -> void:
 	_container_side.visible = _container != null
 	var carried := _operative.inventory
 	_carried_title.text = "%s  %d / %d" % [_operative.data.display_name, carried.items.size(), carried.capacity]
-	_fill(_carried_items, carried, _container.inventory if _container else null)
+	_fill(_carried_items, carried, _container)
 	if _container:
-		_container_title.text = _container.display_name.capitalize()
-		_fill(_container_items, _container.inventory, carried)
+		_container_title.text = _container.title.capitalize()
+		_fill(_container_items, _container, carried)
 
 
 func _fill(list: VBoxContainer, from: Inventory, to: Inventory) -> void:
@@ -62,11 +64,13 @@ func _fill(list: VBoxContainer, from: Inventory, to: Inventory) -> void:
 		button.icon = item.icon
 		button.add_theme_constant_override("icon_max_width", 30)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.disabled = to == null or to.is_full()
+		button.disabled = to.is_full() if to else not item.can_be_used()
 		# Keyboard focus would steal the arrow keys from the camera.
 		button.focus_mode = Control.FOCUS_NONE
 		if to:
 			button.pressed.connect(func() -> void: from.move_to(to, item))
+		else:
+			button.pressed.connect(item_chosen.emit.bind(item))
 		list.add_child(button)
 	if from.items.is_empty():
 		var empty := Label.new()

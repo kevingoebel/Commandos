@@ -17,6 +17,7 @@ var _operative: Operative
 @onready var _alarm: Control = %Alarm
 @onready var _prompt: Control = %Prompt
 @onready var _prompt_label: Label = %PromptLabel
+@onready var _look_label: Label = %LookLabel
 @onready var _notice: Control = %Notice
 @onready var _notice_label: Label = %NoticeLabel
 @onready var _notice_timer: Timer = %NoticeTimer
@@ -25,6 +26,8 @@ var _operative: Operative
 
 func _ready() -> void:
 	(%Minimap as Minimap).player_controller = player_controller
+	(%Highlights as Highlights).player_controller = player_controller
+	_inventory_panel.item_chosen.connect(player_controller.use_item)
 	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
 		_add_card(operative)
 	Events.operative_joined.connect(_add_card)
@@ -38,10 +41,16 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var target := player_controller.hovered
-	_prompt.visible = target != null
-	if target:
-		_prompt_label.text = target.prompt(_operative)
-		_prompt.position = get_local_mouse_position() + PROMPT_OFFSET
+	var choosing := player_controller.target_text
+	_prompt.visible = target != null or not choosing.is_empty()
+	if not _prompt.visible:
+		return
+	_prompt_label.text = choosing if choosing else target.prompt(_operative)
+	var look := target.look_prompt(_operative) if target else ""
+	_look_label.visible = not look.is_empty() and choosing.is_empty()
+	_look_label.text = "Right-click: %s" % look.to_lower()
+	_prompt.reset_size()
+	_prompt.position = get_local_mouse_position() + PROMPT_OFFSET
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -69,6 +78,7 @@ func _on_selection_changed(operative: Operative) -> void:
 		card.show_selected(card.operative == operative)
 	_action_bar.show_operative(operative)
 	_inventory_panel.show_operative(operative)
+	(%PeekView as PeekView).operative = operative
 
 
 func _on_stance_changed() -> void:

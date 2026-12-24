@@ -61,7 +61,7 @@ func _draw_marks() -> void:
 	_marks.draw_set_transform(_marks.size / 2.0)
 	_draw_view()
 	for guard: Enemy in get_tree().get_nodes_in_group("enemies"):
-		if not guard.is_down():
+		if not guard.is_down() and not Building.is_secret(get_tree(), guard.global_position):
 			_draw_dot(guard, GUARD)
 	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
 		if operative.is_down():

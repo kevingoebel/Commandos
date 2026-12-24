@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://actors/enemies/states/talking_state.gd" id="s_talking"]
 [ext_resource type="Script" path="res://actors/enemies/states/held_state.gd" id="s_held"]
 [ext_resource type="Script" path="res://actors/enemies/states/down_state.gd" id="s_down"]
+[ext_resource type="Script" path="res://actors/enemies/states/lured_state.gd" id="s_lured"]
+[ext_resource type="Script" path="res://inventory/inventory.gd" id="inventory"]
 [ext_resource type="Script" path="res://actors/shared/health.gd" id="6"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_interaction.gd" id="7"]
 [ext_resource type="Script" path="res://actors/shared/character_model.gd" id="model"]
@@ -83,11 +85,17 @@ script = ExtResource("s_return")
 [node name="Talking" type="Node" parent="StateMachine"]
 script = ExtResource("s_talking")
 
+[node name="Lured" type="Node" parent="StateMachine"]
+script = ExtResource("s_lured")
+
 [node name="Held" type="Node" parent="StateMachine"]
 script = ExtResource("s_held")
 
 [node name="Down" type="Node" parent="StateMachine"]
 script = ExtResource("s_down")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("inventory")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("6")
