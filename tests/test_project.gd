@@ -31,6 +31,17 @@ func test_models_use_the_shared_materials() -> void:
 	door.free()
 
 
+## Trees and hiding bushes only have a trunk or a hiding place in their scenes in levels/nature/.
+func test_trees_in_reach_are_solid() -> void:
+	for path: String in ["mission_01/mission_01", "mission_02/mission_02", "mission_03/mission_03"]:
+		var level := (load("res://levels/%s.tscn" % path) as PackedScene).instantiate()
+		for thing: Node in level.get_node("Navigation").get_children():
+			var model := thing.scene_file_path
+			if model.begins_with("res://assets/models/vegetation/"):
+				assert(not ResourceLoader.exists("res://levels/nature/%s.tscn" % model.get_file().get_basename()), "%s: %s" % [path, thing.name])
+		level.free()
+
+
 func test_ladders_grow_to_their_height() -> void:
 	var ladder: Climbable = (load("res://levels/components/ladder.tscn") as PackedScene).instantiate()
 	add_child(ladder)

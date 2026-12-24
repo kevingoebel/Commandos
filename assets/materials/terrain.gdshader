@@ -1,9 +1,9 @@
 shader_type spatial;
-// The ground of a level, painted by a picture of it seen from above. Its channels are the same as
-// in ground.gdshader: red: bare earth instead of grass; green: cobblestones instead of earth;
-// blue: wetness; alpha: how much earth lies on concrete slabs, one where there are none. Compared
-// with ground.gdshader, the meadow has patches
-// of different colours, moss and old leaves, and roads have a worn middle and rough edges.
+// The ground of a level, painted by a picture of it seen from above. Its channels are:
+// red: bare earth instead of grass; green: cobblestones instead of earth; blue: wetness, from
+// damp wheel tracks (a third) to standing water (one); alpha: how much earth lies on concrete
+// slabs, one where there are none. The meadow has patches of different colours, moss and old
+// leaves, and roads have a worn middle and rough edges.
 
 #include "res://assets/materials/meadow.gdshaderinc"
 

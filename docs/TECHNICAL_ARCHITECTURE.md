@@ -26,7 +26,7 @@ The design below is approved. Only the parts listed under "What exists now" are 
 - `camera/building_view.gd`: opens the building the selected operative is in
 - `interaction/interactable.gd`: base class for everything an operative can use
 - `inventory/`: `Inventory`, `ItemData` and the items
-- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, undergrowth, campfire, sabotage point, entry zone, extraction zone and grass
+- `levels/components/`: `Building`, `Storey`, door, item container, pickup, window, ladder, climbable wall, water, patrol route, hiding place, campfire, sabotage point, entry zone, extraction zone and `Scatter`
 - `levels/buildings/`: the farmhouse, barn, round bunker, warehouse, submarine pen, hut on stilts and radio shack, which levels can share
 - `levels/mission_01/` to `levels/mission_03/`: the levels of the missions, with their maps and briefing pictures
 - `actors/operatives/`: the operative scene, `CharacterData` (ID, name, model, speeds, inventory slots and abilities so far) and the data of the Green Beret, the Spy and the informant of mission 3
@@ -78,7 +78,7 @@ Operative / Enemy (CharacterBody3D)
 
 Special routes and water have a travel cost of 1000, so ordinary orders avoid them when any normal route exists. Use travel cost for this, because the enter cost of a link has no effect in Godot 4.8. Water becomes cheap while someone swims in it or has been ordered into it, so swimmers can cross to either bank. `Water.set_wanted()` keeps the list of reasons.
 
-The mesh allows steps of up to 0.1 m, because that is what a character body can climb. Anything higher needs a ramp as its collision shape, including stairs.
+The mesh allows steps of up to 0.1 m, because that is what a character body can climb. Anything higher needs a ramp as its collision shape, including stairs. It also needs 1.8 m of headroom plus 0.1 m for rounding. In mission 3 the eave of the hut hangs lower above its stairs, so that mesh is baked with an `agent_height` of 1.7 m.
 
 **States.** `StateMachine` runs one child `State` at a time. An operative is on the ground, crossing a `TraversalLink`, swimming, attacking, busy with the hands or dead.
 
@@ -104,7 +104,7 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Placing guards.** Add `enemy.tscn` to a level and turn it to face its post. For a patrol, add a `PatrolRoute` with `PatrolPoint` children and select it as the guard's route. For a post on a tower or a roof, set `lookout_height` to its height above the ground, so that the guard watches the ground and the cone is drawn there. To make another kind of enemy, duplicate `sentry.tres` or `camp_guard.tres` and change its values: model, weapon, senses and voice. The disguise copies the uniform from the model. `sits` is for a guard with a seat behind it.
 
-**Undergrowth.** Put `undergrowth.tscn` in a level to hide whoever crouches in it. It is a low shape on the `sight_blockers` layer, so people walk through it.
+**Undergrowth.** Put a large bush from `levels/nature/` in a level to hide whoever crouches in it. It holds a low shape on the `sight_blockers` layer, so people walk through it.
 
 **Combat.** `Health` reports damage and going down through signals. It does not know who it belongs to. A guard's weapon is a `WeaponData` resource, chosen in `EnemyData`. Guards aim at a point they can see at that moment, or do not fire.
 
@@ -131,7 +131,7 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 Hidden structure keeps casting shadows, so the lighting inside stays right. Mouse picking and the camera ignore it. Contents and actors on hidden storeys are hidden completely. Whoever swims below a building, as in the dock of the submarine pen, counts as on its ground floor.
 
-**Ground.** `terrain.gdshader` mixes grass, earth, cobblestones, concrete slabs and water by a picture of the level, the earth map. Its red, green, blue and alpha channels are explained at the top of the shader. `Scatter` spreads plants and stones. Mission 3 still uses the older `ground.gdshader` and `Grass`, until it gets the new look. The maps are drawn by the `land.py` of each level in `art_source/`, which also builds the land, coast and river. They share `art_source/ground_kit.py`. Land may be uneven, but must be level on both sides of cover, or guards look over it. What lies outside the playable area is in `Surroundings`, without collision.
+**Ground.** `terrain.gdshader` mixes grass, earth, cobblestones, concrete slabs and water by a picture of the level, the earth map. Its red, green, blue and alpha channels are explained at the top of the shader. `Scatter` spreads plants and stones. The maps are drawn by the `land.py` of each level in `art_source/`, which also builds the land, coast and river. They share `art_source/ground_kit.py`. Land may be uneven, but must be level on both sides of cover, or guards look over it. What lies outside the playable area is in `Surroundings`, without collision.
 
 **Worn surfaces.** Most materials use `weathered.gdshader`. It adds streaks, stains, damp feet of walls, moss and rust to a texture, by position in the world, so no two copies of a model look the same. Set `world_mapped` for boxes built in Godot, which have no fitting UVs. Seas and rivers share `sea.gdshader`.
 
@@ -159,7 +159,7 @@ The picture of an open peek view adds about 9 W, measured in mission 3. It costs
 
 The benchmark scene of the new look needs 49 W at 60 frames per second, against 37 W for mission 1 on the same day. With smooth edges, 1200 lines look the same as 1440 and save 6 W, so the whole game now uses both. Finer shadows and indirect light (SSIL) were left out because they cost much and showed little.
 
-With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. With smooth edges at 1200 lines, the harbour needs 38 W and the jungle camp 40 W. Mission 1 in the look of Phase 14 needs 47 W, and 56 W while a peek view is open; a frame takes 3.4 ms on the graphics card. The harbour in that look needs 43 W, 51 W and 2.9 ms.
+With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. With smooth edges at 1200 lines, the harbour needs 38 W and the jungle camp 40 W. Mission 1 in the look of Phase 14 needs 47 W, and 56 W while a peek view is open; a frame takes 3.4 ms on the graphics card. The harbour in that look needs 43 W, 52 W and 2.9 ms, and the jungle camp 43 W, 50 W and 2.9 ms.
 
 Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.
 

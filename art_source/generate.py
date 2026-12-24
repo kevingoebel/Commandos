@@ -15,15 +15,15 @@ import bpy
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, folder) for folder in ("nature", "props", "buildings")]
-import barn, farm, farmhouse, plants, rocks
+import barn, farm, farmhouse, plants, rocks, tropics
 from kit import Prop, ROOT
 
 # Category: its tables and the most triangles a model may have.
 CATEGORIES = {
-    "vegetation/trees": (plants.TREES, 6500),
-    "vegetation/bushes": (plants.BUSHES, 2000),
+    "vegetation/trees": ({**plants.TREES, **tropics.TREES}, 6500),
+    "vegetation/bushes": ({**plants.BUSHES, **tropics.BUSHES}, 2000),
     "vegetation/grass": (plants.GRASS, 110),
-    "vegetation/plants": (plants.PLANTS, 300),
+    "vegetation/plants": ({**plants.PLANTS, **tropics.PLANTS}, 300),
     "vegetation/forest_floor": (plants.FOREST_FLOOR, 1000),
     "environment/rocks": ({**plants.PEBBLES, **rocks.ROCKS}, 1300),
     "environment/fences": (farm.FENCES, 2500),
@@ -45,8 +45,10 @@ SOLID = {
 # These get a scene in levels/nature/, once: trees with the radius of their trunk, and bushes that
 # hide whoever crouches in them with the radius of the hiding place.
 TRUNKS = {"tree_oak_01": .32, "tree_oak_02": .42, "tree_beech_01": .34, "tree_birch_01": .2, "tree_birch_02": .17, "tree_poplar_01": .28, "tree_apple_01": .2, "tree_young_01": .1,
-          "tree_dead_01": .28, "tree_fir_01": .24, "tree_fir_02": .25, "tree_fir_young_01": .12, "tree_pine_01": .28}
-HIDES = {"bush_hazel_01": 1.35, "bush_hazel_02": 1.15, "bush_hawthorn_01": 1.2, "bush_privet_01": 1.05}
+          "tree_dead_01": .28, "tree_fir_01": .24, "tree_fir_02": .25, "tree_fir_young_01": .12, "tree_pine_01": .28,
+          "tree_palm_01": .2, "tree_palm_02": .2, "tree_palm_03": .2, "tree_banana_01": .2, "tree_banana_02": .2, "tree_bamboo_01": .8, "tree_bamboo_02": .6, "tree_rainforest_01": .4,
+          "tree_rainforest_02": .35, "tree_banyan_01": 1.2}
+HIDES = {"bush_hazel_01": 1.35, "bush_hazel_02": 1.15, "bush_hawthorn_01": 1.2, "bush_privet_01": 1.05, "bush_jungle_01": 1.3, "bush_jungle_02": 1.3}
 
 
 def obstacle(name, maker, numbers):

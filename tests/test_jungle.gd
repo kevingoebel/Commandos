@@ -106,6 +106,10 @@ func test_every_place_on_foot() -> void:
 		places.append((hiding_place as Interactable).focus_point(_spy))
 	assert(places.size() == 10, str(places.size()))
 	_check_walks(places)
+	# Climbing the hut's ladder ends the disguise, so its stairs must lead to both ends of the verandah.
+	for place: Vector3 in [Vector3(-6.4, 1.7, -14), Vector3(-6.4, 1.7, -18.5), Vector3(-10, 1.7, -15)]:
+		var path := NavigationServer3D.map_get_path(_spy.get_world_3d().navigation_map, _spy.global_position, place, true, 0b001011)
+		assert(path[-1].distance_to(place) < 0.5, "%s by the stairs ends at %s" % [place, path[-1]])
 
 
 func test_the_mission_can_be_saved() -> void:

@@ -60,7 +60,7 @@ blender -b --factory-startup -P art_source/generate.py
 blender -b --factory-startup -P art_source/generate.py -- tree_oak_01 environment/rocks
 ```
 
-The first makes everything in a few seconds, the second only the named models and categories. Every model is one line in a table: its name, the function that makes it, a seed and its numbers. The tables are at the end of `nature/plants.py`, `nature/rocks.py`, `props/farm.py` and the scripts in `buildings/`. The same numbers always give the same model.
+The first makes everything in a few seconds, the second only the named models and categories. Every model is one line in a table: its name, the function that makes it, a seed and its numbers. The tables are at the end of `nature/plants.py`, `nature/tropics.py`, `nature/rocks.py`, `props/farm.py` and the scripts in `buildings/`. The same numbers always give the same model.
 
 To add a model:
 
@@ -70,7 +70,7 @@ To add a model:
 
 The script stops with an error when a model has more triangles than its category allows. The limits and every model are in the [asset catalogue](ASSET_CATALOGUE.md).
 
-Large bushes hide whoever crouches in them, so use the scenes in `levels/nature/` for them. Small ones hide nobody and must look too low for it. Rail fences stop people but not their view, so use the scenes in `levels/components/`. Other fences, walls and hedges block both. `levels/components/scatter.gd` spreads grass, flowers, leaves and stones over the ground, each with a random size and direction. For grass in the colours of another country, give its `material` a copy of `blades.tres` with the `meadow_` colours of that ground, as `blades_north.tres` does for the harbour.
+Trees are solid and large bushes hide whoever crouches in them, but only as the scenes in `levels/nature/`. The bare models do neither, so keep them to places nobody can reach. Small ones hide nobody and must look too low for it. Rail fences stop people but not their view, so use the scenes in `levels/components/`. Other fences, walls and hedges block both. `levels/components/scatter.gd` spreads grass, flowers, leaves and stones over the ground, each with a random size and direction. For grass in the colours of another country, give its `material` a copy of `blades.tres` with the `meadow_` colours of that ground, as `blades_north.tres` does for the harbour and `blades_jungle.tres` for the jungle camp.
 
 ## Blender to Godot
 

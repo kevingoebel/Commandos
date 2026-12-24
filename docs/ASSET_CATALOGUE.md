@@ -21,6 +21,17 @@ At most 6,500 triangles each.
 | `tree_fir_02` | 2,280 | 4.3 x 4.1 x 12.6 | `plants.conifer` | seed 32, high 12.0, wide 1.9, trunk 0.18, bare 0.14, droop 0.32, ragged 0.25 |
 | `tree_fir_young_01` | 876 | 3.2 x 3.0 x 4.0 | `plants.conifer` | seed 33, high 3.6, wide 1.25, trunk 0.06, bare 0.05, step 0.34, droop 0.1 |
 | `tree_pine_01` | 5,220 | 6.3 x 6.5 x 11.6 | `plants.broadleaf` | seed 34, material twigs_pine, high 11.0, trunk 0.22, fork 0.52, crown (2.7, 2.0), limbs 10, cards 38, card 0.82, clump 0.98, lean 0.7 |
+| `tree_palm_01` | 774 | 5.4 x 5.1 x 7.5 | `tropics.palm` | seed 101 |
+| `tree_palm_02` | 814 | 6.1 x 5.8 x 9.3 | `tropics.palm` | seed 102, high 7.6, lean -1.9, fronds 22, length 3.1, thick 0.16 |
+| `tree_palm_03` | 570 | 4.7 x 4.8 x 5.6 | `tropics.palm` | seed 103, high 4.2, lean 0.7, fronds 17, length 2.6, nuts 0 |
+| `tree_palm_low_01` | 208 | 3.0 x 3.0 x 1.6 | `tropics.palm_low` | seed 104 |
+| `tree_banana_01` | 636 | 3.4 x 3.4 x 3.4 | `tropics.banana` | seed 105 |
+| `tree_banana_02` | 424 | 4.1 x 3.9 x 4.2 | `tropics.banana` | seed 106, plants ((0, 0, 2.7), (-0.6, -0.3, 1.9)) |
+| `tree_bamboo_01` | 2,816 | 5.8 x 5.8 x 6.3 | `tropics.bamboo` | seed 107 |
+| `tree_bamboo_02` | 1,920 | 4.7 x 4.1 x 5.1 | `tropics.bamboo` | seed 108, canes 15, high 5.2, spread 0.55 |
+| `tree_rainforest_01` | 3,246 | 8.8 x 8.5 x 14.4 | `tropics.giant` | seed 109 |
+| `tree_rainforest_02` | 3,284 | 8.2 x 8.2 x 11.6 | `tropics.giant` | seed 110, material twigs_fig, high 10.5, trunk 0.25, crown (3.4, 2.4), creepers 4 |
+| `tree_banyan_01` | 4,244 | 11.5 x 10.7 x 9.4 | `tropics.banyan` | seed 111 |
 
 ## vegetation/bushes
 
@@ -39,6 +50,8 @@ At most 2,000 triangles each.
 | `hedge_2m` | 1,480 | 2.4 x 1.4 x 2.0 | `plants.hedge` | seed 51, length 2.0 |
 | `hedge_4m` | 1,924 | 4.5 x 1.4 x 2.1 | `plants.hedge` | seed 52, length 4.0, density 25, card 0.42 |
 | `vine_01` | 226 | 1.7 x 0.5 x 1.5 | `plants.vine` | seed 71 |
+| `bush_jungle_01` | 1,152 | 3.4 x 3.3 x 2.3 | `tropics.thicket` | seed 121 |
+| `bush_jungle_02` | 1,008 | 3.4 x 3.7 x 2.3 | `tropics.thicket` | seed 122, ferns 3, taros 5 |
 
 ## vegetation/grass
 
@@ -66,6 +79,9 @@ At most 300 triangles each.
 | `nettles_01` | 231 | 0.5 x 0.5 x 0.6 | `plants.herb` | seed 75 |
 | `reeds_01` | 48 | 1.3 x 0.8 x 1.5 | `plants.reeds` | seed 76 |
 | `weed_dock_01` | 27 | 0.7 x 0.8 x 0.2 | `plants.weed` | seed 68 |
+| `taro_01` | 112 | 1.0 x 1.2 x 0.8 | `tropics.plant` | seed 131 |
+| `fern_sword_01` | 132 | 1.4 x 1.4 x 0.8 | `tropics.sword_fern` | seed 132 |
+| `cane_river_01` | 90 | 2.6 x 2.3 x 1.9 | `tropics.cane` | seed 133 |
 
 ## vegetation/forest_floor
 

@@ -3,7 +3,7 @@ says what covers it. Run from the project folder:
 
     blender -b --factory-startup -P art_source/mission_03/land.py
 
-The channels of the picture are explained in assets/materials/ground.gdshader."""
+The channels of the picture are explained in assets/materials/terrain.gdshader."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.dont_write_bytecode = True
@@ -26,6 +26,26 @@ EAST_LANDINGS = [(-34.8, -31.2)]                                # z from, to, on
 EAST_SLOPE = (12.0, 15.6)
 FAR_LANDING, FAR_SLOPE = (8.2, 11.8), (35.0, 31.4)              # on the east side of the river
 
+# Where the ground is bare. It is level there, too.
+NORTH_ROAD = [(-14, -62), (-9, -46), (-3, -34), (1, -25), (-.5, -16), (-1, -8), (1, -2), (7, 1), (15, 1.5), (18, 1.5)]
+WEST_ROAD = [(-62, -6), (-48, -4), (-36, -5.5), (-26, -4), (-18, -4), (-9, -3), (-1, -4)]
+CAMP = (-1.0, -10.0, 21.0, 21.0)                                 # middle and half size
+
+
+def woods():
+    """A picture of the bumps in the jungle west and north of the camp. They lie on top of the level
+    land that people walk on, never below it."""
+    p = Picture(512, METRES, CENTRE, np.random.default_rng(6))
+    inside = np.minimum(np.minimum(9.0 - p.Z, 14.0 - p.X), np.minimum(p.to_box(*CAMP), p.to_box(-43.7, 9, 2, 2)))
+    road = np.minimum(p.to_line(NORTH_ROAD, 9), p.to_line(WEST_ROAD, 9))
+    landing = np.minimum(p.to_box(-36, 9, 2.6, 4), p.to_box(12, -33, 4, 2.6))
+    bumps = np.clip(p.noise(9) * .55 + p.noise(20) * .28 + p.noise(48) * .08 + .32, 0, None)
+    return bumps * .75 * step(0, 4, inside) * step(2.4, 5.5, road) * step(0, 3, landing)
+
+
+WOODS = woods()
+pixel = lambda v, middle: int(np.clip(((v - middle) / METRES + .5) * 512, 0, 511))
+bump = lambda x, z: float(WOODS[pixel(z, CENTRE[1]), pixel(x, CENTRE[0])]) if WEST - 4 < x < EAST and NORTH - 9 < z < SOUTH else 0.0
 rough = lambda x, z: math.sin(x * 2.1 + z * .9) * .5 + math.sin(z * 2.7 - x * 1.3 + 1) * .35 + math.sin(z * 5.9 + x * 4.1) * .15
 wander = lambda v, k: .75 + .45 * math.sin(v * .55 + k) + .30 * math.sin(v * 1.35 + k * 2)
 
@@ -58,7 +78,7 @@ def height(x, z):
     away = max(WEST - 3 - x, NORTH - 6 - z, x - EAST - 1)
     if away > 0 and out < 0:
         h += smooth(0, 38, away) * (9 + 1.8 * math.sin(x * .13 + z * .05) + 1.5 * math.sin(z * .16 - x * .04))
-    return h
+    return h + (bump(x, z) if out < 0 else 0)
 
 
 axis_x = np.concatenate([np.linspace(-120, -53, 17)[:-1], np.arange(-53, 48.1, .55), np.linspace(49, 100, 14)])
@@ -90,15 +110,17 @@ camp.append((WEST, CAMP_SOUTH))
 far = [(FAR_EAST, -16), (EAST, -16), (EAST, SOUTH), (FAR_EAST, SOUTH), (FAR_EAST, b), (top, b), (top, a), (FAR_EAST, a)]
 floors += [[(top, 0, a), (top, 0, b), (foot, WATER, b), (foot, WATER, a)], [(foot, WATER, a), (foot, WATER, b), (FAR_EAST, WATER, b), (FAR_EAST, WATER, a)]]
 add("Land-colonly", flat(camp) + flat(far) + floors)
+bumpy = [[(x, bump(x, z), z) for x, z in ((a, c), (b, c), (b, d), (a, d))] for a, b in zip(axis_x, axis_x[1:]) for c, d in zip(axis_z, axis_z[1:]) if WEST <= a and b <= CAMP_EAST and NORTH <= c and d <= CAMP_SOUTH]
+add("Woods-colonly", [q for q in bumpy if max(v[1] for v in q) > .004])
 bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "levels", "mission_03", "land.glb"), export_format="GLB", export_yup=True, export_apply=True)
+places = lambda middle: np.arange(512) / 512 * METRES - METRES / 2 + middle
+save_height(os.path.join(ROOT, "levels", "mission_03", "height.png"), np.array([[height(x, z) for x in places(CENTRE[0])] for z in places(CENTRE[1])], np.float32), -2.0, 2.0)
 
 # --- Picture ---
 
 picture = Picture(SIZE, METRES, CENTRE, rng)
 X, Z, noise, to_line, to_box = picture.X, picture.Z, picture.noise, picture.to_line, picture.to_box
 wild = noise(18) * .5 + noise(50) * .35 + noise(140) * .2
-NORTH_ROAD = [(-14, -62), (-9, -46), (-3, -34), (1, -25), (-.5, -16), (-1, -8), (1, -2), (7, 1), (15, 1.5), (18, 1.5)]
-WEST_ROAD = [(-62, -6), (-48, -4), (-36, -5.5), (-26, -4), (-18, -4), (-9, -3), (-1, -4)]
 TO_JETTY = [(-1, -3), (-3, 2), (-4, 7), (-4, 12)]
 TO_SHACK = [(1, -20), (6, -21), (11, -22)]
 EAST_PATH = [(29, 1.5), (33, 1.0), (38, -2.5), (44, -5), (56, -8)]

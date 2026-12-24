@@ -115,6 +115,12 @@
 [ext_resource type="Texture2D" path="res://levels/mission_02/height.png" id="height"]
 [ext_resource type="Script" path="res://levels/components/scatter.gd" id="scatter"]
 [ext_resource type="Material" path="res://assets/materials/blades_north.tres" id="blades_north"]
+[ext_resource type="PackedScene" path="res://levels/nature/tree_birch_01.tscn" id="tree_birch_01_solid"]
+[ext_resource type="PackedScene" path="res://levels/nature/tree_birch_02.tscn" id="tree_birch_02_solid"]
+[ext_resource type="PackedScene" path="res://levels/nature/tree_fir_01.tscn" id="tree_fir_01_solid"]
+[ext_resource type="PackedScene" path="res://levels/nature/tree_fir_02.tscn" id="tree_fir_02_solid"]
+[ext_resource type="PackedScene" path="res://levels/nature/tree_fir_young_01.tscn" id="tree_fir_young_01_solid"]
+[ext_resource type="PackedScene" path="res://levels/nature/tree_pine_01.tscn" id="tree_pine_01_solid"]
 
 [sub_resource type="PlaneMesh" id="sea"]
 material = ExtResource("sea")
@@ -803,232 +809,232 @@ fact = &"pen_entered"
 [node name="ExtractionZone" parent="." instance=ExtResource("e58")]
 position = Vector3(27, 0.02, 3)
 
-[node name="Fir1" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir1" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-25.42, -0.06, -23.939)
 rotation_degrees = Vector3(0, 230, 0)
 scale = Vector3(0.92, 0.92, 0.92)
 
-[node name="Fir2" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir2" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-30.45, -0.06, -27.506)
 rotation_degrees = Vector3(0, 99, 0)
 scale = Vector3(1.01, 1.01, 1.01)
 
-[node name="Fir3" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir3" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-21.549, -0.029, 14.149)
 rotation_degrees = Vector3(0, 57, 0)
 scale = Vector3(1.06, 1.06, 1.06)
 
-[node name="Fir4" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir4" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-9.759, 0.536, -37.927)
 rotation_degrees = Vector3(0, 1, 0)
 scale = Vector3(0.94, 0.94, 0.94)
 
-[node name="Fir5" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir5" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-22.998, 0.285, 31.096)
 rotation_degrees = Vector3(0, 346, 0)
 scale = Vector3(0.88, 0.88, 0.88)
 
-[node name="Fir6" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir6" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-24.406, 0.097, -30.448)
 rotation_degrees = Vector3(0, 109, 0)
 scale = Vector3(0.99, 0.99, 0.99)
 
-[node name="Fir7" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir7" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-28.836, 0.097, -5.56)
 rotation_degrees = Vector3(0, 318, 0)
 scale = Vector3(1.07, 1.07, 1.07)
 
-[node name="Fir8" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir8" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-14.299, 0.473, -42.982)
 rotation_degrees = Vector3(0, 326, 0)
 scale = Vector3(0.93, 0.93, 0.93)
 
-[node name="Fir9" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir9" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-15.408, -0.06, -13.122)
 rotation_degrees = Vector3(0, 41, 0)
 scale = Vector3(0.84, 0.84, 0.84)
 
-[node name="Fir10" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir10" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(0.633, -0.06, -46.444)
 rotation_degrees = Vector3(0, 174, 0)
 scale = Vector3(0.97, 0.97, 0.97)
 
-[node name="Fir11" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir11" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-23.568, 0.16, -14.027)
 rotation_degrees = Vector3(0, 285, 0)
 scale = Vector3(0.96, 0.96, 0.96)
 
-[node name="Fir12" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir12" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-20.406, 0.16, 24.894)
 rotation_degrees = Vector3(0, 189, 0)
 scale = Vector3(1.06, 1.06, 1.06)
 
-[node name="Fir13" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir13" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-30.661, 0.316, 32.305)
 rotation_degrees = Vector3(0, 355, 0)
 scale = Vector3(0.96, 0.96, 0.96)
 
-[node name="Fir14" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir14" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-31.264, 0.316, -40.135)
 rotation_degrees = Vector3(0, 71, 0)
 scale = Vector3(0.91, 0.91, 0.91)
 
-[node name="Fir15" parent="Navigation" instance=ExtResource("tree_fir_01")]
+[node name="Fir15" parent="Navigation" instance=ExtResource("tree_fir_01_solid")]
 position = Vector3(-22.945, 0.16, 4.905)
 rotation_degrees = Vector3(0, 293, 0)
 scale = Vector3(1.05, 1.05, 1.05)
 
-[node name="FirYoung1" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung1" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-15.132, 0.16, 23.219)
 rotation_degrees = Vector3(0, 128, 0)
 scale = Vector3(0.84, 0.84, 0.84)
 
-[node name="FirYoung2" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung2" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-8.216, 0.003, 22.18)
 rotation_degrees = Vector3(0, 130, 0)
 scale = Vector3(0.9, 0.9, 0.9)
 
-[node name="FirYoung3" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung3" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-4.147, 0.379, 31.224)
 rotation_degrees = Vector3(0, 23, 0)
 scale = Vector3(0.91, 0.91, 0.91)
 
-[node name="FirYoung4" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung4" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-32.892, 0.065, -14.719)
 rotation_degrees = Vector3(0, 242, 0)
 scale = Vector3(0.99, 0.99, 0.99)
 
-[node name="FirYoung5" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung5" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-26.645, 0.662, -43.769)
 rotation_degrees = Vector3(0, 270, 0)
 scale = Vector3(1.01, 1.01, 1.01)
 
-[node name="FirYoung6" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung6" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-22.575, 0.379, -38.015)
 rotation_degrees = Vector3(0, 346, 0)
 scale = Vector3(1.06, 1.06, 1.06)
 
-[node name="FirYoung7" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung7" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-19.162, 0.254, 39.053)
 rotation_degrees = Vector3(0, 241, 0)
 scale = Vector3(0.93, 0.93, 0.93)
 
-[node name="FirYoung8" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung8" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-24.425, 0.222, 36.422)
 rotation_degrees = Vector3(0, 187, 0)
 scale = Vector3(0.83, 0.83, 0.83)
 
-[node name="FirYoung9" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung9" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-9.7, 0.505, 35.996)
 rotation_degrees = Vector3(0, 167, 0)
 scale = Vector3(0.9, 0.9, 0.9)
 
-[node name="FirYoung10" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung10" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-11.109, 0.567, 27.096)
 rotation_degrees = Vector3(0, 321, 0)
 scale = Vector3(0.89, 0.89, 0.89)
 
-[node name="FirYoung11" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung11" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-27.784, 0.16, 12.261)
 rotation_degrees = Vector3(0, 229, 0)
 scale = Vector3(1.03, 1.03, 1.03)
 
-[node name="FirYoung12" parent="Navigation" instance=ExtResource("tree_fir_young_01")]
+[node name="FirYoung12" parent="Navigation" instance=ExtResource("tree_fir_young_01_solid")]
 position = Vector3(-22.943, 0.411, -8.202)
 rotation_degrees = Vector3(0, 224, 0)
 scale = Vector3(0.85, 0.85, 0.85)
 
-[node name="Birch1" parent="Navigation" instance=ExtResource("tree_birch_01")]
+[node name="Birch1" parent="Navigation" instance=ExtResource("tree_birch_01_solid")]
 position = Vector3(-31.351, -0.029, -34.533)
 rotation_degrees = Vector3(0, 142, 0)
 scale = Vector3(1.03, 1.03, 1.03)
 
-[node name="Birch2" parent="Navigation" instance=ExtResource("tree_birch_01")]
+[node name="Birch2" parent="Navigation" instance=ExtResource("tree_birch_01_solid")]
 position = Vector3(-16.083, 0.348, -36.925)
 rotation_degrees = Vector3(0, 141, 0)
 scale = Vector3(1.07, 1.07, 1.07)
 
-[node name="Pine1" parent="Navigation" instance=ExtResource("tree_pine_01")]
+[node name="Pine1" parent="Navigation" instance=ExtResource("tree_pine_01_solid")]
 position = Vector3(-29.556, 0.348, 4.693)
 rotation_degrees = Vector3(0, 245, 0)
 scale = Vector3(1.03, 1.03, 1.03)
 
-[node name="Pine2" parent="Navigation" instance=ExtResource("tree_pine_01")]
+[node name="Pine2" parent="Navigation" instance=ExtResource("tree_pine_01_solid")]
 position = Vector3(-32.063, 0.254, 26.609)
 rotation_degrees = Vector3(0, 149, 0)
 scale = Vector3(0.98, 0.98, 0.98)
 
-[node name="Pine3" parent="Navigation" instance=ExtResource("tree_pine_01")]
+[node name="Pine3" parent="Navigation" instance=ExtResource("tree_pine_01_solid")]
 position = Vector3(-20.419, 0.505, -44.341)
 rotation_degrees = Vector3(0, 27, 0)
 scale = Vector3(0.92, 0.92, 0.92)
 
-[node name="Pine4" parent="Navigation" instance=ExtResource("tree_pine_01")]
+[node name="Pine4" parent="Navigation" instance=ExtResource("tree_pine_01_solid")]
 position = Vector3(-29.9, 0.222, 38.323)
 rotation_degrees = Vector3(0, 146, 0)
 scale = Vector3(1.06, 1.06, 1.06)
 
-[node name="Pine5" parent="Navigation" instance=ExtResource("tree_pine_01")]
+[node name="Pine5" parent="Navigation" instance=ExtResource("tree_pine_01_solid")]
 position = Vector3(-4.542, 0.442, -42.461)
 rotation_degrees = Vector3(0, 282, 0)
 scale = Vector3(0.89, 0.89, 0.89)
 
-[node name="Pine6" parent="Navigation" instance=ExtResource("tree_pine_01")]
+[node name="Pine6" parent="Navigation" instance=ExtResource("tree_pine_01_solid")]
 position = Vector3(-16.697, -0.06, -18.779)
 rotation_degrees = Vector3(0, 198, 0)
 scale = Vector3(1.02, 1.02, 1.02)
 
-[node name="Pine7" parent="Navigation" instance=ExtResource("tree_pine_01")]
+[node name="Pine7" parent="Navigation" instance=ExtResource("tree_pine_01_solid")]
 position = Vector3(-15.994, 0.128, 33.886)
 rotation_degrees = Vector3(0, 178, 0)
 scale = Vector3(0.92, 0.92, 0.92)
 
-[node name="Pine8" parent="Navigation" instance=ExtResource("tree_pine_01")]
+[node name="Pine8" parent="Navigation" instance=ExtResource("tree_pine_01_solid")]
 position = Vector3(-27.446, 0.379, 23.312)
 rotation_degrees = Vector3(0, 214, 0)
 scale = Vector3(0.83, 0.83, 0.83)
 
-[node name="BirchThin1" parent="Navigation" instance=ExtResource("tree_birch_02")]
+[node name="BirchThin1" parent="Navigation" instance=ExtResource("tree_birch_02_solid")]
 position = Vector3(-22.858, 0.222, -19.551)
 rotation_degrees = Vector3(0, 204, 0)
 scale = Vector3(0.85, 0.85, 0.85)
 
-[node name="BirchThin2" parent="Navigation" instance=ExtResource("tree_birch_02")]
+[node name="BirchThin2" parent="Navigation" instance=ExtResource("tree_birch_02_solid")]
 position = Vector3(-17.855, -0.06, 7.693)
 rotation_degrees = Vector3(0, 135, 0)
 scale = Vector3(1.08, 1.08, 1.08)
 
-[node name="BirchThin3" parent="Navigation" instance=ExtResource("tree_birch_02")]
+[node name="BirchThin3" parent="Navigation" instance=ExtResource("tree_birch_02_solid")]
 position = Vector3(-16.006, -0.029, -6.85)
 rotation_degrees = Vector3(0, 57, 0)
 scale = Vector3(0.9, 0.9, 0.9)
 
-[node name="BirchThin4" parent="Navigation" instance=ExtResource("tree_birch_02")]
+[node name="BirchThin4" parent="Navigation" instance=ExtResource("tree_birch_02_solid")]
 position = Vector3(-19.222, 0.16, 19.196)
 rotation_degrees = Vector3(0, 33, 0)
 scale = Vector3(0.89, 0.89, 0.89)
 
-[node name="FirHigh1" parent="Navigation" instance=ExtResource("tree_fir_02")]
+[node name="FirHigh1" parent="Navigation" instance=ExtResource("tree_fir_02_solid")]
 position = Vector3(-4.72, 0.473, -35.851)
 rotation_degrees = Vector3(0, 262, 0)
 scale = Vector3(0.95, 0.95, 0.95)
 
-[node name="FirHigh2" parent="Navigation" instance=ExtResource("tree_fir_02")]
+[node name="FirHigh2" parent="Navigation" instance=ExtResource("tree_fir_02_solid")]
 position = Vector3(-29.365, 0.285, 17.946)
 rotation_degrees = Vector3(0, 244, 0)
 scale = Vector3(0.86, 0.86, 0.86)
 
-[node name="FirHigh3" parent="Navigation" instance=ExtResource("tree_fir_02")]
+[node name="FirHigh3" parent="Navigation" instance=ExtResource("tree_fir_02_solid")]
 position = Vector3(-15.827, -0.06, -26.463)
 rotation_degrees = Vector3(0, 224, 0)
 scale = Vector3(0.95, 0.95, 0.95)
 
-[node name="FirHigh4" parent="Navigation" instance=ExtResource("tree_fir_02")]
+[node name="FirHigh4" parent="Navigation" instance=ExtResource("tree_fir_02_solid")]
 position = Vector3(-29.786, 0.065, -20.12)
 rotation_degrees = Vector3(0, 259, 0)
 scale = Vector3(0.86, 0.86, 0.86)
 
-[node name="FirHigh5" parent="Navigation" instance=ExtResource("tree_fir_02")]
+[node name="FirHigh5" parent="Navigation" instance=ExtResource("tree_fir_02_solid")]
 position = Vector3(-9.629, 0.285, -46.505)
 rotation_degrees = Vector3(0, 141, 0)
 scale = Vector3(1.04, 1.04, 1.04)

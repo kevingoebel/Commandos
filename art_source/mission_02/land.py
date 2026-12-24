@@ -3,7 +3,7 @@ Run from the project folder:
 
     blender -b --factory-startup -P art_source/mission_02/land.py
 
-The channels of the picture are explained in assets/materials/ground.gdshader."""
+The channels of the picture are explained in assets/materials/terrain.gdshader."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.dont_write_bytecode = True

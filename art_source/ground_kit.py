@@ -1,6 +1,6 @@
 """Shared by the scripts that make the ground of a level: ground as a model, and the picture that
 says what covers it. Everything uses Godot's axes: X is east, Z is south. The channels of the
-picture are explained in assets/materials/ground.gdshader."""
+picture are explained in assets/materials/terrain.gdshader."""
 import math, os
 import bpy
 import numpy as np
