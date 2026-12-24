@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/gallery/gallery.gd" id="1"]
-[ext_resource type="Environment" path="res://levels/benchmark/late_sun.tres" id="2"]
+[ext_resource type="Environment" path="res://levels/late_sun.tres" id="2"]
 [ext_resource type="PackedScene" path="res://actors/operatives/operative.tscn" id="3"]
 [ext_resource type="Resource" path="res://actors/operatives/green_beret/green_beret.tres" id="4"]
 [ext_resource type="Material" path="res://levels/gallery/ground.tres" id="5"]

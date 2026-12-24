@@ -5,7 +5,19 @@
 [sub_resource type="StandardMaterial3D" id="material"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.2, 0.45, 0.6, 0.12)
+albedo_color = Color(0.25, 0.55, 0.75, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="edge_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.45, 0.8, 1, 0.75)
+
+[sub_resource type="TorusMesh" id="edge"]
+material = SubResource("edge_material")
+inner_radius = 2.94
+outer_radius = 3.02
+rings = 48
+ring_segments = 4
 
 [sub_resource type="CylinderMesh" id="mesh"]
 material = SubResource("material")
@@ -20,3 +32,8 @@ script = ExtResource("1")
 position = Vector3(0, 0.03, 0)
 cast_shadow = 0
 mesh = SubResource("mesh")
+
+[node name="Edge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("edge")

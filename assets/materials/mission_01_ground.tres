@@ -1,0 +1,35 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/terrain.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://levels/mission_01/earth_map.png" id="earth_map"]
+[ext_resource type="Texture2D" path="res://assets/materials/noise.tres" id="noise"]
+[ext_resource type="Texture2D" path="res://assets/textures/leafy_grass_diff.jpg" id="grass_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_leaves_02_diff.jpg" id="moss_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_leaves_02_nor.jpg" id="moss_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/gravelly_sand_diff.jpg" id="road_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/gravelly_sand_nor.jpg" id="road_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_ground_04_diff.jpg" id="rough_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/forest_ground_04_nor.jpg" id="rough_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08_diff.jpg" id="cobble_colour"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08_nor.jpg" id="cobble_normal"]
+
+[resource]
+resource_name = "mission_01_ground"
+shader = ExtResource("shader")
+shader_parameter/earth_map = ExtResource("earth_map")
+shader_parameter/noise = ExtResource("noise")
+shader_parameter/grass_colour = ExtResource("grass_colour")
+shader_parameter/moss_colour = ExtResource("moss_colour")
+shader_parameter/moss_normal = ExtResource("moss_normal")
+shader_parameter/road_colour = ExtResource("road_colour")
+shader_parameter/road_normal = ExtResource("road_normal")
+shader_parameter/rough_colour = ExtResource("rough_colour")
+shader_parameter/rough_normal = ExtResource("rough_normal")
+shader_parameter/cobble_colour = ExtResource("cobble_colour")
+shader_parameter/cobble_normal = ExtResource("cobble_normal")
+shader_parameter/map_size = 100.0
+shader_parameter/road_tint = Color(1.0, 0.98, 0.86, 1)
+shader_parameter/cobble_tint = Color(0.92, 0.92, 0.9, 1)
+shader_parameter/rough_tint = Color(0.98, 0.98, 0.88, 1)
+shader_parameter/sky_tint = Color(0.31, 0.31, 0.28, 1)
+shader_parameter/earth_strength = 0.7

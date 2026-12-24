@@ -84,7 +84,7 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Abilities.** An ability is a scene listed in `CharacterData`. It has an ID, a name, an icon and the navigation layers it opens up. Abilities the player triggers, such as the whistle, extend `Ability`, set an input action and override `activate()`. All others have a hint, which the button in the action bar shows. An ability can also hide its operative from guards in plain sight, with `fools()`, and remember its state in saved games.
 
-**Water.** `Water` is a rectangle with its own navigation region. Its mesh joins the banks where they are at most 0.2 m higher. Higher banks, such as a quay, need a ladder: a `TraversalLink` on the swim layer with a travel cost of 2. `holes` are the parts of the rectangle that are land. Swimming ignores collisions, so do not put obstacles in the water yet.
+**Water.** `Water` is a rectangle with its own navigation region. Its mesh joins the banks where they are at most 0.2 m higher. Where banks slope, `overlap` lets the visible surface continue under them. Higher banks, such as a quay, need a ladder: a `TraversalLink` on the swim layer with a travel cost of 2. `holes` are the parts of the rectangle that are land. Swimming ignores collisions, so do not put obstacles in the water yet.
 
 **Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it.
 
@@ -131,7 +131,7 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 Hidden structure keeps casting shadows, so the lighting inside stays right. Mouse picking and the camera ignore it. Contents and actors on hidden storeys are hidden completely. Whoever swims below a building, as in the dock of the submarine pen, counts as on its ground floor.
 
-**Ground.** `ground.gdshader` mixes grass, earth, cobblestones, concrete slabs and water by a picture of the level, the earth map. Its red, green, blue and alpha channels are explained at the top of the shader. `Grass` scatters grass where the red channel is low, or within its `bareness`. The maps are drawn by `art_source/mission_01/earth_map.py` and the `land.py` of missions 2 and 3, which also build the land, coast and river. They share `art_source/ground_kit.py`. What lies outside the playable area is in `Surroundings`, without collision.
+**Ground.** `ground.gdshader` mixes grass, earth, cobblestones, concrete slabs and water by a picture of the level, the earth map. Its red, green, blue and alpha channels are explained at the top of the shader. `Grass` scatters grass where the red channel is low, or within its `bareness`. In the new look, `terrain.gdshader` does the same with more variety, and `Scatter` spreads plants and stones. Mission 1 and the benchmark scene use them. The maps are drawn by the `land.py` of each level in `art_source/`, which also builds the land, coast and river. They share `art_source/ground_kit.py`. Land may be uneven, but must be level on both sides of cover, or guards look over it. What lies outside the playable area is in `Surroundings`, without collision.
 
 **Worn surfaces.** Most materials use `weathered.gdshader`. It adds streaks, stains, damp feet of walls, moss and rust to a texture, by position in the world, so no two copies of a model look the same. Set `world_mapped` for boxes built in Godot, which have no fitting UVs. Seas and rivers share `sea.gdshader`.
 
@@ -145,7 +145,7 @@ godot --path . --resolution 1600x900 --script art_source/ui/level_pictures.gd --
 
 ## Performance
 
-The game is limited to 60 frames per second (project setting **Application > Run > Max FPS**), and the 3D view to 1440 lines (`MAX_LINES` in `core/main.gd`). Measured in mission 1 on a 3840 x 2160 screen, with an RTX 5070 Ti Laptop:
+The game is limited to 60 frames per second (project setting **Application > Run > Max FPS**), and the 3D view to 1200 lines (`MAX_LINES` in `core/main.gd`) with smooth edges (MSAA 4x, in the project settings). Measured in the first version of mission 1, without smooth edges, on a 3840 x 2160 screen, with an RTX 5070 Ti Laptop:
 
 | | Graphics card load | Graphics card power |
 |---|---|---|
@@ -157,9 +157,11 @@ The game is limited to 60 frames per second (project setting **Application > Run
 
 The picture of an open peek view adds about 9 W, measured in mission 3. It costs nothing while it is closed.
 
-The benchmark scene of the new look needs 49 W at 60 frames per second, against 37 W for mission 1 on the same day. It smooths edges (MSAA 4x) and draws 1200 lines instead of 1440, which looks the same and saves 6 W. Finer shadows and indirect light (SSIL) were left out because they cost much and showed little.
+The benchmark scene of the new look needs 49 W at 60 frames per second, against 37 W for mission 1 on the same day. With smooth edges, 1200 lines look the same as 1440 and save 6 W, so the whole game now uses both. Finer shadows and indirect light (SSIL) were left out because they cost much and showed little.
 
-With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.
+With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. With smooth edges at 1200 lines, the harbour needs 38 W and the jungle camp 40 W. Mission 1 in the look of Phase 14 needs 47 W, and 56 W while a peek view is open; a frame takes 3.4 ms on the graphics card.
+
+Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.
 
 Lamps with shadows are the most expensive part of a level for the processor. Their shadows are only redrawn when something within their range changes, so do not set properties of walls and props every frame, not even to the same value.
 

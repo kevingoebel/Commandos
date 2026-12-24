@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/benchmark/benchmark.gd" id="level"]
-[ext_resource type="Environment" path="res://levels/benchmark/late_sun.tres" id="late_sun"]
+[ext_resource type="Environment" path="res://levels/late_sun.tres" id="late_sun"]
 [ext_resource type="PackedScene" path="res://levels/benchmark/land.glb" id="land"]
 [ext_resource type="NavigationMesh" path="res://levels/benchmark/benchmark_navmesh.tres" id="navmesh"]
 [ext_resource type="PackedScene" path="res://levels/buildings/farmhouse_02.tscn" id="house"]
@@ -53,7 +52,6 @@
 [ext_resource type="PackedScene" path="res://assets/models/environment/rocks/pebbles_02.glb" id="pebbles_02"]
 
 [node name="Benchmark" type="Node3D"]
-script = ExtResource("level")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("late_sun")

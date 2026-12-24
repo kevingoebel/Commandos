@@ -36,7 +36,8 @@ CATEGORIES = {
 # scenes of their own in levels/components/, because they only stop people.
 SOLID = {
     "fence_board_2m": (2, .24, 1.5), "fence_board_4m": (4, .24, 1.5), "fence_board_4m_broken": (4, .24, 1.5), "gate_farm_3m": (3.3, .2, 1.3),
-    "wall_stone_2m": (2, .5, 1.0), "wall_stone_4m": (4, .5, 1.0), "wall_stone_4m_broken": (4, .5, .9), "hedge_2m": (2, 1.1, 1.5), "hedge_4m": (4, 1.1, 1.5),
+    "wall_stone_2m": (2, .5, 1.0), "wall_stone_4m": (4, .5, 1.0), "wall_stone_4m_broken": (4, .5, .9), "wall_stone_5m": (5, .5, 1.15),
+    "wall_stone_6m": (6, .5, 1.15), "hedge_2m": (2, 1.1, 1.8), "hedge_4m": (4, 1.1, 1.8), "crate_large_02": (1.36, 1.36, 1.2), "crates_high_2m": (1.95, 1.95, 1.95), "crates_high_3m": (2.95, 1.45, 1.95),
     "log_pile": (2.5, 1.1, 1.2), "milk_churns": (.9, .7, .7), "grain_sacks": (2.2, 1.1, .5), "farm_crates": (2.0, 1.9, 1.1), "crate_large_01": (1.0, .85, .77),
     "crate_small_01": (.62, .5, .4), "barrel_01": (.7, .7, .95), "sandbags_2m": (2.2, .75, .9), "tree_stump_01": (.65, .65, .45), "tree_fallen_01": (4.2, .5, .45),
     "hay_cart": (3.9, 1.9, 1.4),

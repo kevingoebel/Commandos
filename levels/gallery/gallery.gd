@@ -1,4 +1,4 @@
-extends "res://levels/benchmark/benchmark.gd"
+extends Node3D
 ## Shows every generated model with its name and number of triangles, in the light of the benchmark
 ## scene. New models appear by themselves. See art_source/generate.py.
 
@@ -16,7 +16,6 @@ var _depth := 0.0
 
 
 func _ready() -> void:
-	super()
 	for path: String in BUILDINGS:
 		_show(path)
 	for room: String in ROOMS:

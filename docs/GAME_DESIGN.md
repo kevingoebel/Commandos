@@ -118,7 +118,7 @@ A building opens up when the selected operative goes inside: higher storeys and 
 
 ## Stealth
 
-- **Vision:** guards see in a cone that walls and closed doors block. The near part sees everyone. The far part misses crouching and swimming operatives. Low walls and tall undergrowth hide crouching operatives.
+- **Vision:** guards see in a cone that walls and closed doors block. The near part sees everyone. The far part misses crouching and swimming operatives. Low walls, tall undergrowth and bushes higher than a man hide crouching operatives. Lower bushes hide nobody.
 - **Hearing:** actions make noise with a radius. Running carries 9 m, walking 2.5 m and a whistle 12 m. Crouching is silent. Walls and floors halve these distances.
 - **Suspicion:** builds while a guard can see an operative and fades when they cannot. It builds in a quarter of a second up close and in two seconds at the edge of the cone. Alerted guards are three times as quick.
 - **Lookouts:** a guard on a tower or a roof watches the ground below. Whoever stands close under the wall is out of sight.
@@ -178,7 +178,7 @@ The first mission must be winnable in at least three clearly different ways.
 
 ### Mission 1: Operation Nightjar (proposal)
 
-Occupied France, May 1943, at dusk. A radio station in a farmhouse reports Allied aircraft, and has to fall silent before tonight's bombers cross the coast. Six guards protect it. The Green Beret and the Spy go in, and both must reach the boat if both are alive.
+Occupied France, May 1943, in the evening sun. A radio station in a farmhouse reports Allied aircraft, and has to fall silent before tonight's bombers cross the coast. Six guards protect it. The Green Beret and the Spy go in, and both must reach the boat if both are alive.
 
 | Objective | Kind |
 |---|---|

@@ -42,6 +42,39 @@ def smooth(a, b, v):
     return t * t * (3 - 2 * t)
 
 
+def step(a, b, v):
+    """The same as smooth, for a whole picture."""
+    t = np.clip((v - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def export_land(path, height, metres, xs, zs, material):
+    """Saves uneven ground with collision as a model. height is a picture in metres, centred on zero,
+    and the ground goes on level outside it. xs and zs are the lines of the grid."""
+    size = len(height)
+    pixel = lambda v: int(np.clip((v / metres + .5) * size, 0, size - 1))
+    point = lambda x, z: (float(x), float(height[pixel(z), pixel(x)]), float(z))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    land = add("Land-col", [[point(a, c), point(b, c), point(b, d), point(a, d)] for a, b in zip(xs, xs[1:]) for c, d in zip(zs, zs[1:])])
+    weld = land.modifiers.new("weld", "WELD")
+    weld.merge_threshold = .001
+    for polygon in land.data.polygons:
+        polygon.use_smooth = True
+    land.data.materials.append(bpy.data.materials.new(material))
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_apply=True)
+
+
+def save_height(path, height, low, high, pixels=512):
+    """Saves a small picture of the height for Scatter: low is black and high is white."""
+    k = len(height) // pixels
+    small = np.clip((height.reshape(pixels, k, pixels, k).mean((1, 3)) - low) / (high - low), 0, 1)
+    image = bpy.data.images.new("height", pixels, pixels)
+    image.colorspace_settings.name = "Non-Color"
+    image.pixels.foreach_set(np.dstack([small, small, small, np.ones_like(small)]).astype(np.float32)[::-1].ravel())
+    image.filepath_raw, image.file_format = path, "PNG"
+    image.save()
+
+
 # --- Picture ---
 
 class Picture:

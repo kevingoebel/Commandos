@@ -9,7 +9,7 @@ from ground_kit import *
 
 SIZE, METRES, CENTRE = 2048, 100.0, (0.0, 0.0)
 # Heights between these two become black and white in the picture of heights.
-LOW, HIGH, HEIGHT_PIXELS = -1.0, 4.0, 512
+LOW, HIGH = -1.0, 4.0
 OUT = os.path.join(ROOT, "levels", "benchmark")
 picture = Picture(SIZE, METRES, CENTRE, np.random.default_rng(14))
 X, Z, noise, to_line, to_box = picture.X, picture.Z, picture.noise, picture.to_line, picture.to_box
@@ -19,7 +19,6 @@ YARD = [(-3, 7), (-1.6, 2), (-.6, -4), (-.4, -11), (-3, -17)]
 BARN_WAY = [(-1, -1), (2, -2.2), (6, -3)]
 PADS = ((-8, -4, 5.4, 4.4), (6, -9, 3.4, 4.4))           # under the buildings
 
-step = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
 road = to_line(ROAD, 9)
 ways = np.minimum(to_line(YARD, 9), to_line(BARN_WAY, 9))
 pads = np.minimum(to_box(*PADS[0]), to_box(*PADS[1]))
@@ -33,26 +32,10 @@ height = height * step(1.2, 5, road) + (height * .35 - .13) * (1 - step(1.2, 5, 
 height += .10 * np.exp(-((road - 3.1) / .7) ** 2)             # a low bank beside the road
 height = np.clip(height, LOW, HIGH)
 
-at = lambda x, z: float(height[int(np.clip((z / METRES + .5) * SIZE, 0, SIZE - 1)), int(np.clip((x / METRES + .5) * SIZE, 0, SIZE - 1))])
-bpy.ops.wm.read_factory_settings(use_empty=True)
 near, far = np.arange(-30, 30.1, .5), np.arange(-50, -30, 2.0)
-xs = np.concatenate([[-110], far, near, -far[::-1], [110]])
-point = lambda x, z: (float(x), at(x, z), float(z))
-land = add("Land-col", [[point(a, c), point(b, c), point(b, d), point(a, d)] for a, b in zip(xs, xs[1:]) for c, d in zip(xs, xs[1:])])
-weld = land.modifiers.new("weld", "WELD")
-weld.merge_threshold = .001
-for polygon in land.data.polygons:
-    polygon.use_smooth = True
-land.data.materials.append(bpy.data.materials.new("benchmark_ground"))
-bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "land.glb"), export_format="GLB", export_yup=True, export_apply=True)
-
-step_size = SIZE // HEIGHT_PIXELS
-small = np.clip((height.reshape(HEIGHT_PIXELS, step_size, HEIGHT_PIXELS, step_size).mean((1, 3)) - LOW) / (HIGH - LOW), 0, 1)
-image = bpy.data.images.new("height", HEIGHT_PIXELS, HEIGHT_PIXELS)
-image.colorspace_settings.name = "Non-Color"
-image.pixels.foreach_set(np.dstack([small, small, small, np.ones_like(small)]).astype(np.float32)[::-1].ravel())
-image.filepath_raw, image.file_format = os.path.join(OUT, "height.png"), "PNG"
-image.save()
+lines = np.concatenate([[-110], far, near, -far[::-1], [110]])
+export_land(os.path.join(OUT, "land.glb"), height, METRES, lines, lines, "benchmark_ground")
+save_height(os.path.join(OUT, "height.png"), height, LOW, HIGH)
 
 # --- Cover ---
 wild = noise(18) * .5 + noise(50) * .35 + noise(140) * .2
@@ -78,4 +61,4 @@ shape = noise(60) * .30 + noise(150) * .16
 for x, z, r in ((-13.4, 9.6, .8), (6.4, 5.6, .7), (-1.6, -7.4, .8)):
     wet = np.maximum(wet, picture.puddle(x, z, r, shape))
 picture.save(os.path.join(OUT, "earth_map.png"), red, green, wet, np.ones_like(red))
-print("land done", land.name, round(height.min(), 2), round(height.max(), 2))
+print("land done", round(height.min(), 2), round(height.max(), 2))

@@ -59,6 +59,30 @@ func test_stealing_the_codes_through_the_storeroom_window() -> void:
 	assert(MissionManager.facts.has(&"codes_stolen"))
 
 
+func test_cover_hides_from_guards() -> void:
+	await _start()
+	var guard: Enemy = _level.get_node("Enemies/YardGuard")
+	guard.states.change_to(guard.idle_state)
+	guard.set_physics_process(false)
+	# Low cover only hides whoever crouches, and high cover also whoever stands.
+	var high: Array[String] = ["HedgeStart2", "HedgeSouth2", "HedgeNorth2", "CrateYard", "CrateField", "CrateNorth"]
+	var low: Array[String] = ["LowWallYard", "LowWallBarn", "LowWallSouth", "LowWallNorth", "LowWallBank"]
+	for cover_name in high + low:
+		var cover: Node3D = _level.get_node("Navigation/" + cover_name)
+		var across := cover.global_basis.z.normalized()
+		_operative.crouching = false
+		_operative.global_position = cover.global_position + across * 1.4
+		guard.global_position = cover.global_position - across * 4.0
+		guard.look_at(cover.global_position, Vector3.UP, true)
+		await _wait(5)
+		var seen := guard.perception.visible_point(_operative) != Vector3.INF
+		assert(seen == (cover_name in low), cover_name + ", standing")
+		if seen:
+			_operative.toggle_crouch()
+			await _wait(5)
+			assert(guard.perception.visible_point(_operative) == Vector3.INF, cover_name + ", crouching")
+
+
 func test_the_alarm_fails_only_the_optional_objective() -> void:
 	await _start(true)
 	(get_tree().get_first_node_in_group("alarm") as Alarm).raise(Vector3.ZERO)

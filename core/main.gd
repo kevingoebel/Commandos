@@ -4,8 +4,9 @@ extends Node3D
 ## Regions of a new level join the navigation map a few frames after they appear.
 const NAVIGATION_FRAMES := 5
 ## On larger screens the 3D view is drawn with this many lines and enlarged, which saves a lot
-## of power. Text and buttons stay sharp.
-const MAX_LINES := 1440.0
+## of power. Text and buttons stay sharp. With the smooth edges from the project settings, more
+## lines cannot be seen.
+const MAX_LINES := 1200.0
 
 var _level: Node
 

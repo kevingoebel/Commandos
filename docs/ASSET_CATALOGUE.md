@@ -110,7 +110,10 @@ At most 2,500 triangles each.
 | `wall_stone_2m` | 528 | 2.0 x 0.5 x 1.1 | `farm.stone_wall` | seed 9, length 2 |
 | `wall_stone_4m` | 1,236 | 4.0 x 0.5 x 1.1 | `farm.stone_wall` | seed 10, length 4 |
 | `wall_stone_4m_broken` | 996 | 4.0 x 1.7 x 1.0 | `farm.stone_wall` | seed 11, length 4, broken True |
+| `wall_stone_5m` | 1,524 | 5.0 x 0.5 x 1.2 | `farm.stone_wall` | seed 13, length 5, high 1.1 |
+| `wall_stone_6m` | 1,776 | 6.0 x 0.5 x 1.2 | `farm.stone_wall` | seed 14, length 6, high 1.1 |
 | `gate_farm_3m` | 160 | 3.4 x 0.2 x 1.7 | `farm.farm_gate` | seed 12 |
+| `bridge_side_6m` | 396 | 6.4 x 0.5 x 1.0 | `farm.bridge_side` | seed 15, length 6 |
 
 ## environment/props
 
@@ -125,6 +128,9 @@ At most 2,500 triangles each.
 | `farm_crates` | 1,404 | 2.1 x 1.9 x 1.2 | `farm.crates` | seed 54 |
 | `crate_large_01` | 372 | 1.0 x 0.9 x 0.8 | `farm.single_crate` | seed 55 |
 | `crate_small_01` | 252 | 0.6 x 0.5 x 0.4 | `farm.single_crate` | seed 56, size (0.62, 0.45, 0.38) |
+| `crate_large_02` | 552 | 1.4 x 1.4 x 1.2 | `farm.single_crate` | seed 59, size (1.36, 1.36, 1.18) |
+| `crates_high_2m` | 1,968 | 2.0 x 2.0 x 2.0 | `farm.crates` | seed 60, places ((-0.49, 0, 0, 0.97, 1.92, 1.02, 1), (0.5, 0.01, 0, 0.96, 1.9, 0.98, -1), (-0.08, 0.46, 1.02, 1.8, 0.98, 0.92, 2), (-0.3, -0.49, 1.02, 1.28, 0.88, 0.88, -3)) |
+| `crates_high_3m` | 1,944 | 3.0 x 1.5 x 2.0 | `farm.crates` | seed 61, places ((-0.76, 0, 0, 1.46, 1.44, 1.04, 1), (0.75, 0.01, 0, 1.44, 1.4, 1.0, -2), (-0.68, 0, 1.04, 1.5, 1.32, 0.9, -2), (0.78, 0.04, 1.0, 1.34, 1.24, 0.92, 3)) |
 | `barrel_01` | 376 | 0.8 x 0.7 x 0.9 | `farm.barrel` | seed 57 |
 | `sandbags_2m` | 2,160 | 2.6 x 0.9 x 0.8 | `farm.sandbags` | seed 58 |
 

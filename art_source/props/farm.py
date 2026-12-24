@@ -98,6 +98,21 @@ def stone_wall(seed, length, high=.95, broken=False):
     return b
 
 
+def bridge_side(seed, length):
+    """The side of a low bridge: stones from below the water to a kerb above the road."""
+    b = Prop(seed)
+    r = b.rng
+    for z, h, thick in ((-.75, .36, .40), (-.38, .36, .36), (0, .26, .42)):
+        x = -length / 2 - r.uniform(0, .2)
+        while x < length / 2:
+            w = r.uniform(.40, .75)
+            shaded(b, .42, .80)
+            b.box("cut_stone", (x + w / 2, r.uniform(-.015, .015), z + h / 2), (w - .014, thick * r.uniform(.96, 1.04), h), None, .018)
+            x += w
+    b.tint = GREY(1.0)
+    return b
+
+
 def farm_gate(seed, wide=3.0):
     """A closed gate of five bars between two posts."""
     b = Prop(seed)
@@ -252,10 +267,13 @@ def crate(b, x, y, z, w, d, h, a):
         beam(b, "wood_dark", place(sx * (w / 2 - .10), -d / 2, h + .012), place(sx * (w / 2 - .10), d / 2, h + .012), .08, .022)
 
 
-def crates(seed):
-    """Crates of different sizes, thrown together."""
+THROWN = ((-.55, 0, 0, 1.0, .8, .75, 4), (.50, .06, 0, .85, .85, .62, -9), (-.42, .02, .75, .70, .55, .42, 14), (.52, .04, .62, .62, .50, .34, -24), (.15, -.92, 0, .72, .55, .45, 21))
+
+
+def crates(seed, places=THROWN):
+    """Crates of different sizes: x, y, z, width, depth, height, and degrees."""
     b = Prop(seed)
-    for numbers in ((-.55, 0, 0, 1.0, .8, .75, 4), (.50, .06, 0, .85, .85, .62, -9), (-.42, .02, .75, .70, .55, .42, 14), (.52, .04, .62, .62, .50, .34, -24), (.15, -.92, 0, .72, .55, .45, 21)):
+    for numbers in places:
         crate(b, *numbers)
     return b
 
@@ -302,7 +320,10 @@ FENCES = {
     "wall_stone_2m": (stone_wall, dict(seed=9, length=2)),
     "wall_stone_4m": (stone_wall, dict(seed=10, length=4)),
     "wall_stone_4m_broken": (stone_wall, dict(seed=11, length=4, broken=True)),
+    "wall_stone_5m": (stone_wall, dict(seed=13, length=5, high=1.1)),
+    "wall_stone_6m": (stone_wall, dict(seed=14, length=6, high=1.1)),
     "gate_farm_3m": (farm_gate, dict(seed=12)),
+    "bridge_side_6m": (bridge_side, dict(seed=15, length=6)),
 }
 PROPS = {
     "log_pile": (log_pile, dict(seed=50)),
@@ -312,6 +333,10 @@ PROPS = {
     "farm_crates": (crates, dict(seed=54)),
     "crate_large_01": (single_crate, dict(seed=55)),
     "crate_small_01": (single_crate, dict(seed=56, size=(.62, .45, .38))),
+    "crate_large_02": (single_crate, dict(seed=59, size=(1.36, 1.36, 1.18))),
+    # As high as a man, to hide whoever stands behind them.
+    "crates_high_2m": (crates, dict(seed=60, places=((-.49, 0, 0, .97, 1.92, 1.02, 1), (.50, .01, 0, .96, 1.90, .98, -1), (-.08, .46, 1.02, 1.80, .98, .92, 2), (-.30, -.49, 1.02, 1.28, .88, .88, -3)))),
+    "crates_high_3m": (crates, dict(seed=61, places=((-.76, 0, 0, 1.46, 1.44, 1.04, 1), (.75, .01, 0, 1.44, 1.40, 1.0, -2), (-.68, 0, 1.04, 1.50, 1.32, .90, -2), (.78, .04, 1.0, 1.34, 1.24, .92, 3)))),
     "barrel_01": (barrel, dict(seed=57)),
     "sandbags_2m": (sandbags, dict(seed=58)),
 }

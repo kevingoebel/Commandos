@@ -18,6 +18,11 @@ const AVOIDED_COST := 1000.0
 	set(value):
 		size = value
 		_update()
+## How far the visible surface continues under sloping banks. Nobody swims there.
+@export var overlap := 0.0:
+	set(value):
+		overlap = value
+		_update()
 ## Parts where nobody can swim, such as a ship or a quay, on the local X and Z axes. Leave out
 ## the 0.4 m beside a bank that swimmers should be able to reach. Such water must not have
 ## anything to stand on below the surface.
@@ -78,7 +83,7 @@ func _update() -> void:
 	var box := BoxShape3D.new()
 	box.size = Vector3(size.x, 0.1, size.y)
 	($CollisionShape3D as CollisionShape3D).shape = box
-	($Surface as Node3D).scale = Vector3(size.x, 1.0, size.y)
+	($Surface as Node3D).scale = Vector3(size.x + overlap * 2.0, 1.0, size.y + overlap * 2.0)
 
 	# Removes the bed from the level's navigation mesh, which adds the bank margin itself.
 	var half := size / 2.0

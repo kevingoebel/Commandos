@@ -45,7 +45,7 @@ The other scripts explain themselves at the top:
 | `nature/twigs.py` | The pictures of leaves for trees and bushes |
 | `benchmark/land.py` | The ground of the benchmark scene |
 | `props/polyhaven.py` | Light game models from Poly Haven downloads |
-| `mission_01/earth_map.py`, `mission_02/land.py`, `mission_03/land.py` | The ground of each mission |
+| `mission_01/land.py`, `mission_02/land.py`, `mission_03/land.py` | The ground of each mission |
 | `mission_02/sea_sound.py` | The sound of the waves |
 | `mission_03/sounds.py` | The sounds of the jungle camp, from the downloads named in the credits |
 | `ui/portraits.py`, `ui/frames.py` | Portraits, panels and buttons |
