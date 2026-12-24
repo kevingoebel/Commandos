@@ -175,3 +175,6 @@ def roof():
     b.tint = GREY(1.0)
     b.box("zinc", c + V((0, 0, height(c.y - .3) + .05)), (1.06, .80, .10))
     return [("Roof", b, (0, 0, 0), 0)]
+
+
+HOUSES = {"farmhouse_02_ground": (ground, {}), "farmhouse_02_upper": (upper, {}), "farmhouse_02_roof": (roof, {})}

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/benchmark/benchmark.gd" id="level"]
+[ext_resource type="Environment" path="res://levels/benchmark/late_sun.tres" id="late_sun"]
 [ext_resource type="PackedScene" path="res://levels/benchmark/land.glb" id="land"]
 [ext_resource type="NavigationMesh" path="res://levels/benchmark/benchmark_navmesh.tres" id="navmesh"]
 [ext_resource type="PackedScene" path="res://levels/buildings/farmhouse_02.tscn" id="house"]
@@ -44,60 +45,18 @@
 [ext_resource type="PackedScene" path="res://assets/models/vegetation/grass/grass_turf_02.glb" id="grass_turf_02"]
 [ext_resource type="PackedScene" path="res://assets/models/vegetation/grass/grass_tuft_01.glb" id="grass_tuft_01"]
 [ext_resource type="PackedScene" path="res://assets/models/vegetation/grass/grass_tall_01.glb" id="grass_tall_01"]
-[ext_resource type="PackedScene" path="res://assets/models/vegetation/grass/flowers_daisy_01.glb" id="flowers_daisy_01"]
-[ext_resource type="PackedScene" path="res://assets/models/vegetation/grass/flowers_poppy_01.glb" id="flowers_poppy_01"]
-[ext_resource type="PackedScene" path="res://assets/models/vegetation/grass/flowers_buttercup_01.glb" id="flowers_buttercup_01"]
-[ext_resource type="PackedScene" path="res://assets/models/vegetation/grass/weed_dock_01.glb" id="weed_dock_01"]
-[ext_resource type="PackedScene" path="res://assets/models/vegetation/grass/pebbles_01.glb" id="pebbles_01"]
-[ext_resource type="PackedScene" path="res://assets/models/vegetation/grass/pebbles_02.glb" id="pebbles_02"]
-
-[sub_resource type="BoxShape3D" id="logs_box"]
-size = Vector3(2.5, 1.2, 1.1)
-
-[sub_resource type="BoxShape3D" id="cart_box"]
-size = Vector3(3.9, 1.4, 1.9)
-
-[sub_resource type="BoxShape3D" id="churns_box"]
-size = Vector3(1, 0.7, 0.8)
-
-[sub_resource type="BoxShape3D" id="sacks_box"]
-size = Vector3(2.2, 0.55, 1.1)
-
-[sub_resource type="BoxShape3D" id="crates_box"]
-size = Vector3(2.0, 1.1, 1.9)
-
-[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.36, 0.50, 0.68, 1)
-sky_horizon_color = Color(0.86, 0.76, 0.60, 1)
-ground_bottom_color = Color(0.20, 0.19, 0.13, 1)
-ground_horizon_color = Color(0.62, 0.55, 0.42, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_material")
-
-[sub_resource type="Environment" id="environment"]
-background_mode = 2
-sky = SubResource("sky")
-tonemap_mode = 4
-tonemap_exposure = 1.0
-ambient_light_source = 2
-ambient_light_color = Color(0.60, 0.68, 0.80, 1)
-ambient_light_energy = 0.8
-ssao_enabled = true
-ssao_radius = 1.4
-ssao_intensity = 2.4
-ssao_power = 1.5
-glow_enabled = true
-glow_intensity = 0.25
-adjustment_enabled = true
-adjustment_contrast = 1.04
-adjustment_saturation = 0.96
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/plants/flowers_daisy_01.glb" id="flowers_daisy_01"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/plants/flowers_poppy_01.glb" id="flowers_poppy_01"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/plants/flowers_buttercup_01.glb" id="flowers_buttercup_01"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/plants/weed_dock_01.glb" id="weed_dock_01"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/rocks/pebbles_01.glb" id="pebbles_01"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/rocks/pebbles_02.glb" id="pebbles_02"]
 
 [node name="Benchmark" type="Node3D"]
 script = ExtResource("level")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("environment")
+environment = ExtResource("late_sun")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-34, -32, 0)
@@ -340,60 +299,25 @@ scale = Vector3(0.9925, 1, 1)
 position = Vector3(24, 0.059, 1.6)
 rotation_degrees = Vector3(0, 0, 0)
 
-[node name="Logs1" type="StaticBody3D" parent="Navigation"]
+[node name="Logs1" parent="Navigation" instance=ExtResource("logs")]
 position = Vector3(11.0, -0.02, -8.6)
 rotation_degrees = Vector3(0, 90, 0)
-collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Navigation/Logs1"]
-position = Vector3(0, 0.6, 0)
-shape = SubResource("logs_box")
-
-[node name="Model" parent="Navigation/Logs1" instance=ExtResource("logs")]
-
-[node name="Cart1" type="StaticBody3D" parent="Navigation"]
+[node name="Cart1" parent="Navigation" instance=ExtResource("cart")]
 position = Vector3(2.6, 0.039, 0.6)
 rotation_degrees = Vector3(0, 152, 0)
-collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Navigation/Cart1"]
-position = Vector3(0.65, 0.7, 0)
-shape = SubResource("cart_box")
-
-[node name="Model" parent="Navigation/Cart1" instance=ExtResource("cart")]
-
-[node name="Churns1" type="StaticBody3D" parent="Navigation"]
+[node name="Churns1" parent="Navigation" instance=ExtResource("churns")]
 position = Vector3(-1.9, 0.0, -0.6)
 rotation_degrees = Vector3(0, 20, 0)
-collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Navigation/Churns1"]
-position = Vector3(0, 0.35, 0)
-shape = SubResource("churns_box")
-
-[node name="Model" parent="Navigation/Churns1" instance=ExtResource("churns")]
-
-[node name="Sacks1" type="StaticBody3D" parent="Navigation"]
+[node name="Sacks1" parent="Navigation" instance=ExtResource("sacks")]
 position = Vector3(8.3, 0.0, -4.2)
 rotation_degrees = Vector3(0, 4, 0)
-collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Navigation/Sacks1"]
-position = Vector3(0, 0.275, 0)
-shape = SubResource("sacks_box")
-
-[node name="Model" parent="Navigation/Sacks1" instance=ExtResource("sacks")]
-
-[node name="Crates1" type="StaticBody3D" parent="Navigation"]
+[node name="Crates1" parent="Navigation" instance=ExtResource("crates")]
 position = Vector3(9.9, -0.02, -3.2)
 rotation_degrees = Vector3(0, -14, 0)
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape3D" parent="Navigation/Crates1"]
-position = Vector3(0, 0.55, 0)
-shape = SubResource("crates_box")
-
-[node name="Model" parent="Navigation/Crates1" instance=ExtResource("crates")]
 
 [node name="Barrel1" parent="Navigation" instance=ExtResource("barrel")]
 position = Vector3(-2.3, 0.0, -6.4)

@@ -130,3 +130,6 @@ def roof():
     for s in (-1, 1):
         beam(b, "planks_old", (-EDGE, s * .11, RIDGE + .015), (EDGE, s * .11, RIDGE + .015), .24, .035)
     return [("Roof", b, (0, 0, 0), 0)]
+
+
+BARNS = {"barn_02_ground": (ground, {}), "barn_02_roof": (roof, {})}

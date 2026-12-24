@@ -28,7 +28,7 @@ Git LFS handles these file types automatically. If you add a new binary file typ
 
 ## Changing the models
 
-The models are built by Python scripts, so there are no Blender files to edit. After changing a script, run it from the project folder:
+The models are built by Python scripts, so there are no Blender files to edit. `art_source/library.blend` holds all generated models to look at, but it is written again every time. After changing a script, run it from the project folder:
 
 ```
 blender -b --factory-startup -P art_source/props/build.py
@@ -41,9 +41,8 @@ The other scripts explain themselves at the top:
 
 | Script in `art_source/` | Makes |
 |---|---|
-| `nature/twigs.py`, then `nature/build.py` | The leaves, then the trees, bushes, grass and flowers |
-| `buildings/build.py` | The farmhouse and the barn of the new look |
-| `props/farm.py` | Fences and things from a farm |
+| `generate.py` | Everything of the new look, see [below](#generated-models) |
+| `nature/twigs.py` | The pictures of leaves for trees and bushes |
 | `benchmark/land.py` | The ground of the benchmark scene |
 | `props/polyhaven.py` | Light game models from Poly Haven downloads |
 | `mission_01/earth_map.py`, `mission_02/land.py`, `mission_03/land.py` | The ground of each mission |
@@ -54,18 +53,24 @@ The other scripts explain themselves at the top:
 
 A model made by hand in Blender works just as well. Follow the rules below.
 
-### Plants
+### Generated models
 
-`nature/plants.py` ends with a table of every plant: its seed and its numbers, such as the height, the size of the crown and the number of branches. The same numbers always give the same plant. For another tree, add a line with another seed and run `nature/build.py -- <name>`.
+```
+blender -b --factory-startup -P art_source/generate.py
+blender -b --factory-startup -P art_source/generate.py -- tree_oak_01 environment/rocks
+```
 
-| Kind | Triangles |
-|---|---|
-| Tree | 1,500 to 6,000 |
-| Bush | 400 to 1,500 |
-| Tuft of grass or flowers | 30 to 110 |
-| House | Up to 20,000 |
+The first makes everything in a few seconds, the second only the named models and categories. Every model is one line in a table: its name, the function that makes it, a seed and its numbers. The tables are at the end of `nature/plants.py`, `nature/rocks.py`, `props/farm.py` and the scripts in `buildings/`. The same numbers always give the same model.
 
-Large bushes hide whoever crouches in them, so use the scenes in `levels/nature/` for them. Small ones hide nobody and must look too low for it. `levels/components/scatter.gd` spreads grass, flowers and stones over the ground.
+To add a model:
+
+1. Copy a line, and give it a new name and seed. Names go from general to specific and end in a number or a length: `tree_oak_03`, `fence_rail_6m`.
+2. For something solid, add its size to `SOLID` in `generate.py`. Trees belong in `TRUNKS` and large bushes in `HIDES`, and then get a scene in `levels/nature/`.
+3. Run the script, let Godot import the files, and open `levels/gallery/play.tscn` with F6 to see it at game distance.
+
+The script stops with an error when a model has more triangles than its category allows. The limits and every model are in the [asset catalogue](ASSET_CATALOGUE.md).
+
+Large bushes hide whoever crouches in them, so use the scenes in `levels/nature/` for them. Small ones hide nobody and must look too low for it. Rail fences stop people but not their view, so use the scenes in `levels/components/`. Other fences, walls and hedges block both. `levels/components/scatter.gd` spreads grass, flowers, leaves and stones over the ground, each with a random size and direction.
 
 ## Blender to Godot
 

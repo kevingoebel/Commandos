@@ -191,6 +191,128 @@ def vine(seed=71, material="twigs_hazel"):
     return b
 
 
+def hedge(seed, length=4.0, high=1.5, wide=.9, material="twigs_privet", density=34, card=.36):
+    """A clipped hedge along X: twigs all over a box with soft edges. density: twigs per square metre.
+    Its ends are full, so pieces can stand alone or in a row."""
+    b = Prop(seed)
+    r = b.rng
+    b.tint = (.6, .6, .6)
+    for i in range(round(length / .5)):
+        x = (i + .5) * .5 - length / 2
+        b.tube("bark", [(x, 0, -.1), (x + r.uniform(-.1, .1), r.uniform(-.1, .1), high * .75)], [.03, .012], 5, False)
+    # A dark core, so nobody looks through.
+    b.tint = (.10, .13, .07)
+    b.box("bark", (0, 0, high * .48), (length - .5, wide * .42, high * .74))
+    b.tint = (1.0, 1.0, 1.0)
+    half, deep = length / 2, wide / 2
+    sides = ((V((0, -1, 0)), length, high), (V((0, 1, 0)), length, high), (V((0, 0, 1)), length, wide), (V((-1, 0, 0)), wide, high), (V((1, 0, 0)), wide, high))
+    for n, across, up in sides:
+        for i in range(round(across * up * density)):
+            u, v = (i * .618034) % 1 - .5, (i + .5) / round(across * up * density)
+            if n.z:
+                p = V((u * across, (v - .5) * up, high))
+            else:
+                p = V((-n.y * u * across if n.y else n.x * half, n.x * u * across if n.x else n.y * deep, v * up))
+            p += n * r.uniform(-.05, .05)
+            # Rounded edges.
+            q = V((p.x / half, p.y / deep, (p.z - high * .5) / (high * .5)))
+            normal = (n + V((q.x ** 7 if abs(q.x) > .8 else 0, q.y ** 5, max(q.z, 0) ** 5)) * .7).normalized()
+            light = clamp(.42 + .40 * p.z / high + .18 * n.z + r.uniform(-.10, .10), .25, 1)
+            grow = (Z * (1 - n.z) * .8 + n * .35 + V((r.uniform(-.8, .8), r.uniform(-.8, .8), r.uniform(-.3, .3)))).normalized()
+            twig(b, material, p - n * card * .30 - grow * card * .45, grow, n + Z * .15, card * r.uniform(.85, 1.15), normal, light * .7, light)
+    return b
+
+
+def fern(seed, fronds=11, size=.85, material="twigs_fern"):
+    """Fronds that rise from one root and bend outwards."""
+    b = Prop(seed)
+    r = b.rng
+    for i in range(fronds):
+        out = around(i * GOLDEN + r.uniform(-.2, .2))
+        light = r.uniform(.7, 1.0)
+        rise = r.uniform(.35, 1.1)
+        twig(b, material, out * .05, out + Z * rise, Z * 1.2 - out * .3, size * r.uniform(.7, 1.1), out * .5 + Z, light * .45, light, .8)
+    return b
+
+
+def herb(seed, stems=7, high=.55, spread=.22, leaf=.13):
+    """Upright stalks with pairs of leaves, like nettles."""
+    b = Prop(seed)
+    r = b.rng
+    for _ in range(stems):
+        out = around(r.uniform(0, math.tau))
+        root, tall = out * spread * math.sqrt(r.random()), high * r.uniform(.6, 1.1)
+        blade(b, root, out, tall, .016, .12, GREY(.4), GREY(.8))
+        for i in range(5):
+            t = .25 + .17 * i
+            turn = around(i * 1.57 + r.uniform(-.2, .2))
+            for s in (-1, 1):
+                v = .55 + .5 * t
+                blade(b, root + out * tall * .12 * t * .5 + Z * tall * t, turn * s, leaf * (1.15 - .6 * t), .055 * (1.2 - .5 * t), .9, (v * .55, v * .75, v * .5), (v, v * 1.2, v * .8))
+    return b
+
+
+def litter(seed, count=34, spread=.75, colours=((.23, .12, .045), (.32, .19, .07), (.17, .095, .045), (.36, .25, .09))):
+    """Fallen leaves."""
+    b = Prop(seed)
+    r = b.rng
+    for _ in range(count):
+        c = around(r.uniform(0, math.tau)) * spread * math.sqrt(r.random()) + Z * r.uniform(.008, .03)
+        a, size = around(r.uniform(0, math.tau)), r.uniform(.05, .09)
+        side = V((-a.y, a.x, 0)) * size * .36 + Z * r.uniform(-.012, .012)
+        v, colour = r.uniform(.75, 1.2), r.choice(colours)
+        b.poly([c - a * size, c + side, c + a * size + Z * .012, c - side], "blades", None, None, False, [(*(k * v for k in colour), 0.0)] * 4)
+    return b
+
+
+def branches(seed, count=5, spread=.6):
+    """Dead branches on the ground."""
+    b = Prop(seed)
+    r = b.rng
+    for _ in range(count):
+        v = r.uniform(.7, 1.3)
+        b.tint = (v, v * .97, v * .92)
+        c, a = around(r.uniform(0, math.tau)) * spread * r.random(), r.uniform(0, math.tau)
+        long = r.uniform(.5, 1.1)
+        points = limb(b, "bark", c - around(a) * long / 2 + Z * .03, around(a), long, r.uniform(.018, .032), .007, 5, 0, .10)
+        limb(b, "bark", points[2], around(a + r.choice((-.8, .8))) + Z * .15, long * .4, .012, .004, 4, 0, .1, 2)
+    return b
+
+
+def stump(seed, thick=.30, high=.42):
+    b = Prop(seed)
+    r = b.rng
+    b.tint = (.8, .8, .8)
+    ring = lambda k, z, wave=0.0: [V((math.cos(a) * thick * k * (1 + wave * math.sin(a * 5 + seed)), math.sin(a) * thick * k * (1 + wave * math.sin(a * 5 + seed)), z + (.05 * math.cos(a + 1) if z > .2 else 0))) for a in [math.tau * i / 14 for i in range(15)]]
+    rows = [ring(1.55, -.06, .22), ring(1.18, .10, .10), ring(1.0, high * .6, .04), ring(.97, high, .03)]
+    b.grid("bark", rows, closed=True)
+    b.tint = (1.35, 1.15, .85)
+    top = rows[-1][:-1]
+    b.poly(top, "wood", [((p.x) * .7, (p.y) * .7) for p in top])
+    return b
+
+
+def fallen(seed, length=4.2, thick=.24):
+    """A fallen trunk with the stubs of its branches."""
+    b = Prop(seed)
+    r = b.rng
+    b.tint = (.85, .85, .82)
+    n = 7
+    points = [V((-length / 2 + length * i / n, .10 * math.sin(i * .9 + seed), thick * (.80 - .25 * i / n) + .02 * math.sin(i * 2))) for i in range(n + 1)]
+    radii = [thick * (1 - .45 * i / n) for i in range(n + 1)]
+    b.tube("bark", points, radii, 11, False)
+    b.tint = (1.35, 1.12, .82)
+    for end, way, w in ((points[0], -1, radii[0]), (points[-1], 1, radii[-1])):
+        ring = [end + V((0, math.cos(a) * w, math.sin(a) * w)) for a in [math.tau * i / 11 for i in range(11)]]
+        b.poly(ring if way > 0 else ring[::-1], "wood", [(p.y * .7, p.z * .7) for p in (ring if way > 0 else ring[::-1])])
+    b.tint = (.8, .8, .78)
+    for i in range(6):
+        k = 1 + i % (n - 1)
+        a = r.uniform(.2, 2.9)
+        limb(b, "bark", points[k], V((r.uniform(.3, .8), math.cos(a), math.sin(a))), r.uniform(.3, .9), radii[k] * .35, .02, 6, .1, .08, 3)
+    return b
+
+
 def blade(b, root, out, length, width, bend, low, high, own=1.0, material="blades"):
     """One bent blade. low and high: its colour at the root and the tip. own: see blades.gdshader."""
     side = V((-out.y, out.x, 0)) * width / 2
@@ -214,6 +336,11 @@ def grass(seed, count, spread, high, width=.026, bend=(.25, .8), tone=(.50, 1.45
         tip = (tone[1] * light * (1.25 if r.random() < dry else 1), tone[1] * light, tone[1] * light * (.8 if r.random() < dry else 1))
         blade(b, root, out, high * r.uniform(.55, 1.1), width * r.uniform(.8, 1.2), r.uniform(*bend), GREY(tone[0]), tip)
     return b
+
+
+def reeds(seed, count=16, spread=.28, high=1.5):
+    """Tall stalks for the edge of water."""
+    return grass(seed, count, spread, high, .030, (.08, .35), (.38, 1.35), .3)
 
 
 def flowers(seed, colour, heart, stems=5, high=.32, size=.045, spread=.22, petals=6):
@@ -264,29 +391,59 @@ def pebbles(seed, count=6, spread=.35, size=(.03, .10)):
     return b
 
 
-# Name: how it is made. The numbers and the seed are all that is needed to make it again.
+# Name: what makes it, and its numbers. They are all that is needed to make it again.
 TREES = {
-    "tree_oak_01": lambda: broadleaf(11),
-    "tree_birch_01": lambda: broadleaf(21, "twigs_birch", "bark_birch", high=10.0, trunk=.15, fork=.28, crown=(2.2, 3.7), limbs=11, clumps=2, cards=20, card=1.05, clump=.95, lean=.5, hang=.35),
-    "tree_fir_01": lambda: conifer(31),
+    "tree_oak_01": (broadleaf, dict(seed=11)),
+    "tree_birch_01": (broadleaf, dict(seed=21, material="twigs_birch", bark="bark_birch", high=10.0, trunk=.15, fork=.28, crown=(2.2, 3.7), limbs=11, clumps=2, cards=20, card=1.05, clump=.95, lean=.5, hang=.35)),
+    "tree_oak_02": (broadleaf, dict(seed=12, high=8.2, trunk=.34, fork=.26, crown=(4.4, 2.7), limbs=10, cards=25, clump=1.35)),
+    "tree_beech_01": (broadleaf, dict(seed=14, material="twigs_beech", high=11.0, trunk=.27, fork=.27, crown=(3.4, 4.0), limbs=10, cards=26, card=1.30, clump=1.25, lean=.15)),
+    "tree_birch_02": (broadleaf, dict(seed=24, material="twigs_birch", bark="bark_birch", high=8.4, trunk=.12, fork=.30, crown=(1.9, 3.0), limbs=9, clumps=2, cards=20, card=.98, clump=.85, lean=-.7, hang=.35)),
+    "tree_poplar_01": (broadleaf, dict(seed=15, material="twigs_poplar", high=13.5, trunk=.22, fork=.12, crown=(1.35, 6.2), limbs=15, clumps=2, cards=17, card=1.15, clump=.85, lean=.1, hang=-.6)),
+    "tree_apple_01": (broadleaf, dict(seed=16, material="twigs_apple", high=4.6, trunk=.15, fork=.30, crown=(2.2, 1.5), limbs=7, cards=19, card=.85, clump=.75, lean=.35)),
+    "tree_young_01": (broadleaf, dict(seed=17, material="twigs_beech", high=4.4, trunk=.07, fork=.30, crown=(1.2, 1.5), limbs=6, clumps=2, cards=15, card=.75, clump=.55, lean=.2)),
+    "tree_dead_01": (broadleaf, dict(seed=18, high=7.6, trunk=.22, fork=.32, crown=(2.8, 2.6), limbs=8, clumps=5, cards=0, lean=.4)),
+    "tree_fir_01": (conifer, dict(seed=31)),
+    "tree_fir_02": (conifer, dict(seed=32, high=12.0, wide=1.9, trunk=.18, bare=.14, droop=.32, ragged=.25)),
+    "tree_fir_young_01": (conifer, dict(seed=33, high=3.6, wide=1.25, trunk=.06, bare=.05, step=.34, droop=.10)),
+    "tree_pine_01": (broadleaf, dict(seed=34, material="twigs_pine", high=11.0, trunk=.22, fork=.52, crown=(2.7, 2.0), limbs=10, cards=38, card=.82, clump=.98, lean=.7)),
 }
 BUSHES = {
-    "bush_hazel_01": lambda: bush(41),
-    "bush_hawthorn_01": lambda: bush(42, "twigs_hawthorn", (1.15, 1.0, 1.45), 9, 17, .66, .52),
-    "bush_privet_01": lambda: bush(43, "twigs_privet", (1.0, .85, 1.25), 9, 18, .58, .45),
-    "bush_privet_low_01": lambda: bush(44, "twigs_privet", (.62, .52, .55), 6, 13, .40, .27, 3),
-    "vine_01": vine,
-    "bush_broom_01": lambda: bush(45, "twigs_broom", (.70, .65, .80), 7, 13, .55, .28, 4, .55),
+    "bush_hazel_01": (bush, dict(seed=41)),
+    "bush_hawthorn_01": (bush, dict(seed=42, material="twigs_hawthorn", size=(1.15, 1.0, 1.45), cards=17, card=.66, clump=.52)),
+    "bush_privet_01": (bush, dict(seed=43, material="twigs_privet", size=(1.0, .85, 1.25), cards=18, card=.58, clump=.45)),
+    "bush_privet_low_01": (bush, dict(seed=44, material="twigs_privet", size=(.62, .52, .55), clumps=6, cards=13, card=.40, clump=.27, stems=3)),
+    "bush_broom_01": (bush, dict(seed=45, material="twigs_broom", size=(.70, .65, .80), clumps=7, cards=13, card=.55, clump=.28, stems=4, upright=.55)),
+    "bush_hazel_02": (bush, dict(seed=46, size=(1.05, 1.0, 1.7), clumps=9, card=.76, clump=.52)),
+    "bush_bramble_01": (bush, dict(seed=47, material="twigs_bramble", size=(1.35, 1.05, .85), clumps=10, cards=14, card=.62, clump=.42, stems=5, skirt=22)),
+    "bush_dry_01": (bush, dict(seed=48, material="twigs_dry", size=(.75, .70, .90), clumps=7, cards=12, card=.55, clump=.35, stems=7, upright=.25)),
+    "hedge_2m": (hedge, dict(seed=51, length=2.0)),
+    "hedge_4m": (hedge, dict(seed=52, length=4.0, density=25, card=.42)),
+    "vine_01": (vine, dict(seed=71)),
 }
 GRASS = {
-    "grass_turf_01": lambda: grass(61, 13, .26, .15, .024),
-    "grass_turf_02": lambda: grass(62, 11, .24, .21, .024, (.3, .9)),
-    "grass_tuft_01": lambda: grass(63, 18, .17, .40, .024, (.25, .75), (.42, 1.5)),
-    "grass_tall_01": lambda: grass(64, 20, .20, .68, .022, (.15, .55), (.40, 1.65), .45),
-    "flowers_daisy_01": lambda: flowers(65, (.80, .79, .72), (.72, .48, .05)),
-    "flowers_poppy_01": lambda: flowers(66, (.62, .045, .025), (.03, .02, .02), 4, .38, .055, petals=4),
-    "flowers_buttercup_01": lambda: flowers(67, (.72, .52, .04), (.55, .32, .02), 6, .27, .034, petals=5),
-    "weed_dock_01": lambda: weed(68),
-    "pebbles_01": lambda: pebbles(69),
-    "pebbles_02": lambda: pebbles(70, 4, .28, (.06, .15)),
+    "grass_turf_01": (grass, dict(seed=61, count=13, spread=.26, high=.15, width=.024)),
+    "grass_turf_02": (grass, dict(seed=62, count=11, spread=.24, high=.21, width=.024, bend=(.3, .9))),
+    "grass_tuft_01": (grass, dict(seed=63, count=18, spread=.17, high=.40, width=.024, bend=(.25, .75), tone=(.42, 1.5))),
+    "grass_tall_01": (grass, dict(seed=64, count=20, spread=.20, high=.68, width=.022, bend=(.15, .55), tone=(.40, 1.65), dry=.45)),
+}
+PLANTS = {
+    "flowers_daisy_01": (flowers, dict(seed=65, colour=(.80, .79, .72), heart=(.72, .48, .05))),
+    "flowers_poppy_01": (flowers, dict(seed=66, colour=(.62, .045, .025), heart=(.03, .02, .02), stems=4, high=.38, size=.055, petals=4)),
+    "flowers_buttercup_01": (flowers, dict(seed=67, colour=(.72, .52, .04), heart=(.55, .32, .02), stems=6, high=.27, size=.034, petals=5)),
+    "flowers_cornflower_01": (flowers, dict(seed=72, colour=(.10, .16, .58), heart=(.10, .05, .25), stems=6, high=.42, size=.036, petals=8)),
+    "fern_01": (fern, dict(seed=73)),
+    "fern_02": (fern, dict(seed=74, fronds=8, size=.60)),
+    "nettles_01": (herb, dict(seed=75)),
+    "reeds_01": (reeds, dict(seed=76)),
+    "weed_dock_01": (weed, dict(seed=68)),
+}
+FOREST_FLOOR = {
+    "leaves_fallen_01": (litter, dict(seed=77)),
+    "branches_fallen_01": (branches, dict(seed=78)),
+    "tree_stump_01": (stump, dict(seed=79)),
+    "tree_fallen_01": (fallen, dict(seed=80)),
+}
+PEBBLES = {
+    "pebbles_01": (pebbles, dict(seed=69)),
+    "pebbles_02": (pebbles, dict(seed=70, count=4, spread=.28, size=(.06, .15))),
 }

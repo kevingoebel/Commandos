@@ -235,7 +235,7 @@ To make a mission:
 | 10 | Navigation cells are 0.1 m, not the default 0.25 m | Keeps ordinary doorways passable. Every navigation mesh must use the same size |
 | 11 | Buildings open around the selected operative only | The player learns what is inside by going in |
 | 12 | Ordinary orders avoid ladders, windows, climbs and water | In a stealth game, the player should choose when to be exposed |
-| 13 | Models are built by scripts in `art_source/`, not kept as `.blend` files | Changes are readable in Git, and one change to the skeleton reaches everyone |
+| 13 | Models are built by scripts in `art_source/`. `library.blend` is only a result of them | Changes are readable in Git, and one change to the skeleton reaches everyone |
 | 14 | The camera has a 26 degree view, from far away | Close to the flat view of the reference pictures. With the default 75 degrees, people lean outwards at the edges of the screen |
 | 15 | Seeing the edge of a cone matters more than seeing all cones, so only the watched guard shows one | Thirteen cones at once would hide the harbour. V shows all |
 | 16 | Buttons send input actions instead of calling the game | Mouse and keyboard cannot drift apart, and the keys stay changeable |

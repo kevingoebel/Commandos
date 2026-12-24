@@ -53,11 +53,31 @@ func test_every_floor_can_be_reached() -> void:
 		assert(_operative.global_position.distance_to(place) < 0.8, "%s instead of %s" % [_operative.global_position, place])
 
 
+func test_the_gallery_shows_every_model_with_shared_materials() -> void:
+	await _start_level("res://levels/gallery/gallery.tres")
+	var shown := 0
+	for model: Node in _level.get_children():
+		if not model.scene_file_path.begins_with("res://assets/models/"):
+			continue
+		shown += 1
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				var material := mesh.mesh.surface_get_material(i)
+				# Plain colours, such as iron, stay in the model.
+				assert(material.resource_path.begins_with("res://assets/materials/") or material is StandardMaterial3D)
+				assert(not material.resource_name.begins_with("twigs") or material is ShaderMaterial, material.resource_name)
+	assert(shown > 60, str(shown))
+
+
 func _begin() -> void:
-	MissionManager.mission = load(MISSION)
+	await _start_level(MISSION)
+	_guard = _level.get_node("Enemies/YardGuard")
+
+
+func _start_level(mission: String) -> void:
+	MissionManager.mission = load(mission)
 	_main = (load("res://core/main.tscn") as PackedScene).instantiate()
 	add_child(_main)
 	_level = _main.get_node("World/Level")
 	_operative = _level.get_node("Operatives/GreenBeret")
-	_guard = _level.get_node("Enemies/YardGuard")
 	await _wait(10)

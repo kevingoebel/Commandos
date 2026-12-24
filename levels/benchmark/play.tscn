@@ -4,3 +4,4 @@
 
 [node name="Play" type="Node"]
 script = ExtResource("1")
+mission = "res://levels/benchmark/benchmark.tres"

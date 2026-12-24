@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/foliage.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/twigs_poplar.png" id="2"]
+
+[resource]
+resource_name = "twigs_poplar"
+shader = ExtResource("1")
+shader_parameter/twigs = ExtResource("2")
+shader_parameter/fresh = Color(1, 1, 1, 1)
+shader_parameter/dry = Color(1, 0.95, 0.75, 1)
+shader_parameter/brightness = 1.4
+shader_parameter/glow = Color(0.24, 0.30, 0.10, 1)

@@ -35,6 +35,7 @@ To add a test, create `tests/test_<topic>.gd` that extends `Node`, with methods 
 | [Game design](docs/GAME_DESIGN.md) | What the player does, and the rules of the game |
 | [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) | Structure, systems and recorded decisions |
 | [Reference analysis](docs/REFERENCE_ANALYSIS.md) | What Commandos 2 does, and what this game takes from it |
+| [Asset catalogue](docs/ASSET_CATALOGUE.md) | Every generated model and its numbers |
 | [Development roadmap](docs/DEVELOPMENT_ROADMAP.md) | Phases and what "done" means for each |
 | [Asset guidelines](docs/ASSET_GUIDELINES.md) | Getting models, textures and audio into the game |
 | [Credits](docs/CREDITS.md) | Where sounds and textures come from, and their licences |

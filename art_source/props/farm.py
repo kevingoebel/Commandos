@@ -1,6 +1,4 @@
-"""Fences and things from a farm, written to assets/models/environment/.
-
-    blender -b --factory-startup -P art_source/props/farm.py -- [names]"""
+"""Fences and things from a farm. See generate.py."""
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "buildings"))
@@ -45,14 +43,83 @@ def fence(seed, length, broken=False):
     return b
 
 
-def fence_post():
-    b = Prop(8)
+def board_fence(seed, length, high=1.5, broken=False):
+    """Upright boards on two rails."""
+    b = Prop(seed)
+    r = b.rng
+    for i in range(round(length / 2)):
+        x = -length / 2 + i * 2
+        post(b, x, high, .02)
+        for z in (.35, high - .30):
+            rail(b, x - .05, x + 2.05, z, 0, -.05)
+    x = -length / 2 + .01
+    while x < length / 2 - .06:
+        w = min(r.uniform(.11, .17), length / 2 - x)
+        if not (broken and r.random() < .22):
+            low = broken and r.random() < .15
+            top, lean = high * (r.uniform(.45, .7) if low else r.uniform(.93, 1.04)), r.gauss(0, .06 if broken else .012)
+            beam(b, "planks_old", (x + w / 2, -.12, .06), (x + w / 2 + lean, -.12, top), .022, w - .012, .65, 1.2)
+        x += w
+    return b
+
+
+def stone_wall(seed, length, high=.95, broken=False):
+    """A wall of stones laid without mortar. Its ends are straight, so pieces fit together."""
+    b = Prop(seed)
+    r = b.rng
+    top = lambda x: high * (1 - (.62 * math.exp(-((x - .2) / .75) ** 2) if broken else 0))
+    b.box("dark", (0, 0, high * (.13 if broken else .44)), (length - .04, .26, high * (.30 if broken else .86)))
+    z, row = -.06, 0
+    while z < high - .10:
+        h, x = r.uniform(.13, .19), -length / 2
+        while x < length / 2 - .01:
+            w = r.uniform(.20, .42)
+            if length / 2 - x - w < .15:
+                w = length / 2 - x
+            if z < top(x + w / 2):
+                thick = .46 - .08 * z / high
+                shaded(b, .42, .80)
+                b.box("cut_stone", (x + w / 2, r.uniform(-.015, .015), z + h / 2), (w - .012, thick * r.uniform(.94, 1.06), h - .010), None, .018)
+            x += w
+        z, row = z + h, row + 1
+    x = -length / 2
+    while x < length / 2 - .01:         # flat stones on top
+        w = min(r.uniform(.35, .55), length / 2 - x)
+        w = length / 2 - x if length / 2 - x - w < .2 else w
+        if top(x + w / 2) > high * .97:
+            shaded(b, .50, .80)
+            b.box("cut_stone", (x + w / 2, 0, z + .035), (w - .012, .52, .075), None, .014)
+        x += w
+    if broken:
+        for _ in range(9):
+            shaded(b, .42, .75)
+            b.box("cut_stone", (.2 + r.gauss(0, .55), r.choice((-1, 1)) * r.uniform(.35, .75), .06), (r.uniform(.2, .36), r.uniform(.18, .28), .15), turn(r.uniform(0, 180)) @ turn(r.uniform(-14, 14), "X"), .02)
+    b.tint = GREY(1.0)
+    return b
+
+
+def farm_gate(seed, wide=3.0):
+    """A closed gate of five bars between two posts."""
+    b = Prop(seed)
+    for s in (-1, 1):
+        beam(b, "wood_dark", (s * (wide / 2 + .09), 0, -.25), (s * (wide / 2 + .09), 0, 1.42), .17, .17, .85, 1.05)
+        beam(b, "planks_old", (s * (wide / 2 - .09), 0, .18), (s * (wide / 2 - .09), 0, 1.24), .07, .09)
+    for i in range(5):
+        beam(b, "planks_old", (-wide / 2 + .04, 0, .24 + i * .235), (wide / 2 - .04, 0, .24 + i * .235), .035, .095, .75, 1.2)
+    beam(b, "planks_old", (-wide / 2 + .1, -.04, .22), (wide / 2 - .3, -.04, 1.18), .03, .09)
+    b.tube("iron", [(-wide / 2 + .02, -.05, .5), (-wide / 2 - .06, -.05, .5)], .02, 6)
+    b.tube("iron", [(-wide / 2 + .02, -.05, 1.1), (-wide / 2 - .06, -.05, 1.1)], .02, 6)
+    return b
+
+
+def fence_post(seed):
+    b = Prop(seed)
     post(b, 0)
     return b
 
 
-def log_pile():
-    b = Prop(50)
+def log_pile(seed):
+    b = Prop(seed)
     r = b.rng
     for row in range(5):
         for i in range(9 - row):
@@ -92,9 +159,9 @@ def wheel(b, x, y, radius):
     b.tube("wood_dark", [(x, y - .12, radius), (x, y + .12, radius)], .085, 10)
 
 
-def cart():
+def cart(seed):
     """A cart for hay with two wheels, tipped onto its shafts."""
-    b = Prop(51)
+    b = Prop(seed)
     r = b.rng
     tilt = turn(-6, "Y")
     at = lambda x, y, z: tilt @ V((x, y, z)) + V((0, 0, -.02))
@@ -120,8 +187,8 @@ def cart():
     return b
 
 
-def milk_churns():
-    b = Prop(52)
+def milk_churns(seed):
+    b = Prop(seed)
     for x, y, k in ((-.32, 0, 1), (.14, .10, 1), (-.05, -.36, .82)):
         v = b.rng.uniform(.85, 1.1)
         b.tint = GREY(v)
@@ -134,50 +201,117 @@ def milk_churns():
     return b
 
 
-def sacks():
-    b = Prop(53)
-    r = b.rng
+def bag(b, material, centre, angle, k=1.0, long=.82, tone=(.85, 1.1), sides=10):
+    """A filled sack that lies on the ground."""
+    r, m, v = b.rng, turn(angle), b.rng.uniform(*tone)
+    b.tint = (v, v * .95, v * .85)
+    rows = []
+    for t, w, h in ((0, .04, .06), (.08, .24, .20), (.35, .30, .29), (.65, .30, .28), (.88, .22, .20), (1, .06, .07)):
+        rows.append([m @ V(((t - .5) * long * k, math.cos(c) * w * k * r.uniform(.97, 1.03), .15 * k + math.sin(c) * h / 2 * k)) + V(centre) for c in [math.tau * i / sides for i in range(sides)]])
+        rows[-1].append(rows[-1][0])
+    b.grid(material, rows, closed=True)
+    b.tint = GREY(1.0)
+
+
+def sacks(seed):
+    b = Prop(seed)
     for x, y, z, a, k in ((-.42, 0, 0, 5, 1), (.36, .05, 0, -8, 1), (-.02, .02, .27, 3, .95), (.95, -.35, 0, 62, .9)):
-        m = turn(a)
-        v = r.uniform(.85, 1.1)
-        b.tint = (v, v * .95, v * .85)
-        rows = []
-        for t, w, h in ((0, .04, .06), (.08, .24, .20), (.35, .30, .29), (.65, .30, .28), (.88, .22, .20), (1, .06, .07)):
-            rows.append([m @ V(((t - .5) * .82 * k, math.cos(c) * w * k * r.uniform(.97, 1.03), .15 * k + math.sin(c) * h / 2 * k)) + V((x, y, z)) for c in [math.tau * i / 10 for i in range(10)]])
-            rows[-1].append(rows[-1][0])
-        b.grid("sandbag", rows, closed=True)
+        bag(b, "sandbag", (x, y, z), a, k)
+    return b
+
+
+def sandbags(seed, length=2, rows=4):
+    """A wall of sandbags along X, laid like bricks."""
+    b = Prop(seed)
+    r = b.rng
+    for row in range(rows):
+        count = round(length / .5)
+        for i in range(count + row % 2):
+            x = (i + (0 if row % 2 else .5)) * .5 - length / 2
+            for y in (-.17, .17):
+                bag(b, "sandbag", (x + r.uniform(-.02, .02), y + r.uniform(-.02, .02), row * .215), r.uniform(-5, 5), .80, .72, (.75, 1.15), 6)
+    return b
+
+
+def crate(b, x, y, z, w, d, h, a):
+    m = turn(a)
+    place = lambda px, py, pz: m @ V((px, py, pz)) + V((x, y, z))
+    n = max(round(h / .15), 2)
+    for i in range(n):
+        pz = (i + .5) * h / n
+        for s in (-1, 1):
+            beam(b, "planks_old", place(-w / 2, s * (d / 2 - .012), pz), place(w / 2, s * (d / 2 - .012), pz), .024, h / n - .012, .85, 1.35)
+            beam(b, "planks_old", place(s * (w / 2 - .012), -d / 2 + .02, pz), place(s * (w / 2 - .012), d / 2 - .02, pz), .024, h / n - .012, .85, 1.35)
+    k = round(d / .16)
+    for i in range(k):
+        py = -d / 2 + (i + .5) * d / k
+        beam(b, "planks_old", place(-w / 2, py, h - .01), place(w / 2, py, h - .01), d / k - .010, .024, .9, 1.4)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            beam(b, "wood_dark", place(sx * (w / 2 - .05), sy * (d / 2 + .010), 0), place(sx * (w / 2 - .05), sy * (d / 2 + .010), h), .022, .08)
+        beam(b, "wood_dark", place(sx * (w / 2 - .10), -d / 2, h + .012), place(sx * (w / 2 - .10), d / 2, h + .012), .08, .022)
+
+
+def crates(seed):
+    """Crates of different sizes, thrown together."""
+    b = Prop(seed)
+    for numbers in ((-.55, 0, 0, 1.0, .8, .75, 4), (.50, .06, 0, .85, .85, .62, -9), (-.42, .02, .75, .70, .55, .42, 14), (.52, .04, .62, .62, .50, .34, -24), (.15, -.92, 0, .72, .55, .45, 21)):
+        crate(b, *numbers)
+    return b
+
+
+def single_crate(seed, size=(1.0, .8, .75)):
+    b = Prop(seed)
+    crate(b, 0, 0, 0, *size, 0)
+    return b
+
+
+def barrel(seed, high=.95, wide=.30):
+    """A wooden barrel of staves with iron hoops."""
+    b = Prop(seed)
+    r = b.rng
+    belly = lambda t: wide * (1 + .26 * math.sin(math.pi * t))
+    n, levels = 18, (0, .2, .5, .8, 1)
+    for i in range(n):
+        shaded(b, .7, 1.15)
+        a0, a1 = math.tau * (i + .03) / n, math.tau * (i + .97) / n
+        shift = r.uniform(0, 3)
+        for t0, t1 in zip(levels, levels[1:]):
+            q = [V((math.cos(a) * belly(t), math.sin(a) * belly(t), t * high)) for a, t in ((a0, t0), (a1, t0), (a1, t1), (a0, t1))]
+            normals = [V((p.x, p.y, 0)).normalized() for p in q]
+            b.poly(q, "planks_old", [(p.z + shift, (0, .1, .1, 0)[k]) for k, p in enumerate(q)], normals, True)
+    b.tint = GREY(1.0)
+    for t in (.04, .20, .36, .64, .80, .96):
+        rows = [[(math.cos(a) * (belly(t + e) + .006), math.sin(a) * (belly(t + e) + .006), (t + e) * high) for a in [math.tau * k / n for k in range(n + 1)]] for e in (-.022, .022)]
+        b.grid("iron", rows, closed=True)
+    shaded(b, .8, 1.0)
+    lid = [(math.cos(math.tau * k / n) * wide * .97, math.sin(math.tau * k / n) * wide * .97, high - .03) for k in range(n)]
+    b.poly(lid, "planks_old")
     b.tint = GREY(1.0)
     return b
 
 
-def crates():
-    """Crates of different sizes, thrown together."""
-    b = Prop(54)
-    for x, y, z, w, d, h, a in ((-.55, 0, 0, 1.0, .8, .75, 4), (.50, .06, 0, .85, .85, .62, -9), (-.42, .02, .75, .70, .55, .42, 14), (.52, .04, .62, .62, .50, .34, -24), (.15, -.92, 0, .72, .55, .45, 21)):
-        m = turn(a)
-        place = lambda px, py, pz: m @ V((px, py, pz)) + V((x, y, z))
-        n = max(round(h / .15), 2)
-        for i in range(n):
-            pz = (i + .5) * h / n
-            for s in (-1, 1):
-                beam(b, "planks_old", place(-w / 2, s * (d / 2 - .012), pz), place(w / 2, s * (d / 2 - .012), pz), .024, h / n - .012, .85, 1.35)
-                beam(b, "planks_old", place(s * (w / 2 - .012), -d / 2 + .02, pz), place(s * (w / 2 - .012), d / 2 - .02, pz), .024, h / n - .012, .85, 1.35)
-        k = round(d / .16)
-        for i in range(k):
-            py = -d / 2 + (i + .5) * d / k
-            beam(b, "planks_old", place(-w / 2, py, h - .01), place(w / 2, py, h - .01), d / k - .010, .024, .9, 1.4)
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                beam(b, "wood_dark", place(sx * (w / 2 - .05), sy * (d / 2 + .010), 0), place(sx * (w / 2 - .05), sy * (d / 2 + .010), h), .022, .08)
-            beam(b, "wood_dark", place(sx * (w / 2 - .10), -d / 2, h + .012), place(sx * (w / 2 - .10), d / 2, h + .012), .08, .022)
-    return b
-
-
-MODELS = {"fence_rail_2m": ("fences", lambda: fence(1, 2)), "fence_rail_4m": ("fences", lambda: fence(2, 4)), "fence_rail_4m_broken": ("fences", lambda: fence(3, 4, True)), "fence_post": ("fences", fence_post),
-          "log_pile": ("props", log_pile), "hay_cart": ("props", cart), "milk_churns": ("props", milk_churns), "grain_sacks": ("props", sacks), "farm_crates": ("props", crates)}
-
-names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for name, (folder, make) in MODELS.items():
-    if not names or name in names:
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        export("environment/" + folder, name, [(name, make(), (0, 0, 0), 0)])
+FENCES = {
+    "fence_rail_2m": (fence, dict(seed=1, length=2)),
+    "fence_rail_4m": (fence, dict(seed=2, length=4)),
+    "fence_rail_4m_broken": (fence, dict(seed=3, length=4, broken=True)),
+    "fence_post": (fence_post, dict(seed=8)),
+    "fence_board_2m": (board_fence, dict(seed=4, length=2)),
+    "fence_board_4m": (board_fence, dict(seed=5, length=4)),
+    "fence_board_4m_broken": (board_fence, dict(seed=6, length=4, broken=True)),
+    "wall_stone_2m": (stone_wall, dict(seed=9, length=2)),
+    "wall_stone_4m": (stone_wall, dict(seed=10, length=4)),
+    "wall_stone_4m_broken": (stone_wall, dict(seed=11, length=4, broken=True)),
+    "gate_farm_3m": (farm_gate, dict(seed=12)),
+}
+PROPS = {
+    "log_pile": (log_pile, dict(seed=50)),
+    "hay_cart": (cart, dict(seed=51)),
+    "milk_churns": (milk_churns, dict(seed=52)),
+    "grain_sacks": (sacks, dict(seed=53)),
+    "farm_crates": (crates, dict(seed=54)),
+    "crate_large_01": (single_crate, dict(seed=55)),
+    "crate_small_01": (single_crate, dict(seed=56, size=(.62, .45, .38))),
+    "barrel_01": (barrel, dict(seed=57)),
+    "sandbags_2m": (sandbags, dict(seed=58)),
+}

@@ -113,16 +113,3 @@ def ridge(b, a, c, radius=.13, step=.36):
         rows = [[a + d * (i + e) + (side * math.cos(t) * 1.1 + Z * math.sin(t)) * (radius + g) for t in [math.pi * (k - .5) / 6 for k in range(8)]] for e, g in ((0, .018), (1.08, 0))]
         b.grid("clay", rows, flip=True)
     b.tint = GREY(1.0)
-
-
-def export(folder, name, parts):
-    """parts: (name, model, place, degrees around the vertical axis)."""
-    out = os.path.join(ROOT, "assets", "models", folder)
-    os.makedirs(out, exist_ok=True)
-    count = 0
-    for part, b, place, angle in parts:
-        o = b.finish(part)
-        o.location, o.rotation_euler.z = place, math.radians(angle)
-        count += sum(len(p.vertices) - 2 for p in o.data.polygons)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(out, name + ".glb"), export_format="GLB", export_yup=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False)
-    print("built", name, count, "triangles")
