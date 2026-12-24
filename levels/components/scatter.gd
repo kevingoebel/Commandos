@@ -1,6 +1,7 @@
 class_name Scatter
 extends Node3D
 ## Scatters small things over the ground of a level: grass, flowers, stones. Only for looks.
+## Nothing grows through the floor of a building.
 ## The things stand in square patches, so the graphics card skips those outside the picture.
 
 const PATCH := 16.0
@@ -31,6 +32,13 @@ const PATCH := 16.0
 
 
 func _ready() -> void:
+	var patches := choose_places()
+	for key: Array in patches:
+		_plant(models[key[1]], patches[key] as Array)
+
+
+## The places of the things, as {[patch, number of the model]: [Transform3D]}.
+func choose_places() -> Dictionary:
 	var ground := _image(earth_map)
 	var height := _image(height_map) if height_map else null
 	var random := RandomNumberGenerator.new()
@@ -38,6 +46,7 @@ func _ready() -> void:
 	var noise := FastNoiseLite.new()
 	noise.seed = random_seed
 	noise.frequency = 1.0 / group_size
+	var floors := _floors()
 	var patches := {}
 	for i in int(size * size * density):
 		var place := Vector2(random.randf() - 0.5, random.randf() - 0.5) * size
@@ -48,11 +57,28 @@ func _ready() -> void:
 		var y := lerpf(heights.x, heights.y, _look_up(height, place)) if height else 0.0
 		var turned := Basis(Vector3.UP, random.randf() * TAU).scaled(Vector3.ONE * random.randf_range(scales.x, scales.y))
 		var key := [Vector2i((place / PATCH).floor()), random.randi() % models.size()]
+		var there := to_global(Vector3(place.x, 0.0, place.y))
+		if floors.any(func(floor_box: Array) -> bool: return (floor_box[1] as AABB).has_point((floor_box[0] as Transform3D) * there)):
+			continue
 		if not patches.has(key):
 			patches[key] = []
 		(patches[key] as Array).append(Transform3D(turned, Vector3(place.x, y, place.y)))
-	for key: Array in patches:
-		_plant(models[key[1]], patches[key] as Array)
+	return patches
+
+
+## The storeys that stand on the ground, each as [world to storey, the box of its outer walls].
+func _floors() -> Array:
+	var boxes := {}
+	for wall: Node in get_tree().get_nodes_in_group(Storey.OUTER_WALLS):
+		var storey := wall.get_parent()
+		while storey and not storey is Storey:
+			storey = storey.get_parent()
+		if storey and wall is VisualInstance3D and absf((storey as Node3D).global_position.y) < 0.3:
+			var inside := (storey as Node3D).global_transform.affine_inverse()
+			var box := inside * (wall as Node3D).global_transform * (wall as VisualInstance3D).get_aabb()
+			boxes[storey] = (boxes[storey] as AABB).merge(box) if boxes.has(storey) else box
+	return boxes.keys().map(func(storey: Node3D) -> Array:
+		return [storey.global_transform.affine_inverse(), (boxes[storey] as AABB).grow(0.3)])
 
 
 func _plant(model: PackedScene, places: Array) -> void:

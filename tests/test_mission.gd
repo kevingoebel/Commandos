@@ -118,6 +118,19 @@ func test_guards_stay_on_duty() -> void:
 			assert(guard.patrol_state.index >= 2, "%s is stuck" % guard.name)
 
 
+func test_nothing_grows_through_the_floors() -> void:
+	await _start(true)
+	var house := Rect2(-1, -10, 10, 8)
+	var barn := Rect2(16.5, 5.5, 7, 5)
+	for scatter: Scatter in _level.find_children("*", "Scatter", true, false):
+		var places := scatter.choose_places()
+		assert(not places.is_empty())
+		for patch: Array in places.values():
+			for place: Transform3D in patch:
+				var spot := Vector2(place.origin.x, place.origin.z)
+				assert(not house.has_point(spot) and not barn.has_point(spot), "%s at %s" % [scatter.name, spot])
+
+
 func test_the_briefing_offers_every_mission() -> void:
 	MissionManager.mission = load(MissionManager.FIRST_MISSION)
 	var briefing: Node = (load("res://ui/briefing.tscn") as PackedScene).instantiate()

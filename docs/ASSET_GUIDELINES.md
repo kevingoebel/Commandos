@@ -70,7 +70,7 @@ To add a model:
 
 The script stops with an error when a model has more triangles than its category allows. The limits and every model are in the [asset catalogue](ASSET_CATALOGUE.md).
 
-Trees are solid and large bushes hide whoever crouches in them, but only as the scenes in `levels/nature/`. The bare models do neither, so keep them to places nobody can reach. Small ones hide nobody and must look too low for it. Rail fences stop people but not their view, so use the scenes in `levels/components/`. Other fences, walls and hedges block both. `levels/components/scatter.gd` spreads grass, flowers, leaves and stones over the ground, each with a random size and direction. For grass in the colours of another country, give its `material` a copy of `blades.tres` with the `meadow_` colours of that ground, as `blades_north.tres` does for the harbour and `blades_jungle.tres` for the jungle camp.
+Trees are solid and large bushes hide whoever crouches in them, but only as the scenes in `levels/nature/`. The bare models do neither, so keep them to places nobody can reach. Small ones hide nobody and must look too low for it. Rail fences stop people but not their view, so use the scenes in `levels/components/`. Other fences, walls and hedges block both. `levels/components/scatter.gd` spreads grass, flowers, leaves and stones over the ground, each with a random size and direction, but never on the floor of a building. For grass in the colours of another country, give its `material` a copy of `blades.tres` with the `meadow_` colours of that ground, as `blades_north.tres` does for the harbour and `blades_jungle.tres` for the jungle camp.
 
 ## Blender to Godot
 
@@ -84,7 +84,7 @@ Godot does not read `.blend` files in this project, so export again after every 
 
 ### Materials
 
-Name a material in Blender after a file in `assets/materials/`, such as `wood`, and Godot uses that file for it. Any other name keeps the material from Blender. Vertex colours make single planks, tiles and leaves lighter or darker. The textures repeat by the metre, so unwrap at real-world scale. Materials ending in `_wall` or `_floor` need no unwrapping and are meant for walls built in Godot.
+Name a material in Blender after a file in `assets/materials/`, such as `wood`, and Godot uses that file for it. Any other name keeps the material from Blender. After adding a file there, select the models that use its name and choose **Reimport**, because Godot only looks for it while importing. Vertex colours make single planks, tiles and leaves lighter or darker. The textures repeat by the metre, so unwrap at real-world scale. Materials ending in `_wall` or `_floor` need no unwrapping and are meant for walls built in Godot.
 
 The scripts give hard materials soft, worn edges by themselves:
 

@@ -161,6 +161,8 @@ The benchmark scene of the new look needs 49 W at 60 frames per second, against 
 
 With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. With smooth edges at 1200 lines, the harbour needs 38 W and the jungle camp 40 W. Mission 1 in the look of Phase 14 needs 47 W, and 56 W while a peek view is open; a frame takes 3.4 ms on the graphics card. The harbour in that look needs 43 W, 52 W and 2.9 ms, and the jungle camp 43 W, 50 W and 2.9 ms. The new buildings and props did not change these figures by more than 1 W.
 
+In the final check of Phase 14, no view of any mission needed more than 3.2 ms on the graphics card at 3840 x 2160. With every guard searching, the slowest frame took 29 ms. A mission loads in about one second and uses up to 560 MB of video memory, and loading missions again and again uses no more.
+
 Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.
 
 Lamps with shadows are the most expensive part of a level for the processor. Their shadows are only redrawn when something within their range changes, so do not set properties of walls and props every frame, not even to the same value.
