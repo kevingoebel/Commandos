@@ -10,6 +10,8 @@ uniform sampler2D orm_map : hint_default_white, filter_linear_mipmap_anisotropic
 uniform sampler2D noise : hint_default_black, filter_linear_mipmap;
 // How often the texture repeats per metre.
 uniform float repeats = 0.5;
+// For pictures of wood with an upright grain. Models have the grain along the U of their UVs.
+uniform bool turned = false;
 // Lays the texture over the world instead of using the UVs, for simple boxes made in Godot.
 uniform bool world_mapped = false;
 // Takes the colour out of the texture before it is tinted.
@@ -25,6 +27,10 @@ uniform float stains : hint_range(0.0, 1.0) = 0.4;
 uniform float damp : hint_range(0.0, 1.0) = 0.4;
 uniform float moss : hint_range(0.0, 1.0) = 0.0;
 uniform float rust : hint_range(0.0, 1.0) = 0.0;
+// What shows on worn edges, where the vertex colour has no alpha, and how much of it.
+uniform vec3 worn_colour : source_color = vec3(0.4, 0.38, 0.35);
+uniform float worn_metallic : hint_range(0.0, 1.0) = 0.5;
+uniform float wear : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world;
 varying vec3 facing;
@@ -47,7 +53,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv = UV * repeats;
+	vec2 uv = (turned ? UV.yx : UV) * repeats;
 	vec3 colour = texture(colour_map, uv).rgb;
 	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.6, 0.1))), fade) * tint * COLOR.rgb;
 	vec3 orm = texture(orm_map, uv).rgb;
@@ -69,10 +75,14 @@ void fragment() {
 	float rusty = rust * smoothstep(0.46, 0.70, fine * 0.38 + broad * 0.30 + grit * 0.26 + run * 0.10) * 0.85;
 	colour = mix(colour, vec3(0.16, 0.065, 0.030) * (0.5 + fine), rusty);
 
+	float worn = wear * (1.0 - COLOR.a) * smoothstep(0.30, 0.55, grit * 0.6 + fine * 0.4);
+	colour = mix(colour, worn_colour * (0.7 + 0.6 * grit), worn);
+
 	ALBEDO = colour;
 	AO = orm.r;
-	ROUGHNESS = clamp(orm.g * roughness + rusty * 0.3, 0.0, 1.0);
-	METALLIC = orm.b * metallic * (1.0 - rusty);
+	ROUGHNESS = clamp(mix(orm.g * roughness + rusty * 0.3, 0.45, worn * worn_metallic), 0.0, 1.0);
+	METALLIC = mix(orm.b * metallic * (1.0 - rusty), worn_metallic, worn);
 	SPECULAR = 0.35;
-	NORMAL_MAP = texture(normal_map, uv).rgb;
+	vec3 bump = texture(normal_map, uv).rgb;
+	NORMAL_MAP = turned ? bump.grb : bump;
 }

@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/weathered.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/noise.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks_diff.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks_nor.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks_arm.jpg" id="5"]
+
+[resource]
+resource_name = "white_paint"
+shader = ExtResource("1")
+shader_parameter/noise = ExtResource("2")
+shader_parameter/colour_map = ExtResource("3")
+shader_parameter/normal_map = ExtResource("4")
+shader_parameter/orm_map = ExtResource("5")
+shader_parameter/repeats = 0.8
+shader_parameter/fade = 1.0
+shader_parameter/tint = Color(1.0, 0.98, 0.9, 1)
+shader_parameter/roughness = 0.9
+shader_parameter/streaks = 0.55
+shader_parameter/stains = 0.4
+shader_parameter/damp = 0.1
+shader_parameter/moss = 0.1
+shader_parameter/worn_colour = Color(0.33, 0.28, 0.22, 1)
+shader_parameter/worn_metallic = 0.0
+shader_parameter/wear = 0.8

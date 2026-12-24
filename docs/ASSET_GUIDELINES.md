@@ -86,6 +86,13 @@ Godot does not read `.blend` files in this project, so export again after every 
 
 Name a material in Blender after a file in `assets/materials/`, such as `wood`, and Godot uses that file for it. Any other name keeps the material from Blender. Vertex colours make single planks, tiles and leaves lighter or darker. The textures repeat by the metre, so unwrap at real-world scale. Materials ending in `_wall` or `_floor` need no unwrapping and are meant for walls built in Godot.
 
+The scripts give hard materials soft, worn edges by themselves:
+
+- `EDGED` in `props/kit.py` lists these materials and how wide their edges are. A model changes all its widths at once with `round`.
+- The edges have a vertex colour with alpha 0. There, `weathered.gdshader` shows `worn_colour`, as much as `wear` says.
+- For pieces that stand in a row, such as `yard_wall`, set `joint` to half their length. The ends then stay flat, so no line shows between two pieces.
+- Wood grain runs along the U direction. `GRAINED` lists the materials whose round pieces need this. If the grain in a picture is upright, set `turned` in the material.
+
 ### Collision
 
 Add these endings to object names in Blender and Godot creates the collision on import:

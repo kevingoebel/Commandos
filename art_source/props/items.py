@@ -33,7 +33,7 @@ def first_aid():
 
 def food_tin():
     b = Prop(304)
-    b.tube("steel", [(0, 0, 0), (0, 0, .20)], .11, 14)
+    b.tube("steel_bare", [(0, 0, 0), (0, 0, .20)], .11, 14)
     b.tube("paper", [(0, 0, .03), (0, 0, .17)], .113, 14, False)
     b.tube("red", [(0, 0, .08), (0, 0, .12)], .115, 14, False)
     return b

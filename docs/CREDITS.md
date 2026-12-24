@@ -44,7 +44,7 @@ The animations for climbing, swimming, throwing, kneeling, punching and falling 
 
 Except for the people above, the textures in `assets/textures/` ending in `_diff`, `_nor` and `_arm` come from [Poly Haven](https://polyhaven.com). The file name before the ending is the name of the texture or model there.
 
-These models in `assets/models/props/` are lighter versions of models from Poly Haven: `rock_07`, `rock_09`, `rock_moss_1` to `rock_moss_3` (Rock Moss Set 01), `fern` (Fern 02), `old_tyre`, `wine_barrel` (Wine Barrel 01), `metal_office_desk`, `worn_metal_rack`, `lifebuoy` and `metal_jerrycan` (Metal Jerrycan Green).
+These models in `assets/models/props/` are lighter versions of models from Poly Haven: `old_tyre`, `wine_barrel` (Wine Barrel 01), `worn_metal_rack` and `metal_jerrycan` (Metal Jerrycan Green).
 
 ## Fonts
 

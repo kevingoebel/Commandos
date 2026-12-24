@@ -40,7 +40,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/props/lamp_post.glb" id="e43"]
 [ext_resource type="PackedScene" path="res://levels/components/hiding_tarp.tscn" id="e44"]
 [ext_resource type="PackedScene" path="res://assets/models/props/worn_metal_rack.glb" id="e45"]
-[ext_resource type="PackedScene" path="res://assets/models/props/metal_office_desk.glb" id="e47"]
+[ext_resource type="PackedScene" path="res://assets/models/props/desk.glb" id="e47"]
 [ext_resource type="AudioStream" path="res://assets/audio/smash_radio.ogg" id="e48"]
 [ext_resource type="PackedScene" path="res://levels/components/sabotage_point.tscn" id="e49"]
 [ext_resource type="AudioStream" path="res://assets/audio/wreck_generator.ogg" id="e50"]
@@ -733,7 +733,7 @@ position = Vector3(13.4, 0, -20.8)
 position = Vector3(14.1, 0, -17.4)
 rotation_degrees = Vector3(0, -90, 0)
 
-[node name="MetalOfficeDesk" parent="Navigation" instance=ExtResource("e47")]
+[node name="Desk" parent="Navigation" instance=ExtResource("e47")]
 position = Vector3(6.5, 0, -43.2)
 rotation_degrees = Vector3(0, 90, 0)
 

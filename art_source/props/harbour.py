@@ -2,36 +2,44 @@
 from kit import *
 
 
-def wheel(b, centre, r, w, paint="paint_olive"):
-    """A tyre on an axle along X."""
+def lamp(b, c, r, facing=(0, -1, 0), deep=1.6, paint="iron"):
+    """A round lamp with a rim and glass."""
+    c, d = V(c), V(facing).normalized()
+    b.tube(paint, [c - d * r * deep, c - d * r * deep * .8, c - d * r * .35, c, c + d * r * .12], [r * .15, r * .62, r * .98, r, r * 1.06], 16)
+    b.tube("lens", [c + d * r * .1, c + d * r * .22, c + d * r * .30], [r * .92, r * .72, r * .02], 16, False)
+
+
+def wheel(b, centre, r, w, paint="paint_olive", lugs=0, bolts=5, sides=(-1, 1), n=22):
+    """A tyre on an axle along X. Lugs are blocks of tread across it. Only the given sides have a rim."""
     c = V(centre)
     at = lambda x: c + V((x, 0, 0))
-    b.tube("rubber", [at(-w / 2), at(-w * .32), at(w * .32), at(w / 2)], [r * .90, r, r, r * .90], 18)
-    for s in (-1, 1):
-        b.tube(paint, [at(s * w * .45), at(s * (w / 2 + .012))], [r * .58, r * .54], 14)
-        b.tube("iron", [at(s * w * .5), at(s * (w / 2 + .05))], [r * .20, r * .16], 8)
+    b.tube("rubber", [at(x * w) for x in (-.5, -.47, -.36, -.30, .30, .36, .47, .5)], [r * k for k in (.62, .86, .97, 1.0, 1.0, .97, .86, .62)], n, False)
+    for i in range(lugs):
+        t = math.tau * i / lugs
+        for s in (-1, 1):
+            m = turn(math.degrees(t) + s * 180 / lugs / 2, "X")
+            b.box("rubber", c + m @ V((s * w * .25, 0, r * 1.005)), (w * .42, r * 3.2 / lugs, r * .05), m)
+    for s in sides:         # a dished rim with a hub and bolts
+        rim = [(s * w * .47, .64), (s * w * .50, .62), (s * w * .47, .56), (s * w * .30, .50), (s * w * .34, .24), (s * w * .46, .20), (s * w * .47, .0001)]
+        b.tube(paint, [at(x) for x, _ in rim], [r * k for _, k in rim], n - 4, False)
+        b.tube("dark", [at(s * w * .28), at(s * w * .29)], r * .64, n - 4)
+        b.tube("iron", [at(s * w * .44), at(s * w * .54), at(s * w * .56)], [r * .15, r * .14, r * .08], 10)
+        for i in range(bolts):
+            t = math.tau * i / bolts
+            p = c + V((s * w * .37, math.cos(t) * r * .36, math.sin(t) * r * .36))
+            b.tube("iron", [p, p + V((s * w * .06, 0, 0))], r * .045, 6)
 
 
 def fender(b, material, centre, r, x0, x1, start, stop, lip=.05):
-    """A mudguard around an axle along X, between two angles measured from the front."""
+    """A rounded mudguard around an axle along X, between two angles measured from the front."""
     cy, cz = centre
-    n = 9
-    top = []
-    for i in range(n + 1):
-        t = math.radians(start + (stop - start) * i / n)
-        top.append((cy - math.cos(t) * r, cz + math.sin(t) * r))
-    outer, inner = [[(x1, y, z), (x0, y, z)] for y, z in top], [[(x0, y, z - .02), (x1, y, z - .02)] for y, z in top]
-    for side in (outer, inner):
-        for p, q in zip(side, side[1:]):
-            points = [V(p[0]), V(q[0]), V(q[1]), V(p[1])]
-            up = (points[1] - points[0]).cross(points[-1] - points[0])
-            outward = V((0, (p[0][1] + q[0][1]) / 2 - cy, (p[0][2] + q[0][2]) / 2 - cz))
-            if (up.dot(outward) < 0) == (side is outer):
-                points.reverse()
-            flat(b, material, points)
-    for x in (x0, x1):
-        for p, q in zip(top, top[1:]):
-            flat(b, material, [(x, p[0], p[1]), (x, q[0], q[1]), (x, q[0], q[1] - lip), (x, p[0], p[1] - lip)], True)
+    deep = lambda x, d: (x0 + (x1 - x0) * x, d)
+    across = [deep(0, 0), deep(.12, .012), deep(.5, .022), deep(.84, .006), deep(.96, -.018), deep(1, -.018 - lip)]
+    rows = []
+    for i in range(15):
+        t = math.radians(start + (stop - start) * i / 14)
+        rows.append([(x, cy - math.cos(t) * (r + d), cz + math.sin(t) * (r + d)) for x, d in across])
+    shell(b, material, rows, ((x0 + x1) / 2, cy, cz))
 
 
 def loft(b, material, sections, caps=True):
@@ -55,14 +63,15 @@ def hood(y, w, low, high, r=.12):
 
 
 def tilt(b, y0, y1, w, low, high, bows, material="canvas_olive"):
-    """A canvas cover on hoops, sagging between them."""
-    rows, n = [], (bows - 1) * 4
+    """A canvas cover on hoops, sagging between them and gathered at its lower edge."""
+    rows, n = [], (bows - 1) * 6
     for i in range(n + 1):
         t = i / n
-        sag = .045 * math.sin(math.pi * (i % 4) / 4) ** 2
+        sag = .055 * math.sin(math.pi * (i % 6) / 6) ** 1.4
         a, top = w / 2 - sag * .6, high - sag
-        row = [(-a - .02, low), (-a, low + (top - low) * .35), (-a, low + (top - low) * .68)]
-        row += [(-math.cos(k) * a, low + (top - low) * (.68 + .32 * math.sin(k))) for k in [math.pi / 2 * j / 4 for j in range(1, 4)]]
+        side = [(-a - .025 - .018 * math.sin(i * 2.1), 0), (-a - .012 * math.sin(i * 2.1), .12), (-a, .35), (-a, .62)]
+        row = [(x, low + (top - low) * k) for x, k in side]
+        row += [(-math.cos(k) * a, low + (top - low) * (.68 + .32 * math.sin(k))) for k in [math.pi / 2 * j / 5 for j in range(1, 5)]]
         row += [(0, top)]
         row += [(-x, z) for x, z in row[-2::-1]]
         rows.append([(x, y0 + (y1 - y0) * t, z) for x, z in row])
@@ -70,120 +79,168 @@ def tilt(b, y0, y1, w, low, high, bows, material="canvas_olive"):
     b.grid("dark", [[(x * .98, y, z - .01) for x, y, z in r] for r in rows], flip=True)
     front = rows[0]
     flat(b, material, front[::-1])
+    for i in range(0, n + 1, 6):             # the hoops show through
+        b.tube(material, [(x * 1.004, y, z + .006) for x, y, z in rows[i][1:-1]], .022, 6, False)
     return rows
 
 
 def truck():
     """A three-tonner with a canvas cover."""
     b = Prop(51)
+    b.round = 2.6
     p = "paint_olive"
     for x in (-.42, .42):
         b.box("iron", (x, 0, .66), (.09, 6.1, .17))
     for s in (-1, 1):
-        wheel(b, (s * .82, -2.15, .47), .47, .24)
-        wheel(b, (s * .76, 1.75, .47), .47, .40)
-        fender(b, p, (-2.15, .50), .60, s * .56, s * 1.04, 4, 168)
-        b.box(p, (s * .88, -1.02, .55), (.36, 1.35, .04))                         # running board
-        b.box(p, (s * .80, 1.75, 1.0), (.46, 1.25, .03))
-        b.tube("iron", [(s * .74, -2.78, 1.05), (s * .74, -2.95, 1.05)], [.09, .125], 14)
-        b.tube("lit_glass" if False else "chalk", [(s * .74, -2.95, 1.05), (s * .74, -2.965, 1.05)], .11, 14)
-        b.box("iron", (s * 1.10, -1.60, 1.70), (.02, .10, .20))                   # mirror
-        b.tube("iron", [(s * .98, -1.62, 1.5), (s * 1.10, -1.62, 1.68)], .010, 5)
-    b.box("iron", (0, -3.12, .62), (2.05, .09, .18))
+        wheel(b, (s * .82, -2.15, .47), .47, .24, lugs=18, sides=(s,))
+        for x in (.63, .89):
+            wheel(b, (s * x, 1.75, .47), .47, .22, lugs=18, sides=(s,) if x > .8 else ())
+        fender(b, p, (-2.15, .50), .60, s * .52, s * 1.06, -2, 172, .07)
+        b.box(p, (s * .88, -1.02, .55), (.38, 1.35, .05))                         # running board
+        for y in (-1.45, -.60):
+            b.box("iron", (s * .70, y, .50), (.40, .05, .05))
+        b.box(p, (s * .80, 1.75, 1.0), (.50, 1.30, .03))
+        lamp(b, (s * .72, -2.92, 1.06), .125, paint=p)
+        b.tube("iron", [(s * .72, -2.80, 1.02), (s * .72, -2.74, .82)], .02, 6)
+        b.tube("iron", [(s * .98, -1.62, 1.5), (s * 1.14, -1.66, 1.62), (s * 1.14, -1.66, 1.70)], .010, 5)
+        b.tube("iron", [(s * 1.14, -1.64, 1.72), (s * 1.14, -1.67, 1.72)], .085, 12)     # mirror
+        b.tube("iron", [(s * .98, -3.12, .70), (s * .98, -3.12, 1.12)], .009, 5)      # shows the driver how wide the truck is
+        b.tube("white_paint", [(s * .98, -3.12, 1.10), (s * .98, -3.12, 1.16)], .024, 8)
+        b.box("rubber", (s * .76, 2.42, .50), (.50, .015, .42))                      # mud flap
+        b.tube("iron", [(s * .40, -3.16, .62), (s * .40, -3.26, .62), (s * .40, -3.27, .67)], .025, 6)
+    b.box("iron", (0, -3.12, .62), (2.08, .09, .19))
     b.box("chalk", (.0, -3.17, .62), (.42, .01, .11))
-    loft(b, p, [hood(-2.95, .74, .72, 1.42, .10), hood(-2.3, .86, .72, 1.50, .12), hood(-1.66, 1.12, .72, 1.58, .14)])
-    b.box("dark", (0, -2.96, 1.05), (.60, .03, .56))
-    for i in range(9):
-        b.box(p, (-.28 + i * .07, -2.98, 1.05), (.022, .03, .56))
-    b.box(p, (0, -2.985, 1.36), (.66, .05, .05))
+    # Bonnet with a seam along its top, slots for the hot air and a radiator behind bars.
+    loft(b, p, [hood(-2.93, .74, .72, 1.42, .10), hood(-2.3, .86, .72, 1.50, .12), hood(-1.66, 1.12, .72, 1.58, .14)])
+    b.tube("iron", [(0, -2.90, 1.425), (0, -2.3, 1.505), (0, -1.68, 1.585)], .012, 6)
+    loft(b, p, [hood(-3.0, .72, .74, 1.38, .12), hood(-2.92, .80, .72, 1.45, .12)])
+    b.box("dark", (0, -3.0, 1.04), (.58, .02, .54))
+    for i in range(10):
+        b.box(p, (-.27 + i * .06, -3.015, 1.04), (.020, .035, .56))
+    b.tube("iron", [(0, -2.96, 1.44), (0, -2.96, 1.50), (0, -2.96, 1.52)], [.045, .045, .02], 10)
     for s in (-1, 1):
         for i in range(6):
-            b.box("dark", (s * (.445 + .012 * i), -2.45 + i * .10, 1.16), (.02, .035, .30))
+            b.box("dark", (s * (.445 + .012 * i), -2.45 + i * .10, 1.16), (.02, .040, .30))
+        b.box("iron", (s * .50, -1.86, 1.30), (.03, .05, .12))
     # Cab.
     solid(b, p, rect(1.86, 1.36, .70, 0, -1.02), rect(1.90, 1.36, 1.46, 0, -1.02), top=False)
     solid(b, "dark_glass", rect(1.78, 1.24, 1.46, 0, -1.02), rect(1.66, 1.08, 2.02, 0, -.98), top=False)
     for sx in (-1, 1):
         for y0, y1 in ((-1.68, -1.56), (-1.02, -1.02), (-.36, -.40)):
-            b.tube(p, [(sx * .92, y0, 1.44), (sx * .86, y1, 2.05)], .045, 6, False)
-    b.tube(p, [(0, -1.66, 1.44), (0, -1.54, 2.05)], .03, 6, False)
-    solid(b, p, rect(1.80, 1.28, 2.00, 0, -.98), rect(1.86, 1.36, 2.06, 0, -.98), rect(1.72, 1.20, 2.15, 0, -.98), rect(1.3, .8, 2.19, 0, -.98), bottom=True)
-    for s in (-1, 1):
-        b.box("dark", (s * .955, -1.60, 1.08), (.01, .015, .72))
-        b.box("dark", (s * .955, -.52, 1.08), (.01, .015, .72))
-        b.box("iron", (s * .965, -.62, 1.34), (.03, .12, .025))
+            b.tube(p, [(sx * .92, y0, 1.44), (sx * .86, y1, 2.05)], .048, 8, False)
+        b.tube("iron", [(sx * .42, -1.705, 1.50), (sx * .30, -1.64, 1.80)], .008, 4, False)       # wiper
+    b.tube(p, [(0, -1.67, 1.44), (0, -1.55, 2.05)], .03, 6, False)
+    b.box(p, (0, -1.68, 1.47), (1.84, .06, .05))
+    solid(b, p, rect(1.80, 1.28, 2.00, 0, -.98, .10), rect(1.88, 1.38, 2.05, 0, -.98, .12), rect(1.80, 1.30, 2.12, 0, -.98, .12), rect(1.50, 1.0, 2.18, 0, -.98, .12), rect(1.0, .6, 2.20, 0, -.98, .1), bottom=True)
+    for s in (-1, 1):                                                              # doors
+        for y, z, h in ((-1.60, 1.10, .70), (-.50, 1.10, .70)):
+            b.box("dark", (s * .950, y, z), (.012, .014, h))
+        for z in (.76, 1.45):
+            b.box("dark", (s * .945, -1.05, z), (.016, 1.10, .014))
+        b.box("iron", (s * .965, -.62, 1.30), (.035, .13, .03))
+        for z in (.90, 1.32):
+            b.box("iron", (s * .955, -1.58, z), (.03, .07, .05))
     # Load bed.
     b.box("planks_grey", (0, 1.42, 1.02), (2.16, 3.55, .10), grain=1)
     for s in (-1, 1):
-        for z in (1.18, 1.40):
-            b.box(p, (s * 1.06, 1.42, z), (.045, 3.55, .20), grain=1)
+        for i, z in enumerate((1.135, 1.29, 1.445)):
+            b.box("planks_grey", (s * 1.06, 1.42, z), (.04, 3.55, .145), jitter=.003, grain=1)
         for y in (-.30, .55, 1.42, 2.29, 3.12):
-            b.box("iron", (s * 1.095, y, 1.29), (.03, .06, .52))
-    for z in (1.18, 1.40):
-        b.box(p, (0, 3.19, z), (2.16, .045, .20), grain=0)
-        b.box(p, (0, -.35, z), (2.16, .045, .20), grain=0)
-    rows = tilt(b, -.36, 3.20, 2.14, 1.48, 2.78, 5)
+            b.box("iron", (s * 1.09, y, 1.27), (.035, .07, .56))
+            b.tube("iron", [(s * 1.09, y, .98), (s * 1.12, y, .98)], .03, 8)
+    for y in (3.19, -.35):
+        for z in (1.135, 1.29, 1.445):
+            b.box("planks_grey", (0, y, z), (2.10, .04, .145), jitter=.003, grain=0)
+    rows = tilt(b, -.36, 3.20, 2.14, 1.46, 2.78, 5)
     back = [V(q) for q in rows[-1]]
     flat(b, "dark", [q + V((0, -.02, 0)) for q in back])
-    b.grid("canvas_olive", [[(x, 3.215, z) for x in np.linspace(-.99, .99, 9)] for z in (2.72, 2.35)], flip=False)
-    for y in (0.53, 1.42, 2.31):
-        b.tube("rope", [(-1.09, y, 1.36), (-1.09, y, 1.56)], .012, 5)
-        b.tube("rope", [(1.09, y, 1.36), (1.09, y, 1.56)], .012, 5)
+    b.tube("canvas_olive", [(-.92, 3.20, 2.56), (-.45, 3.24, 2.60), (.1, 3.23, 2.58), (.5, 3.24, 2.61), (.92, 3.20, 2.56)], [.07, .10, .09, .10, .07], 9)     # the rolled up flap
+    for x in (-.5, .5):
+        b.tube("rope", [(x, 3.20, 2.74), (x, 3.35, 2.60), (x, 3.24, 2.48)], .010, 5, False)
+    for s in (-1, 1):
+        for i in range(8):
+            y = -.16 + i * .455
+            b.tube("rope", [(s * 1.11, y - .06, 1.40), (s * 1.115, y, 1.60), (s * 1.11, y + .06, 1.40)], .009, 4, False)
     b.box("metal_green", (-.86, .15, .72), (.34, .55, .36))                       # toolbox
-    b.box("metal_green", (.92, .12, .76), (.18, .36, .46))
-    b.tube("iron", [(0, 2.95, .60), (0, 3.02, .60)], .30, 14)
+    b.box("iron", (-1.035, .15, .76), (.015, .08, .10))
+    for y in (.02, .26):                                                          # cans in a rack
+        b.box("metal_green", (.92, y, .78), (.17, .20, .44))
+        b.tube("iron", [(.92, y - .06, 1.01), (.92, y - .04, 1.05), (.92, y + .04, 1.05), (.92, y + .06, 1.01)], .010, 5, False)
+    b.box("iron", (.92, .14, .72), (.22, .50, .03))
+    b.tube("rubber", [(0, 2.88, .60), (0, 2.90, .60), (0, 3.04, .60), (0, 3.06, .60)], [.30, .36, .36, .30], 18)      # spare wheel under the tail
+    b.tube("iron", [(0, 3.12, .80), (0, 3.30, .78)], .035, 8)
     return b
 
 
 def car():
     """A light open car with ribbed sides, its hood folded back."""
     b = Prop(52)
+    b.round = 2.4
     p, half = "paint_olive", .62
-    side = lambda points: [[(x, y, z) for y, z in points] for x in (half, -half)]
-    def slab(points):
-        a, c = side(points)
-        flat(b, p, a)
-        flat(b, p, c[::-1])
-        for i in range(len(points)):
-            j = (i + 1) % len(points)
-            flat(b, p, [a[j], a[i], c[i], c[j]])
-    slab([(-1.72, .44), (-.66, .34), (-.66, 1.02), (-.95, 1.00), (-1.66, .80)])
-    slab([(.80, .34), (1.62, .46), (1.70, .74), (1.25, 1.02), (.80, 1.06)])
+    # The body: outlines across the car from the nose to the tail, open between the two ends.
+    ring = lambda y, w, low, high, r=.07: [(x, y, z) for x, z in ((-w, low), (w, low), (w, high - r), (w - r * .4, high - r * .3), (w - r * 1.3, high), (-w + r * 1.3, high), (-w + r * .4, high - r * .3), (-w, high - r))][::-1]
+    loft(b, p, [ring(-1.76, .50, .46, .74), ring(-1.70, .56, .42, .80), ring(-1.20, .61, .36, .93), ring(-.80, .62, .34, 1.02), ring(-.66, .62, .34, 1.04)])
+    loft(b, p, [ring(.80, .62, .34, 1.06), ring(1.22, .61, .36, 1.02), ring(1.62, .57, .44, .82), ring(1.72, .50, .48, .72)])
     b.box(p, (0, .07, .36), (1.24, 1.50, .05))
     for s in (-1, 1):
-        b.box(p, (s * .61, .07, .67), (.035, 1.48, .66))
-        for z in (.50, .62, .74):
-            b.box(p, (s * .635, .07, z), (.03, 1.36, .035))
-        b.box("dark", (s * .631, .07, .68), (.012, .018, .60))
-        b.box("iron", (s * .645, -.05, .90), (.03, .10, .025))
-        wheel(b, (s * .70, -1.18, .34), .34, .18)
-        wheel(b, (s * .70, 1.12, .34), .34, .18)
-        fender(b, p, (-1.18, .36), .45, s * .58, s * .84, 10, 160)
-        fender(b, p, (1.12, .36), .45, s * .58, s * .84, 20, 172)
-        b.box(p, (s * .73, -.03, .33), (.22, 1.52, .03))
-        b.tube("iron", [(s * .70, -1.50, .84), (s * .70, -1.62, .84)], [.07, .10], 12)
-        b.tube("chalk", [(s * .70, -1.62, .84), (s * .70, -1.63, .84)], .085, 12)
-        # Seats.
-        b.box("canvas_olive", (s * .29, -.18, .60), (.46, .46, .12))
-        b.box("canvas_olive", (s * .29, .08, .84), (.46, .10, .46), turn(-10, "X"))
-        b.tube("iron", [(s * .60, -.70, 1.02), (s * .56, -.60, 1.44)], .018, 6)
-    b.box("canvas_olive", (0, .52, .58), (1.10, .42, .12))
-    b.box("canvas_olive", (0, .74, .84), (1.10, .10, .46), turn(-8, "X"))
+        b.box(p, (s * .61, .07, .68), (.045, 1.50, .68))
+        for z in (.46, .57, .68, .79):                                              # pressed ribs
+            b.box(p, (s * .635, -.32, z), (.035, .62, .045))
+            b.box(p, (s * .635, .44, z), (.035, .62, .045))
+        for y in (-.66, .06, .79):
+            b.box("dark", (s * .632, y, .70), (.012, .014, .60))
+        for y in (-.02, .70):
+            b.box("iron", (s * .655, y, .91), (.035, .10, .025))
+        b.box(p, (s * .61, .07, 1.03), (.075, 1.50, .035))
+        wheel(b, (s * .70, -1.18, .34), .34, .18, lugs=16, sides=(s,))
+        wheel(b, (s * .70, 1.12, .34), .34, .18, lugs=16, sides=(s,))
+        fender(b, p, (-1.18, .36), .45, s * .56, s * .85, 0, 172)
+        fender(b, p, (1.12, .36), .45, s * .56, s * .85, 8, 180)
+        b.box(p, (s * .73, -.03, .33), (.22, 1.52, .035))
+        lamp(b, (s * .70, -1.60, .86), .095, paint=p)
+        b.tube("iron", [(s * .70, -1.50, .84), (s * .70, -1.44, .78)], .02, 6)
+        # Seats: a frame with a cushion and a back.
+        soft = lambda c, w, d, h, lean=0: b.grid("canvas_olive", [[V(c) + turn(lean, "X") @ V((math.copysign(abs(math.cos(t)) ** .35, math.cos(t)) * w / 2 * k, y * d, math.copysign(abs(math.sin(t)) ** .5, math.sin(t)) * h / 2 * k)) for t in [math.tau * i / 16 for i in range(17)]] for y, k in ((-.5, .05), (-.49, .80), (-.42, 1), (.42, 1), (.49, .80), (.5, .05))], closed=True, flip=True)
+        soft((s * .29, -.18, .60), .46, .46, .15)
+        soft((s * .29, .10, .85), .46, .13, .48, -10)
+        if s > 0:
+            soft((0, .52, .60), 1.08, .42, .15)
+            soft((0, .75, .85), 1.08, .13, .48, -8)
+        b.tube("iron", [(s * .60, -.70, 1.02), (s * .56, -.60, 1.46)], .022, 8)
+        b.tube("iron", [(s * .28, -.725, 1.06), (s * .16, -.67, 1.28)], .007, 4, False)
     for z in (0, 1):
-        b.tube("iron", [(-.60 + .04 * z, -.70 + .10 * z, 1.03 + .41 * z), (.60 - .04 * z, -.70 + .10 * z, 1.03 + .41 * z)], .018, 6)
-    flat(b, "dark_glass", [(-.58, -.70, 1.04), (.58, -.70, 1.04), (.55, -.60, 1.43), (-.55, -.60, 1.43)], True)
-    ring = [(-.29 + .19 * math.cos(t), -.44 + .10 * math.sin(t), .98 + .16 * math.sin(t)) for t in [math.tau * k / 14 for k in range(15)]]
-    b.tube("black", ring, .014, 5, False)
-    b.tube("iron", [(-.29, -.44, .98), (-.29, -.62, .72)], .016, 6)
-    b.tube("canvas_olive", [(-.62, .95, 1.13), (-.3, .97, 1.17), (.3, .97, 1.17), (.62, .95, 1.13)], [.09, .11, .11, .09], 10)
+        b.tube("iron", [(-.60 + .04 * z, -.70 + .10 * z, 1.03 + .43 * z), (.60 - .04 * z, -.70 + .10 * z, 1.03 + .43 * z)], .022, 8)
+    b.tube("iron", [(0, -.70, 1.03), (0, -.60, 1.46)], .014, 6)
+    flat(b, "dark_glass", [(-.58, -.70, 1.04), (.58, -.70, 1.04), (.55, -.60, 1.45), (-.55, -.60, 1.45)], True)
+    b.box("black", (0, -.62, .93), (1.16, .10, .16))
+    for x in (-.40, -.25, .15):
+        b.tube("cream", [(x, -.565, .94), (x, -.560, .94)], .04, 12)
+    ring = [(-.29 + .19 * math.cos(t), -.42 + .10 * math.sin(t), .98 + .16 * math.sin(t)) for t in [math.tau * k / 18 for k in range(19)]]
+    b.tube("black", ring, .016, 6, False)
+    b.tube("iron", [(-.29, -.42, .98), (-.29, -.62, .72)], .016, 6)
+    for x in (-.17, .17):
+        b.tube("iron", [(-.29 + x, -.42, .98), (-.29, -.44, .97)], .009, 5)
+    b.tube("iron", [(.06, -.30, .40), (.05, -.34, .78)], .012, 6)
+    b.tube("black", [(.05, -.34, .76), (.05, -.34, .80), (.05, -.34, .82)], [.022, .026, .01], 8)
+    # The hood, folded over its hoops behind the seats.
+    for i, r in enumerate((.085, .10, .075)):
+        b.tube("canvas_olive", [(-.64, .86 + i * .11, 1.08 + r * .2), (-.60, .87 + i * .11, 1.13 + r * .3), (-.2, .89 + i * .11, 1.15 + r * .3), (.25, .88 + i * .11, 1.14 + r * .3), (.60, .87 + i * .11, 1.13 + r * .3), (.64, .86 + i * .11, 1.08 + r * .2)], [r * .5, r, r * .92, r, r * .95, r * .5], 9)
+    for x in (-.35, .35):
+        b.tube("rope", [(x, .77, 1.14), (x, .90, 1.27), (x, 1.10, 1.25), (x, 1.18, 1.10)], .012, 5, False)
     # Spare wheel on the sloping nose.
     lean = turn(73, "X")
-    for z, r, m in ((0, .31, "rubber"), (.10, .31, "rubber"), (.12, .17, p)):
-        pass
-    c, up = V((0, -1.30, .93)), lean @ V((0, 1, 0))
-    b.tube("rubber", [c, c + up * .05, c + up * .13, c + up * .17], [.28, .32, .32, .28], 18)
-    b.tube(p, [c + up * .15, c + up * .18], [.18, .16], 14)
-    b.box("iron", (0, -1.76, .46), (1.30, .06, .08))
-    b.tube("iron", [(.45, 1.55, .5), (.45, 1.78, .46)], .03, 8)
+    c, up = V((0, -1.30, .915)), lean @ V((0, 1, 0))
+    b.tube("rubber", [c + up * k for k in (.0, .02, .06, .12, .16, .175)], [.20, .27, .315, .315, .27, .20], 22, False)
+    b.tube(p, [c + up * k for k in (.160, .165, .15, .10, .11, .16, .165)], [.205, .20, .185, .165, .08, .07, .0001], 18, False)
+    b.box("iron", (0, -1.80, .50), (1.34, .06, .10))
+    for s in (-1, 1):
+        b.box("iron", (s * .42, -1.76, .50), (.06, .12, .08))
+        b.tube("iron", [(s * .52, 1.72, .50), (s * .52, 1.80, .50)], .03, 8)
+    b.box("iron", (0, 1.81, .50), (1.24, .05, .09))
+    b.box("chalk", (0, -1.835, .50), (.36, .01, .09))
+    b.tube("iron", [(.45, 1.55, .42), (.45, 1.86, .38)], .03, 8)
+    b.box("wood", (.0, 1.40, 1.00), (.90, .035, .035), turn(4), grain=0)        # a spade on the engine cover
+    b.box("iron", (-.52, 1.36, .995), (.22, .17, .02), turn(4))
     return b
 
 
@@ -229,76 +286,135 @@ def sandbag_wall():
     return b
 
 
+def plate(b, material, points, thick):
+    """Armour: a flat sheet with a thickness, so its edges catch the light."""
+    points = [V(q) for q in points]
+    n = (points[1] - points[0]).cross(points[-1] - points[0]).normalized() * thick / 2
+    solid(b, material, [q - n for q in points], [q + n for q in points], bottom=True)
+
+
 def flak():
     """A light anti-aircraft gun on a cross-shaped mount."""
     b = Prop(55)
+    b.round = 1.4
     p = "paint_olive"
     for a in (45, 135):
-        b.box(p, (0, 0, .10), (2.1, .16, .10), turn(a))
-    b.tube(p, [(0, 0, .10), (0, 0, .34)], [.42, .34], 16)
-    b.tube("iron", [(0, 0, .34), (0, 0, .52)], .24, 14)
+        b.box(p, (0, 0, .12), (2.0, .17, .11), turn(a))
+        for s in (-1, 1):
+            c = turn(a) @ V((s * .95, 0, 0))
+            b.tube("iron", [c + Z * .30, c + Z * .06], .025, 8)                       # levelling jacks
+            b.tube("iron", [c + Z * .03, c + Z * .06], [.13, .06], 12)
+            b.tube("iron", [c + Z * .30 + turn(a) @ V((0, -.09, 0)), c + Z * .30 + turn(a) @ V((0, .09, 0))], .012, 6)
+    b.tube(p, [(0, 0, .10), (0, 0, .16), (0, 0, .20), (0, 0, .36), (0, 0, .40)], [.46, .46, .40, .36, .33], 24)
+    b.tube("iron", [(0, 0, .40), (0, 0, .46), (0, 0, .47), (0, 0, .54)], [.30, .30, .25, .25], 20)
+    for i in range(12):
+        t = math.tau * i / 12
+        b.tube("iron", [(math.cos(t) * .42, math.sin(t) * .42, .15), (math.cos(t) * .42, math.sin(t) * .42, .185)], .018, 6)
     for s in (-1, 1):
-        flat(b, p, [(s * .20, -.25, .50), (s * .20, .35, .50), (s * .20, .12, 1.22), (s * .20, -.12, 1.22)], True)
-        b.box(p, (s * .22, 0, 1.10), (.06, .20, .20))
+        solid(b, p, [(s * .20 + x, y, .50) for x, y in ((-.03, -.25), (.03, -.25), (.03, .35), (-.03, .35))], [(s * .20 + x, y, 1.22) for x, y in ((-.03, -.12), (.03, -.12), (.03, .12), (-.03, .12))])
+        b.tube(p, [(s * .15, 0, 1.10), (s * .27, 0, 1.10), (s * .29, 0, 1.10)], [.11, .11, .06], 14)
         # Shield, folded back at its edge.
-        flat(b, p, [(s * .13, -.42, .62), (s * .62, -.36, .62), (s * .62, -.32, 1.40), (s * .13, -.38, 1.55)], True)
-        flat(b, p, [(s * .62, -.36, .62), (s * .92, -.12, .68), (s * .92, -.08, 1.24), (s * .62, -.32, 1.40)], True)
-        ring = [(s * .46, .05 + .15 * math.cos(t), .95 + .15 * math.sin(t)) for t in [math.tau * k / 12 for k in range(13)]]
-        b.tube("iron", ring, .014, 5, False)
-        b.box("iron", (s * .46, .05, .95), (.02, .28, .02))
+        plate(b, p, [(s * .13, -.42, .62), (s * .62, -.36, .62), (s * .62, -.32, 1.40), (s * .13, -.38, 1.55)], .032)
+        plate(b, p, [(s * .62, -.36, .62), (s * .92, -.12, .68), (s * .92, -.08, 1.24), (s * .62, -.32, 1.40)], .032)
+        for z in (.75, 1.05, 1.32):
+            b.tube("iron", [(s * .56, -.36, z), (s * .56, -.385, z)], .016, 6)
+            b.tube("iron", [(s * .19, -.41, z), (s * .19, -.435, z)], .016, 6)
+        b.tube("iron", [(s * .24, -.05, .80), (s * .60, -.32, .90)], .018, 6)
+        ring = [(s * .46, .05 + .15 * math.cos(t), .95 + .15 * math.sin(t)) for t in [math.tau * k / 18 for k in range(19)]]
+        b.tube("iron", ring, .014, 6, False)
+        for t in (0, 60, 120):
+            m = turn(t, "X")
+            b.tube("iron", [V((s * .46, .05, .95)) + m @ V((0, -.15, 0)), V((s * .46, .05, .95)) + m @ V((0, .15, 0))], .009, 5, False)
+        b.tube("iron", [(s * .24, .05, .95), (s * .47, .05, .95)], .022, 8)
+        b.tube("wood", [(s * .46, .20, .95), (s * .56, .20, .95)], .022, 8)
     lean = turn(24, "X")
     at = lambda y, z=0.0: V((0, 0, 1.10)) + lean.inverted() @ V((0, y, z))
     b.box("iron", at(.28), (.17, 1.05, .20), lean.inverted())
-    b.tube("iron", [at(-.2), at(-1.1), at(-1.75)], [.055, .040, .032], 10)
-    b.tube("iron", [at(-1.72), at(-1.94)], [.050, .062], 10)
-    b.box("iron", at(.05, .22), (.10, .22, .28), lean.inverted())
-    b.box(p, (0, .72, .58), (.40, .36, .05))
-    b.tube("iron", [(0, .30, .40), (0, .72, .56)], .03, 6)
-    b.box("canvas", (0, .92, .82), (.38, .05, .40), turn(-12, "X"))
+    b.box("iron", at(.28, -.14), (.11, 1.2, .08), lean.inverted())
+    b.tube("iron", [at(-.2), at(-.45), at(-.46), at(-1.1), at(-1.75)], [.062, .062, .045, .040, .032], 12)
+    for i in range(5):
+        b.tube("iron", [at(-.24 - i * .045), at(-.262 - i * .045)], .074, 12)
+    b.tube("iron", [at(-1.70), at(-1.72), at(-1.90), at(-1.94)], [.034, .056, .066, .050], 12)
+    b.box("iron", at(.05, .22), (.10, .24, .30), lean.inverted())                      # magazine
+    b.box("brass", at(.05, .375), (.07, .20, .02), lean.inverted())
+    b.box("iron", (.12, .10, 1.42), (.05, .22, .07), lean.inverted())                  # sight
+    sight = [V((.12, -.14, 1.50)) + V((.09 * math.cos(t), 0, .09 * math.sin(t))) for t in [math.tau * k / 14 for k in range(15)]]
+    b.tube("iron", sight, .006, 5, False)
+    b.tube("iron", [(.12, .02, 1.44), (.12, -.14, 1.41)], .008, 5)
+    b.tube("canvas_olive", [(0, .72, .56), (0, .72, .60), (0, .72, .64)], [.18, .20, .16], 14)   # seat
+    b.tube("iron", [(0, .30, .44), (0, .72, .56)], .035, 8)
+    b.box("canvas_light", (0, .94, .82), (.36, .05, .34), turn(-12, "X"))
+    b.tube("iron", [(0, .72, .56), (0, .93, .62), (0, .98, .82)], .018, 6)
     for x in (.75, .95):
-        b.box("metal_green", (x, .85, .12), (.16, .42, .24), turn(12))
+        b.box("metal_green", (x, .85, .13), (.16, .42, .25), turn(12))
+        b.tube("iron", [V((x, .85, .255)) + turn(12) @ V((0, y, z)) for y, z in ((-.08, 0), (-.05, .04), (.05, .04), (.08, 0))], .009, 5, False)
     return b
 
 
 def coastal_gun():
     """A big gun with an armoured shield, on a round concrete base."""
     b = Prop(56)
+    b.round = 1.8
     p = "paint_grey"
-    b.tube("concrete", [(0, 0, 0), (0, 0, .22)], [1.75, 1.68], 24)
-    b.tube("iron", [(0, 0, .22), (0, 0, .32)], 1.15, 24)
-    b.tube(p, [(0, 0, .32), (0, 0, .60), (0, 0, 1.05)], [.85, .62, .52], 18)
+    b.tube("concrete", [(0, 0, 0), (0, 0, .17), (0, 0, .22)], [1.75, 1.75, 1.69], 32)
+    b.tube("iron", [(0, 0, .22), (0, 0, .30), (0, 0, .32)], [1.18, 1.18, 1.14], 32)
+    for i in range(20):
+        t = math.tau * i / 20
+        b.tube("iron", [(math.cos(t) * 1.08, math.sin(t) * 1.08, .32), (math.cos(t) * 1.08, math.sin(t) * 1.08, .37)], .035, 6)
+    b.tube(p, [(0, 0, .32), (0, 0, .42), (0, 0, .46), (0, 0, .62), (0, 0, .95), (0, 0, 1.05)], [.92, .92, .78, .64, .54, .60], 24)
     for s in (-1, 1):
         solid(b, p, [(s * .48 - .07, -.5, 1.0), (s * .48 + .07, -.5, 1.0), (s * .48 + .07, .6, 1.0), (s * .48 - .07, .6, 1.0)],
               [(s * .48 - .07, -.28, 1.85), (s * .48 + .07, -.28, 1.85), (s * .48 + .07, .28, 1.85), (s * .48 - .07, .28, 1.85)])
-    # Shield: a sloping front, two cheeks and a roof.
-    w, f = 1.35, .95
-    front = [(-f, -1.15, .75), (f, -1.15, .75), (f * .9, -.75, 2.45), (-f * .9, -.75, 2.45)]
-    gap = .24
+        b.tube("iron", [(s * .54, 0, 1.62), (s * .60, 0, 1.62), (s * .62, 0, 1.62)], [.16, .16, .10], 16)
+    # Shield: a sloping front, two cheeks and a roof, of thick plates with rivets along their edges.
+    w, f, gap, thick = 1.35, .95, .24, .055
+    faces = []
     for s in (-1, 1):
-        flat(b, p, [(s * gap, -1.15, .75), (s * f, -1.15, .75), (s * f * .9, -.75, 2.45), (s * gap, -.75, 2.45)] if s > 0 else [(-f, -1.15, .75), (-gap, -1.15, .75), (-gap, -.75, 2.45), (-f * .9, -.75, 2.45)], True)
-        flat(b, p, [(s * f, -1.15, .75), (s * w, -.35, .80), (s * w * .92, -.10, 2.40), (s * f * .9, -.75, 2.45)], True)
-        flat(b, p, [(s * w, -.35, .80), (s * w, .85, .85), (s * w * .92, .75, 2.35), (s * w * .92, -.10, 2.40)], True)
-        for i in range(5):
-            b.tube("iron", [(s * (w + .002), -.2 + i * .22, 1.0), (s * (w + .02), -.2 + i * .22, 1.0)], .018, 6)
-    flat(b, p, [(-f * .9, -.75, 2.45), (f * .9, -.75, 2.45), (w * .92, -.10, 2.40), (w * .92, .75, 2.35), (-w * .92, .75, 2.35), (-w * .92, -.10, 2.40)], True)
-    b.box(p, (0, -.82, 2.32), (.52, .10, .24))
-    b.box(p, (0, -1.13, .86), (.52, .10, .22))
+        faces += [[(s * gap, -1.15, .75), (s * f, -1.15, .75), (s * f * .9, -.75, 2.45), (s * gap, -.75, 2.45)],
+                  [(s * f, -1.15, .75), (s * w, -.35, .80), (s * w * .92, -.10, 2.40), (s * f * .9, -.75, 2.45)],
+                  [(s * w, -.35, .80), (s * w, .85, .85), (s * w * .92, .75, 2.35), (s * w * .92, -.10, 2.40)]]
+    faces.append([(-f * .9, -.75, 2.45), (f * .9, -.75, 2.45), (w * .92, -.10, 2.40), (w * .92, .75, 2.35), (-w * .92, .75, 2.35), (-w * .92, -.10, 2.40)])
+    middle = V((0, .1, 1.4))
+    for q in faces:
+        q = [V(v) for v in q]
+        c = sum(q, V()) / len(q)
+        if (q[1] - q[0]).cross(q[-1] - q[0]).dot(c - middle) < 0:
+            q.reverse()
+        plate(b, p, q, thick)
+        n = (q[1] - q[0]).cross(q[-1] - q[0]).normalized()
+        for a, e in zip(q, q[1:] + q[:1]):
+            inside = n.cross(e - a).normalized() * .085
+            count = max(int((e - a).length / .17), 1)
+            for i in range(count):
+                o = a.lerp(e, (i + .5) / count) + inside + n * thick / 2
+                b.tube(p, [o, o + n * .012, o + n * .018], [.022, .018, .006], 6)
+    b.box(p, (0, -.80, 2.33), (.54, .12, .26))
+    b.box(p, (0, -1.13, .86), (.54, .12, .24))
+    solid(b, p, rect(.62, .54, 2.42, .55, .30, .1), rect(.62, .54, 2.50, .55, .30, .1), rect(.50, .42, 2.54, .55, .30, .08))    # hatch and sight on the roof
+    b.box("iron", (.55, .02, 2.51), (.22, .06, .05))
+    solid(b, p, rect(.30, .30, 2.40, -.72, -.12), rect(.26, .26, 2.66, -.72, -.12))
+    b.box("lens", (-.72, -.26, 2.57), (.17, .02, .09))
     lean = turn(-7, "X")
     at = lambda x, y, z: V((0, 0, 1.62)) + lean @ V((x, y, z))
-    b.tube(p, [at(0, .9, 0), at(0, -.9, 0), at(0, -1.6, 0)], [.20, .20, .15], 16)
-    b.tube(p, [at(0, -1.5, 0), at(0, -4.2, 0), at(0, -4.9, 0)], [.125, .092, .085], 14)
-    b.tube("iron", [at(0, -4.88, 0), at(0, -5.02, 0)], [.10, .10], 14)
-    b.tube("dark", [at(0, -5.015, 0), at(0, -5.03, 0)], .055, 10)
+    tube = lambda m, x, z, line, sides=18: b.tube(m, [at(x, y, z) for y, _ in line], [r for _, r in line], sides)
+    tube(p, 0, 0, [(.9, .20), (-.9, .20), (-.92, .23), (-1.05, .23), (-1.07, .20), (-1.6, .16)])          # jacket
+    tube(p, 0, 0, [(-1.5, .125), (-2.6, .110), (-2.62, .122), (-2.75, .122), (-2.77, .105), (-4.2, .092), (-4.80, .085)], 16)
+    tube("iron", 0, 0, [(-4.78, .086), (-4.80, .112), (-5.00, .112), (-5.03, .095)], 16)
+    b.tube("dark", [at(0, -5.03, 0), at(0, -5.035, 0)], .055, 12)
     for z in (.25, -.24):
-        b.tube(p, [at(0, .4, z), at(0, -1.35, z)], .08, 10)
+        tube(p, 0, z, [(.4, .08), (-1.25, .08), (-1.27, .095), (-1.35, .095), (-1.38, .07)], 12)
     b.box("iron", at(0, 1.02, 0), (.42, .36, .42), lean)
-    b.tube("iron", [at(.26, 1.05, .05), at(.26, 1.35, .25)], .02, 6)
+    b.box("steel_bare", at(0, 1.22, 0), (.26, .05, .26), lean)
+    b.tube("iron", [at(.26, 1.05, .05), at(.26, 1.35, .25), at(.26, 1.40, .27)], [.02, .02, .035], 8)
     for s in (-1, 1):
         c = V((s * .72, .35, 1.25))
-        b.tube("iron", [c + V((0, .2 * math.cos(t), .2 * math.sin(t))) for t in [math.tau * k / 14 for k in range(15)]], .016, 5, False)
-        b.box("iron", c, (.02, .38, .025))
-        b.box(p, (s * .75, .62, .72), (.36, .36, .05))
-        b.tube("iron", [(s * .55, .3, .5), (s * .75, .62, .70)], .03, 6)
+        b.tube("iron", [c + V((0, .2 * math.cos(t), .2 * math.sin(t))) for t in [math.tau * k / 18 for k in range(19)]], .018, 6, False)
+        for t in (0, 60, 120):
+            b.tube("iron", [c + turn(t, "X") @ V((0, -.2, 0)), c + turn(t, "X") @ V((0, .2, 0))], .011, 5, False)
+        b.tube("wood", [c + V((0, .2, 0)), c + V((s * .12, .2, 0))], .024, 8)
+        b.tube("canvas_olive", [(s * .75, .62, .70), (s * .75, .62, .74), (s * .75, .62, .79)], [.17, .19, .15], 14)
+        b.tube("iron", [(s * .55, .3, .5), (s * .75, .62, .70)], .035, 8)
+    b.box("iron", (0, .95, .45), (1.7, .55, .03))                                   # platform for the crew
     return b
 
 
@@ -362,6 +478,7 @@ def wire(b, points, r=.24, loops=2.6):
 def yard_wall():
     """Four metres of a concrete wall with barbed wire on top."""
     b = Prop(59)
+    b.joint = 2.0
     solid(b, "concrete", rect(4.0, .34, 0), rect(4.0, .30, .12), rect(4.0, .26, 2.35), top=False)
     solid(b, "concrete", rect(4.0, .40, 2.35), rect(4.0, .40, 2.45), rect(4.0, .26, 2.50), bottom=True)
     for x in (-2, 0, 2):
@@ -446,22 +563,35 @@ def guard_tower():
 def searchlight_head(b, c, angle, r=.24):
     m = turn(angle)
     d = m @ V((0, -1, -.35)).normalized()
-    b.tube("paint_grey", [c + d * -.20, c + d * -.14, c + d * .02, c + d * .16], [r * .5, r * .86, r, r], 16)
-    b.tube("lamp_glass", [c + d * .155, c + d * .17], r * .92, 16)
-    for s in (-1, 1):
-        x = m @ V((s * (r + .03), 0, 0))
-        b.box("iron", c + x + V((0, 0, -.12)), (.03, .05, .34), m)
-    b.box("iron", c + V((0, 0, -.29)), (r * 2.2, .06, .03), m)
-    b.tube("iron", [c + V((0, 0, -.29)), c + V((0, 0, -.42))], .03, 8)
+    line = [(-.95, .0001), (-.93, .30), (-.80, .62), (-.55, .88), (-.12, 1), (-.10, 1.05), (.0, 1.05), (.02, 1), (.52, 1), (.54, 1.08), (.66, 1.08), (.68, .98), (.60, .94)]
+    b.tube("paint_grey", [c + d * r * y for y, _ in line], [r * k for _, k in line], 20, False)
+    b.tube("lamp_glass", [c + d * r * .58, c + d * r * .66, c + d * r * .72], [r * .95, r * .70, r * .02], 20, False)
+    side, up = m @ V((1, 0, 0)), d.cross(m @ V((1, 0, 0)))
+    for k in (-.5, 0, .5):                 # bars in front of the glass
+        long = math.sqrt(1 - k * k) * r
+        for a, e in ((side, up), (up, side)):
+            b.tube("iron", [c + d * r * .73 + a * r * k - e * long, c + d * r * .73 + a * r * k + e * long], r * .025, 4, False)
+    b.tube("paint_grey", [c - d * r * .45 + Z * r * .8, c - d * r * .45 + Z * r * 1.18, c - d * r * .45 + Z * r * 1.20, c - d * r * .45 + Z * r * 1.30], [r * .24, r * .24, r * .34, r * .20], 12)     # chimney
+    for s in (-1, 1):                      # the fork it swings in
+        x = side * s * (r * 1.12)
+        b.box("iron", c + x + V((0, 0, -.12)), (.035, .06, .36), m)
+        b.tube("iron", [c + x * .9, c + x * 1.18, c + x * 1.22], [.05, .05, .03], 10)
+    b.box("iron", c + V((0, 0, -.30)), (r * 2.4, .07, .035), m)
+    b.tube("iron", [c + V((0, 0, -.42)), c + V((0, 0, -.34)), c + V((0, 0, -.33)), c + V((0, 0, -.29))], [.035, .035, .07, .07], 12)
 
 
 def searchlight():
     """On a stand, 1.5 m high."""
     b = Prop(63)
     searchlight_head(b, V((0, 0, 1.20)), 0, .30)
+    b.tube("iron", [(0, 0, .55), (0, 0, .85)], .04, 10)
     for a in range(3):
         t = math.tau * a / 3 + .4
-        b.tube("iron", [(0, 0, .82), (math.cos(t) * .42, math.sin(t) * .42, 0)], .022, 6)
+        out = V((math.cos(t), math.sin(t), 0))
+        b.tube("iron", [Z * .80, out * .44 + Z * .02], .024, 8)
+        b.tube("iron", [out * .25 + Z * .36, Z * .58], .012, 6)
+        b.tube("iron", [out * .45, out * .45 + Z * .03], [.07, .05], 10)
+    b.tube("rubber", [(.20, .24, 1.05), (.30, .38, .5), (.45, .55, .03), (.75, .62, .02), (.80, .95, .02)], .016, 6)
     return b
 
 
@@ -930,9 +1060,9 @@ def patrol_boat():
         posts = [V((s * (p[1] - .07), p[0], p[2])) for p in st[1:]]
         stations = [posts[0]] + [posts[i].lerp(posts[i + 1], t) for i in range(len(posts) - 1) for t in (.5, 1)]
         for p in stations:
-            b.tube("steel", [p, p + Z * .85], .018, 5, False)
+            b.tube("steel_bare", [p, p + Z * .85], .018, 5, False)
         for z in (.42, .84):
-            b.tube("steel", [p + Z * z for p in stations], .010, 4, False)
+            b.tube("steel_bare", [p + Z * z for p in stations], .010, 4, False)
     # Wheelhouse with a sloping front, an open bridge above it and a trunk cabin behind.
     top = lambda y: 1.15
     house = lambda z, grow=0.0, front=0.0: [(x, y, z) for x, y in ((-.95 - grow, -2.3 - grow + front), (.95 + grow, -2.3 - grow + front), (1.30 + grow, -1.7 + front * .5), (1.30 + grow, 1.1 + grow), (-1.30 - grow, 1.1 + grow), (-1.30 - grow, -1.7 + front * .5))]
@@ -980,7 +1110,7 @@ def patrol_boat():
     crate(b, (.8, .7, .55), (-1.0, 5.3, 1.04), 8)
     crate(b, (.7, .7, .5), (-1.05, 6.2, 1.04), -6)
     for s in (-1, 1):                  # a raft on each side of the bridge
-        b.tube("canvas", [(s * 1.5, y0, z0) for y0, z0 in ((-.6, 2.5), (-.6, 2.0), (.6, 2.0), (.6, 2.5), (-.6, 2.5))], .07, 7, False)
+        b.tube("canvas_light", [(s * 1.5, y0, z0) for y0, z0 in ((-.6, 2.5), (-.6, 2.0), (.6, 2.0), (.6, 2.5), (-.6, 2.5))], .07, 7, False)
         for y in (-7.0, 7.4):
             b.tube("iron", [(s * (.45 if y < 0 else 1.2), y, 1.1), (s * (.45 if y < 0 else 1.2), y, 1.75 if y < 0 else 1.28)], .06, 8)
     boat_gun(b, V((0, -5.55, 1.40)), 1)
@@ -1007,41 +1137,83 @@ def boat_gun(b, c, way):
 def submarine():
     """A coastal submarine, 24 m long. Its waterline is at the origin."""
     b = Prop(78)
+    b.round = 1.8
     g = "paint_grey"
-    rows = []
-    for y, r, sink in ((-12, .12, -.1), (-11.2, .55, -.3), (-9.5, 1.05, -.6), (-7, 1.55, -.9), (-3, 1.95, -1.1), (3, 1.95, -1.1), (7, 1.55, -.9), (10, .9, -.5), (12, .15, -.2)):
-        rows.append([(math.cos(t) * r * 1.05, y, sink + math.sin(t) * r) for t in [math.tau * k / 20 for k in range(21)]])
-    b.grid(g, rows, closed=True, flip=True)
+    # y, radius, height of the middle; the points in between follow a smooth curve.
+    line = [(-12, .12, -.1), (-11.2, .55, -.3), (-9.5, 1.05, -.6), (-7, 1.55, -.9), (-3, 1.95, -1.1), (3, 1.95, -1.1), (7, 1.55, -.9), (10, .9, -.5), (12, .15, -.2)]
+    ys = np.concatenate([np.linspace(a[0], c[0], 4)[:-1] for a, c in zip(line, line[1:])] + [[12.0]])
+    curve = lambda y, k: float(np.interp(y, [q[0] for q in line], [q[k] for q in line]))
+    b.grid(g, [[(math.cos(t) * curve(y, 1) * 1.05, y, curve(y, 2) + math.sin(t) * curve(y, 1)) for t in [math.tau * k / 28 for k in range(29)]] for y in ys], closed=True, flip=True)
+    for s in (-1, 1):                       # tanks along the sides
+        b.grid(g, [[(s * (curve(y, 1) * .80 + math.cos(t) * .50 * k), y, curve(y, 2) + .55 + math.sin(t) * .62 * k) for t in [math.tau * i / 14 for i in range(15)]] for y, k in ((-6.4, .02), (-6.0, .45), (-5, .8), (-3, 1), (3, 1), (5, .8), (6.0, .45), (6.4, .02))], closed=True, flip=True)
     deck = [(-11.9, .10, .62), (-10, .42, .74), (-6, .72, .92), (0, .85, .98), (6, .72, .92), (10, .40, .72), (11.6, .12, .55)]
+    at = lambda y, k: float(np.interp(y, [q[0] for q in deck], [q[k] for q in deck]))
     for p, q in zip(deck, deck[1:]):
         flat(b, "deck", [(-p[1], p[0], p[2]), (p[1], p[0], p[2]), (q[1], q[0], q[2]), (-q[1], q[0], q[2])])
         for s in (-1, 1):
             flat(b, g, [(s * p[1], p[0], p[2]), (s * p[1] * 1.25, p[0], 0), (s * q[1] * 1.25, q[0], 0), (s * q[1], q[0], q[2])][::s], True)
-    # Tower.
-    oval = lambda a, c, z, y=0.0: [(math.cos(t) * a * (1 if math.sin(t) > -.2 else .85), y + math.sin(t) * c, z) for t in [math.tau * k / 16 for k in range(16)]]
-    solid(b, g, oval(.85, 1.7, .9), oval(.80, 1.6, 2.1), oval(.95, 1.75, 2.2), oval(.95, 1.75, 3.0), top=False)
-    solid(b, g, oval(.88, 1.66, 3.0)[::-1], oval(.88, 1.66, 2.25)[::-1], top=False)
+            b.tube(g, [(s * p[1], p[0], p[2]), (s * q[1], q[0], q[2])], .028, 6)
+    slope = lambda y: (at(y, 1) * 1.10 + .012, at(y, 2) * .60)
+    for s in (-1, 1):                       # rows of holes that let the water out, and rust below them
+        for i in range(34):
+            y = -10.0 + i * .6
+            x, z = slope(y)
+            b.box("dark", (s * x, y, z), (.05, .36, .10), turn(-s * 12, "Y"))
+        for i in range(22):
+            y = -9.4 + i * .9
+            x, z = slope(y)
+            b.box("dark", (s * (x + .055), y, z - .22), (.05, .18, .07), turn(-s * 12, "Y"))
+        flat(b, g, [(s * .5, 9.2, -.35), (s * 1.9, 9.6, -.40), (s * 1.9, 10.3, -.40), (s * .4, 10.5, -.35)], True)      # planes
+        flat(b, g, [(s * .4, -10.6, -.30), (s * 1.5, -10.3, -.34), (s * 1.5, -9.8, -.34), (s * .7, -9.6, -.30)], True)
+        b.tube("steel_bare", [(s * .30, -10.6, .72), (s * .30, -10.6, .86), (s * .30, -10.35, .86), (s * .30, -10.35, .74)], .03, 6)
+        for y in (-8.4, 5.4, 8.6):
+            b.tube("iron", [(s * at(y, 1) * .75, y, at(y, 2)), (s * at(y, 1) * .75, y, at(y, 2) + .16), (s * at(y, 1) * .75, y, at(y, 2) + .18)], [.05, .05, .08], 10)
+    for y in (-7.4, -4.9 + 7.2, 6.6):       # hatches
+        z = at(y, 2)
+        b.tube(g, [(0, y, z), (0, y, z + .10), (0, y, z + .12), (0, y, z + .16)], [.36, .36, .33, .20], 18)
+        b.tube("iron", [(0, y - .16, z + .17), (0, y + .16, z + .17)], .018, 6)
+    # Tower, with a rail around it to throw the spray aside and a platform behind.
+    oval = lambda a, c, z, y=0.0: [(math.cos(t) * a * (1 if math.sin(t) > -.2 else .85), y + math.sin(t) * c, z) for t in [math.tau * k / 24 for k in range(24)]]
+    solid(b, g, oval(.92, 1.8, .9), oval(.84, 1.66, 1.1), oval(.80, 1.6, 1.85), oval(.95, 1.75, 1.95), oval(.95, 1.75, 2.02), oval(.82, 1.62, 2.12), oval(.95, 1.75, 2.95), oval(1.0, 1.80, 3.0), top=False)
+    solid(b, g, oval(1.0, 1.80, 3.0)[::-1], oval(.92, 1.70, 3.0)[::-1], oval(.90, 1.66, 2.25)[::-1], top=False)
     flat(b, "deck", oval(.9, 1.7, 2.25))
-    rail = [V(p) for p in ((-.75, 1.5, 0), (-.95, 2.6, 0), (-.6, 3.5, 0), (.6, 3.5, 0), (.95, 2.6, 0), (.75, 1.5, 0))]
-    flat(b, g, [p + Z * 2.2 for p in rail][::-1], True)
-    for z in (2.7, 3.15):
-        b.tube("steel", [p + Z * z for p in rail], .018, 5, False)
-    for p in rail:
-        b.tube("steel", [p + Z * 2.2, p + Z * 3.15], .018, 5, False)
-    b.tube(g, [(0, .3, 2.3), (0, .3, 4.6)], .09, 8)
-    b.tube("steel", [(0, .3, 4.6), (0, .3, 5.3), (0, .1, 5.36)], .045, 8)
-    b.tube(g, [(.2, .9, 2.3), (.2, .9, 4.1)], .07, 8)
-    b.tube("steel", [(.2, .9, 4.1), (.2, .9, 4.7)], .035, 8)
-    boat_gun(b, V((0, 2.7, 2.35)), -1)
-    b.tube(g, [(0, -3.6, .9), (0, -3.6, 1.35)], [.40, .22], 12)
-    b.box("iron", (0, -3.4, 1.52), (.26, 1.1, .28))
-    b.tube("iron", [(0, -3.8, 1.55), (0, -6.0, 1.80)], [.08, .05], 10)
-    b.tube("wire", [(0, -11.8, .8), (0, -1.6, 3.1)], .012, 3, False)
-    b.tube("wire", [(0, 3.5, 3.1), (0, 11.4, .7)], .012, 3, False)
+    for z in (1.15, 1.40, 1.65, 1.90, 2.4, 2.65, 2.9):      # rungs
+        b.tube("steel_bare", [(.80, .75, z), (.93, .78, z), (.93, 1.02, z), (.76, 1.05, z)], .016, 5, False)
+    b.tube("iron", [(0, .85, 2.25), (0, .85, 2.38), (0, .85, 2.42)], [.32, .32, .20], 16)
+    b.tube(g, [(0, -1.15, 2.25), (0, -1.15, 3.12), (0, -1.15, 3.14), (0, -1.15, 3.22)], [.07, .07, .16, .14], 12)
     for s in (-1, 1):
-        for i in range(12):
-            y = -8 + i * 1.4
-            b.box("dark", (s * (1.05 - abs(y) * .035), y, .48), (.10, .55, .07))
+        b.tube("dark_glass", [(s * .10, -1.10, 3.27), (s * .10, -1.36, 3.27)], .045, 8)
+        b.tube("red" if s > 0 else "metal_green", [(s * .96, -.75, 2.55), (s * 1.03, -.75, 2.55)], .07, 8)
+    rail = [V(p) for p in ((-.75, 1.5, 0), (-.95, 2.6, 0), (-.6, 3.5, 0), (.6, 3.5, 0), (.95, 2.6, 0), (.75, 1.5, 0))]
+    flat(b, g, [p + Z * 2.2 for p in rail], True)
+    flat(b, "deck", [p + Z * 2.215 for p in rail])
+    for p in rail[1:5]:
+        b.tube(g, [p * .9 + Z * 2.2, p * .45 + V((0, .9, 1.0))], .03, 6)
+    for z in (2.7, 3.15):
+        b.tube("steel_bare", [p + Z * z for p in rail], .022, 6, False)
+    for p in rail:
+        b.tube("steel_bare", [p + Z * 2.2, p + Z * 3.15], .022, 6, False)
+    b.tube(g, [(0, .3, 2.3), (0, .3, 4.0), (0, .3, 4.02), (0, .3, 4.6)], [.13, .13, .09, .09], 12)
+    b.tube("steel_bare", [(0, .3, 4.6), (0, .3, 5.3), (0, .1, 5.36)], .045, 8)
+    b.tube(g, [(.2, .9, 2.3), (.2, .9, 4.1)], .07, 10)
+    b.tube("steel_bare", [(.2, .9, 4.1), (.2, .9, 4.7)], .035, 8)
+    b.tube("iron", [(-.32, .55, 2.3), (-.32, .55, 5.6)], [.02, .008], 6)
+    boat_gun(b, V((0, 2.7, 2.35)), -1)
+    # The gun on the foredeck.
+    b.tube(g, [(0, -3.6, .95), (0, -3.6, 1.02), (0, -3.6, 1.05), (0, -3.6, 1.36)], [.52, .52, .34, .22], 18)
+    b.box("iron", (0, -3.40, 1.52), (.24, 1.0, .26))
+    b.tube("iron", [(0, y, 1.50 - (y + 3.6) * .10) for y in (-3.6, -4.3, -4.32, -5.9, -5.92, -6.1)], [.10, .10, .07, .05, .065, .065], 12)
+    b.tube("iron", [(0, -3.2, 1.70), (0, -4.1, 1.78)], .05, 10)
+    for s in (-1, 1):
+        b.tube("iron", [(s * .28 + .14 * math.cos(t) * 0, -3.35 + .13 * math.cos(t), 1.45 + .13 * math.sin(t)) for t in [math.tau * k / 14 for k in range(15)]], .013, 5, False)
+        b.tube("iron", [(s * .12, -3.35, 1.45), (s * .29, -3.35, 1.45)], .02, 6)
+        b.tube("canvas_olive", [(s * .42, -3.05, 1.18), (s * .42, -3.05, 1.24)], [.15, .13], 12)
+        b.tube("iron", [(s * .2, -3.4, 1.1), (s * .42, -3.05, 1.18)], .02, 6)
+    for y0, z0, y1, z1 in ((-11.8, .8, -1.7, 3.1), (3.5, 3.1, 11.4, .7)):
+        b.tube("wire", [(0, y0, z0), (0, (y0 + y1) / 2, (z0 + z1) / 2 - .06), (0, y1, z1)], .014, 4, False)
+        for k in (.12, .18, .80):
+            c = V((0, y0 + (y1 - y0) * k, z0 + (z1 - z0) * k - .04 * math.sin(math.pi * k)))
+            b.tube("cream", [c - V((0, .05, 0)), c, c + V((0, .05, 0))], [.02, .04, .02], 8)
     return b
 
 
@@ -1087,28 +1259,35 @@ def quay():
 
 def bollard():
     b = Prop(81)
-    b.tube("iron", [(0, 0, 0), (0, 0, .05), (0, 0, .07), (0, 0, .34), (0, 0, .40), (0, 0, .50), (0, 0, .55)], [.25, .25, .15, .13, .22, .22, .10], 14)
+    line = [(0, .27), (.035, .27), (.05, .25), (.07, .17), (.14, .135), (.30, .135), (.36, .17), (.40, .235), (.44, .25), (.49, .235), (.53, .17), (.55, .08)]
+    b.tube("iron", [(0, 0, z) for z, _ in line], [r for _, r in line], 22)
+    for i in range(6):
+        t = math.tau * i / 6
+        b.tube("iron", [(math.cos(t) * .22, math.sin(t) * .22, .03), (math.cos(t) * .22, math.sin(t) * .22, .07)], .022, 6)
     return b
 
 
 def rope_coil():
     b = Prop(82)
-    points = []
-    for i in range(15 * 6 + 1):
-        t, turnn = math.tau * i / 15, i / 15
-        r = .46 - .035 * abs((turnn % 3) - 1.5) + b.rng.uniform(-.012, .012)
-        points.append((math.cos(t) * r, math.sin(t) * r, .035 + turnn * .042))
-    points += [(.55, -.25, .06), (.9, -.35, .03), (1.15, -.1, .03), (1.0, .2, .03)]
-    b.tube("rope", points, .033, 6)
+    points, r = [], b.rng
+    for i in range(20 * 9 + 1):
+        t, layer = math.tau * i / 20, i / 20
+        out = .47 - .055 * (layer % 3) if int(layer / 3) % 2 == 0 else .36 + .055 * (layer % 3)
+        points.append((math.cos(t) * (out + r.uniform(-.008, .008)), math.sin(t) * (out + r.uniform(-.008, .008)), .03 + int(layer / 3) * .055 + r.uniform(-.004, .004)))
+    points += [(.52, .10, .09), (.62, -.08, .03), (.80, -.28, .03), (1.02, -.30, .03), (1.17, -.14, .03), (1.12, .06, .03), (.98, .16, .03)]
+    b.tube("rope", points, .030, 6)
     return b
 
 
 def drum(b, c, material, lying=None):
     c = V(c)
-    z = [0, .02, .28, .30, .32, .56, .58, .60, .86, .88]
-    r = [.285, .295, .285, .305, .285, .285, .305, .285, .295, .285]
+    line = [(.014, .262), (.012, .272), (0, .278), (0, .294), (.02, .296), (.03, .284), (.275, .284), (.288, .303), (.302, .303), (.315, .284), (.565, .284), (.578, .303), (.592, .303), (.605, .284), (.85, .284), (.86, .296), (.88, .294), (.88, .278), (.868, .272), (.866, .262)]
     axis = V((0, 0, 1)) if lying is None else turn(lying) @ V((1, 0, 0))
-    b.tube(material, [c + axis * v for v in z], r, 16)
+    side = axis.orthogonal().normalized()
+    b.tube(material, [c + axis * v for v, _ in line], [k for _, k in line], 22)
+    for s, k in ((1, .030), (-1, .018)):
+        o = c + side * s * .19 + axis * .866
+        b.tube("iron", [o, o + axis * .016, o + axis * .02], [k * 1.3, k * 1.3, k * .8], 8)
 
 
 def oil_drums():
@@ -1130,40 +1309,45 @@ def oil_drum():
 def tarp_stack():
     """Crates under a tarpaulin tied down with rope."""
     b = Prop(85)
-    r, rows = b.rng, []
-    w, d, h = 2.6, 1.7, 1.45
-    for i in range(9):
-        y = d * (i / 8 - .5)
-        lower = .10 if i in (0, 8) else 0
-        row = []
-        for k in range(15):
-            t = k / 14
-            side = min(t, 1 - t) * 2
-            x = w * (t - .5) * (1.06 if side < .1 else 1)
-            z = h if .25 < t < .75 else h * min(side / .5, 1) ** .55
-            x = max(min(x * 1.55, w / 2), -w / 2) if side < .5 else x
-            row.append((x + r.uniform(-.03, .03), y * (1.05 if i in (0, 8) else 1) + r.uniform(-.02, .02), max(z - lower * 1.5 + r.uniform(-.05, .05), .02)))
-        rows.append(row)
-    b.grid("canvas_olive", rows)
-    for s, i in ((-1, 0), (1, 8)):
-        foot = [(p[0], p[1] + s * .05, .02) for p in rows[i]]
-        b.grid("canvas_olive", [rows[i], foot], flip=s < 0)
-    for y in (-.45, .45):
-        b.tube("rope", [(-w / 2 - .05, y, .05), (-w / 2 - .02, y, h * .75), (-w * .26, y, h + .04), (w * .26, y, h + .04), (w / 2 + .02, y, h * .75), (w / 2 + .05, y, .05)], .016, 5)
-    return b
-
-
-def crate_heap():
-    """A big pile of crates, as unloaded from a ship."""
-    b = Prop(86)
     r = b.rng
-    for x, y, a, s in ((-1.25, -.7, 3, 1.15), (.05, -.8, -2, 1.15), (1.30, -.65, 4, 1.1), (-1.2, .62, -3, 1.15), (.08, .60, 2, 1.15), (1.32, .68, -5, 1.05)):
-        crate(b, (s, s, s * .92), (x, y, 0), a)
-    for x, y, a, s in ((-.95, -.45, 9, 1.1), (.35, -.35, -6, 1.1), (-.50, .70, 5, 1.05)):
-        crate(b, (s, s, s * .9), (x, y, 1.05), a)
-    crate(b, (1.5, .7, .55), (.95, .75, .98), 12)
-    crate(b, (1.3, .65, .50), (-.35, .02, 2.02), -14)
-    crate(b, (.85, .85, .8), (2.35, -.35, 0), 22)
+    w, d, h = 2.44, 1.52, 1.42
+    around, phase = 56, [r.uniform(0, 6) for _ in range(6)]
+    def corner(t, k):          # the outline of a box with round corners, k times its size
+        x, y = math.cos(t), math.sin(t)
+        x, y = [math.copysign(abs(v) ** .30, v) for v in (x, y)]
+        return x * w / 2 * k, y * d / 2 * k
+    def bump(x, y):            # crates of different heights below
+        step = lambda v: 1 / (1 + math.exp(-v * 14))
+        return -.20 * step(x - .45) - .07 * step(-y - .15) * step(-x + .1) + .015 * math.sin(x * 5 + phase[0]) * math.sin(y * 6 + phase[1])
+    rows = []
+    for k in (.02, .25, .50, .72, .88, .96):
+        row = []
+        for i in range(around + 1):
+            t = math.tau * i / around
+            x, y = corner(t, k)
+            row.append((x, y, h + bump(x, y) - (.035 if k > .9 else 0) - .02 * k * k))
+        rows.append(row)
+    for down in (.06, .22, .42, .64, .84, 1.0):
+        row = []
+        for i in range(around + 1):
+            t = math.tau * i / around
+            x, y = corner(t, 1)
+            top = h + bump(x, y) - .05
+            fold = down * (.045 * math.sin(t * 9 + phase[2]) + .030 * math.sin(t * 17 + phase[3]))    # it hangs in folds
+            flare = 1 + .035 * down + fold / 1.2
+            hem = .05 + .05 * math.sin(t * 5 + phase[4]) + .02 * math.sin(t * 13)
+            row.append((x * flare, y * flare, top + (hem - top) * down))
+        rows.append(row)
+    b.grid("canvas_olive", rows, closed=True, flip=True)
+    edge = rows[-1]
+    b.grid("canvas_olive", [edge, [(x * .97, y * .97, z + .12) for x, y, z in edge]], closed=True, flip=True)       # the inside of the hem
+    crate(b, (1.1, 1.25, .5), (-.45, 0, 0), 2)
+    for y in (-.42, .42):
+        over = [(-w / 2 - .10, y, .03), (-w / 2 - .06, y, h * .55), (-w / 2 - .015, y, h * .93), (-w * .44, y, h + .015)]
+        over += [(x, y, h + bump(x, y) + .012) for x in (-.7, -.2, .2, .4, .5, .62, .9)]
+        over += [(w * .465, y, h - .20), (w / 2 + .02, y, h * .78), (w / 2 + .06, y, h * .45), (w / 2 + .10, y, .03)]
+        b.tube("rope", over, .018, 6)
+    b.tube("rope", [(-.15, -d / 2 - .09, .03), (-.15, -d / 2 - .015, h * .93), (-.15, -d * .4, h - .04), (-.15, 0, h + .02), (-.15, d * .4, h + .01), (-.15, d / 2 + .015, h * .95), (-.15, d / 2 + .09, .03)], .018, 6)
     return b
 
 
@@ -1173,23 +1357,35 @@ def ammo_crates():
     for x, y, z, a in ((-.55, -.25, 0, 2), (.50, -.22, 0, -3), (-.52, .36, 0, -1), (.52, .38, 0, 3), (-.35, .05, .34, 6), (.62, .10, .34, -4), (.05, .08, .68, 11)):
         m = turn(a)
         c = V((x, y, z))
-        b.box("metal_green", c + Z * .16, (.95, .50, .30), m, .004)
-        b.box("metal_green", c + Z * .325, (.98, .53, .03), m)
+        k = b.rng.uniform(.82, 1.12)
+        b.tint = (k, k * b.rng.uniform(.97, 1.03), k)
+        b.box("metal_green", c + Z * .155, (.95, .50, .27), m, .003)
+        b.box("metal_green", c + Z * .315, (.98, .53, .05), m)
         for s in (-1, 1):
-            b.box("metal_green", c + m @ V((s * .34, 0, .16)), (.06, .53, .32), m)
-            b.tube("rope", [c + m @ V((s * .48, -.10, .22)), c + m @ V((s * .54, 0, .16)), c + m @ V((s * .48, .10, .22))], .012, 5, False)
+            b.box("metal_green", c + m @ V((s * .32, 0, .165)), (.07, .535, .335), m)          # battens around it
+            for e in (-1, 1):
+                b.box("metal_green", c + m @ V((s * .485, e * .19, .15)), (.035, .06, .26), m)
+            b.tube("rope", [c + m @ V((s * .48, -.12, .22)), c + m @ V((s * .53, -.08, .17)), c + m @ V((s * .545, 0, .15)), c + m @ V((s * .53, .08, .17)), c + m @ V((s * .48, .12, .22))], .015, 6, False)
+            b.box("iron", c + m @ V((s * .14, -.262, .27)), (.05, .022, .10), m)                # latches
+            b.box("iron", c + m @ V((s * .14, .262, .29)), (.08, .022, .05), m)
+    b.tint = (1.0, 1.0, 1.0)
     return b
 
 
 def lamp_post():
     """A street lamp with its bulb at 4 m."""
     b = Prop(88)
-    solid(b, "concrete", rect(.36, .36, 0), rect(.28, .28, .25))
-    b.tube("iron", [(0, 0, .2), (0, 0, 4.2), (0, -.15, 4.45), (0, -.55, 4.50)], [.06, .04, .035, .03], 8)
-    rows = [[(math.cos(t) * r, -.62 + math.sin(t) * r, z) for t in [math.tau * k / 16 for k in range(17)]] for r, z in ((.26, 4.28), (.18, 4.38), (.05, 4.50))]
+    solid(b, "concrete", rect(.38, .38, 0), rect(.30, .30, .22))
+    line = [(.2, .13), (.26, .13), (.28, .105), (.75, .085), (.78, .10), (.84, .10), (.87, .065), (2.4, .055), (2.42, .068), (2.48, .068), (2.5, .052), (4.15, .042), (4.17, .06), (4.24, .06), (4.30, .02)]
+    b.tube("iron", [(0, 0, z) for z, _ in line], [r for _, r in line], 14)
+    b.box("iron", (0, -.10, .55), (.10, .03, .22))
+    b.tube("iron", [(0, 0, 4.05), (0, -.10, 4.32), (0, -.28, 4.47), (0, -.50, 4.52), (0, -.62, 4.50)], .026, 10)
+    b.tube("iron", [(0, -.02, 3.80), (0, -.22, 4.05), (0, -.36, 4.46)], .013, 6)
+    shade = ((4.52, .045), (4.46, .05), (4.44, .09), (4.36, .20), (4.27, .275), (4.25, .285))
+    rows = [[(math.cos(t) * r, -.62 + math.sin(t) * r, z) for t in [math.tau * k / 22 for k in range(23)]] for z, r in shade[::-1]]
     b.grid("iron", rows, closed=True)
-    b.grid("cream", rows, closed=True, flip=True)
-    b.tube("lamp_glass", [(0, -.62, 4.22), (0, -.62, 4.30), (0, -.62, 4.40)], [.03, .07, .03], 10)
+    b.grid("cream", [[(x * .99, -.62 + (y + .62) * .99, z - .006) for x, y, z in row] for row in rows], closed=True, flip=True)
+    b.tube("lamp_glass", [(0, -.62, 4.19), (0, -.62, 4.22), (0, -.62, 4.28), (0, -.62, 4.38)], [.02, .055, .065, .03], 12)
     return b
 
 
@@ -1231,13 +1427,13 @@ def hoist():
     """Lifts shells from the store to the guns: a motor, a chain and a tray."""
     b = Prop(95)
     for s in (-1, 1):
-        b.box("steel", (s * .62, .10, 1.2), (.10, .12, 2.4))
-        b.box("steel", (s * .62, .0, .05), (.16, .9, .10))
-    b.box("steel", (0, .10, 2.42), (1.50, .16, .16))
+        b.box("steel_bare", (s * .62, .10, 1.2), (.10, .12, 2.4))
+        b.box("steel_bare", (s * .62, .0, .05), (.16, .9, .10))
+    b.box("steel_bare", (0, .10, 2.42), (1.50, .16, .16))
     for s in (-1, 1):
         for i in range(12):
             b.box("iron", (s * .30, .10, 1.05 + i * .11), (.022 if i % 2 else .05, .05 if i % 2 else .022, .09))
-    b.box("steel", (0, -.02, .86), (1.0, .55, .06))
+    b.box("steel_bare", (0, -.02, .86), (1.0, .55, .06))
     for i in range(4):
         x = -.33 + i * .22
         b.tube("brass", [(x, .20, .98), (x, -.15, .98)], .062, 10)
@@ -1249,65 +1445,9 @@ def hoist():
     return b
 
 
-def spruce(seed, high, wide):
-    """Whorls of drooping branches around a straight trunk."""
-    b = Prop(seed)
-    r = b.rng
-    b.tube("bark", [(0, 0, -.2), (0, 0, high * .5), (0, 0, high)], [high * .020, high * .012, .01], 7, False)
-    n = int(high * 2.7)
-    for i in range(n):
-        k = i / (n - 1)
-        z = high * (.09 + .89 * k ** .92)
-        reach = wide * ((1 - k) ** .82 * .96 + .05) * r.uniform(.86, 1.08)
-        count = 8 if k < .55 else 6 if k < .85 else 4
-        spin = r.uniform(0, math.tau)
-        for j in range(count):
-            t = spin + math.tau * j / count + r.uniform(-.22, .22)
-            out, side = V((math.cos(t), math.sin(t), 0)), V((-math.sin(t), math.cos(t), 0))
-            length = reach * r.uniform(.80, 1.10)
-            lift = .30 * (k - .35)
-            a = Z * z
-            c = a + out * length * .55 + Z * length * (lift * .55 + .02)
-            d = a + out * length + Z * length * (lift - .30)
-            w = length * .30 + .10
-            tilt_ = Z * r.uniform(-.25, .25)
-            wide_ = (side + tilt_).normalized() * w
-            up = (Z * .75 + out * .55).normalized()
-            for q, uv in (([a - wide_ * .75, c - wide_, c + wide_, a + wide_ * .75], [(0, 0), (.55, 0), (.55, 1), (0, 1)]), ([c - wide_, d - wide_ * .8, d + wide_ * .8, c + wide_], [(.55, 0), (1, 0), (1, 1), (.55, 1)])):
-                b.poly(q, "spruce", uv, [up] * 4, True)
-                b.poly(q[::-1], "spruce", uv[::-1], [up] * 4, True)
-    return b
-
-
 def crate(b, size, at=(0, 0, 0), angle=0.0):
     import build
     return build.crate(b, size, at, angle)
-
-
-def spruce_texture():
-    """One branch, from left to right, with its twigs and needles."""
-    rng = random.Random(8)
-    size = 512
-    image = np.zeros((size, size, 4), np.float32)
-    def needles(x0, y0, angle, length, shade):
-        n = int(length / 3.2)
-        for i in range(n):
-            t = i / n
-            x, y = x0 + math.cos(angle) * length * t, y0 + math.sin(angle) * length * t
-            for s in (-1, 1):
-                g = shade * rng.uniform(.75, 1.2) * (.8 + .35 * t)
-                stamp(image, x, y, rng.uniform(13, 21) * (1.1 - .45 * t), 2.3, angle + s * rng.uniform(.45, .95), (.20 * g, .31 * g, .19 * g))
-    twigs = []
-    for i in range(30):
-        t = .02 + .95 * i / 30
-        for s in (-1, 1):
-            length = size * .50 * math.sin(math.pi * min((t * .82 + .20), 1)) ** .8 * rng.uniform(.80, 1.02)
-            twigs.append((t, s, length))
-    rng.shuffle(twigs)
-    for i, (t, s, length) in enumerate(twigs):
-        needles(size * t * .98, size / 2, s * rng.uniform(.80, 1.12), min(length, size * .47 / math.sin(.95)), .55 + .55 * i / len(twigs))
-    needles(0, size / 2, 0, size * .97, 1.1)
-    save(image, "spruce")
 
 
 def camo_texture():
@@ -1334,8 +1474,7 @@ PROPS = {"truck": truck, "car": car, "sandbag_nest": sandbag_nest, "sandbag_wall
          "yard_wall": yard_wall, "gate_post": gate_post, "gate_leaf": gate_leaf, "guard_tower": guard_tower, "searchlight": searchlight, "sentry_box": sentry_box,
          "command_bunker": command_bunker, "store_bunker": store_bunker, "office": office, "lean_to": lean_to, "warehouse": warehouse, "submarine_pen": submarine_pen,
          "patrol_boat": patrol_boat, "submarine": submarine, "pier": pier, "quay": quay, "bollard": bollard, "rope_coil": rope_coil, "oil_drums": oil_drums, "oil_drum": oil_drum,
-         "tarp_stack": tarp_stack, "crate_heap": crate_heap, "ammo_crates": ammo_crates, "lamp_post": lamp_post, "gangplank": gangplank, "rangefinder": rangefinder, "hoist": hoist,
-         "spruce_01": lambda: spruce(91, 10.5, 2.7), "spruce_02": lambda: spruce(92, 8.0, 2.2), "spruce_03": lambda: spruce(93, 5.0, 1.6)}
+         "tarp_stack": tarp_stack, "ammo_crates": ammo_crates, "lamp_post": lamp_post, "gangplank": gangplank, "rangefinder": rangefinder, "hoist": hoist}
 
 # As in build.py, but several boxes are possible: (width, depth, height, x, y, z, angle).
 SOLID = {"truck": [(2.2, 6.3, 2.7, 0, 0, 0, 0)], "car": [(1.6, 3.6, 1.1, 0, 0, 0, 0)], "sandbag_wall": [(2.4, .7, .95, 0, 0, 0, 0)],
@@ -1348,4 +1487,4 @@ SOLID = {"truck": [(2.2, 6.3, 2.7, 0, 0, 0, 0)], "car": [(1.6, 3.6, 1.1, 0, 0, 0
          "office": [(11.2, 11.2, 9, 0, 0, 0, 0)], "lean_to": [(3.5, 2.5, 2.6, 0, 0, 0, 0)], "patrol_boat": [(3.6, 15, 1.1, 0, .5, 0, 0), (2.6, 3.4, 3.4, 0, -.6, 0, 0)],
          "submarine": [(2.6, 22, .9, 0, 0, 0, 0), (1.8, 3.4, 3.0, 0, 0, 0, 0)], "pier": [(4, 3, .3, 0, 0, -.3, 0)], "bollard": [(.4, .4, .5, 0, 0, 0, 0)],
          "oil_drums": [(1.3, 1.1, .9, 0, 0, 0, 0)], "oil_drum": [(.6, .6, .9, 0, 0, 0, 0)], 
-         "crate_heap": [(3.9, 2.6, 1.05, 0, 0, 0, 0), (2.6, 2.2, 2.0, -.2, 0, 0, 0)], "ammo_crates": [(2.1, 1.2, .8, 0, 0, 0, 0)], "lamp_post": [(.4, .4, 4, 0, 0, 0, 0)]}
+         "ammo_crates": [(2.1, 1.2, .8, 0, 0, 0, 0)], "lamp_post": [(.4, .4, 4, 0, 0, 0, 0)]}

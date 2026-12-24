@@ -9,12 +9,9 @@ import bpy
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 FOLDER = sys.argv[sys.argv.index("--") + 1]
 # Name: (source, faces, picture size, scale, solid, objects to keep). An empty list keeps all of them.
-MOSS = "rock_moss_set_01"
-MODELS = {"rock_07": ("rock_07", 420, 1024, 7, True, []), "rock_09": ("rock_09", 420, 1024, 14, True, []),
-          "rock_moss_1": (MOSS, 500, 1024, 1, True, [MOSS + "_rock01"]), "rock_moss_2": (MOSS, 500, 1024, 1, True, [MOSS + "_rock04"]), "rock_moss_3": (MOSS, 500, 1024, 1, True, [MOSS + "_rock05"]),
-          "fern": ("fern_02", 900, 1024, 1, False, ["fern_02_a"]), "old_tyre": ("old_tyre", 500, 512, 1, False, []), "wine_barrel": ("wine_barrel_01", 700, 512, 1, True, []),
-          "metal_office_desk": ("metal_office_desk", 900, 512, 1, True, []), "worn_metal_rack": ("worn_metal_rack", 700, 512, 1, True, []),
-          "lifebuoy": ("lifebuoy", 500, 512, 1, False, []), "metal_jerrycan": ("metal_jerrycan_green", 500, 512, 1, False, [])}
+MODELS = {"old_tyre": ("old_tyre", 500, 512, 1, False, []), "wine_barrel": ("wine_barrel_01", 700, 512, 1, True, []),
+          "worn_metal_rack": ("worn_metal_rack", 700, 512, 1, True, []),
+          "metal_jerrycan": ("metal_jerrycan_green", 500, 512, 1, False, [])}
 MATERIAL = """[gd_resource type="ORMMaterial3D" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/textures/{0}_diff.jpg" id="1"]
@@ -45,7 +42,7 @@ for name, (origin, faces, size, scale, is_solid, keep) in MODELS.items():
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     o.name = o.data.name = name
     ratio = faces / max(len(o.data.polygons), 1)
-    if ratio < 1 and name != "fern":
+    if ratio < 1:
         m = o.modifiers.new("light", "DECIMATE")
         m.ratio = ratio
         bpy.ops.object.modifier_apply(modifier=m.name)

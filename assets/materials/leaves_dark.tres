@@ -1,7 +1,0 @@
-[gd_resource type="StandardMaterial3D" format=3]
-
-[resource]
-resource_name = "leaves_dark"
-roughness = 1.0
-metallic_specular = 0.0
-albedo_color = Color(0.085, 0.13, 0.05, 1)

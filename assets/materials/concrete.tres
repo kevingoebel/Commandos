@@ -19,3 +19,6 @@ shader_parameter/streaks = 0.38
 shader_parameter/stains = 0.5
 shader_parameter/damp = 0.6
 shader_parameter/moss = 0.22
+shader_parameter/worn_colour = Color(0.62, 0.6, 0.55, 1)
+shader_parameter/worn_metallic = 0.0
+shader_parameter/wear = 0.4

@@ -133,7 +133,7 @@ Hidden structure keeps casting shadows, so the lighting inside stays right. Mous
 
 **Ground.** `terrain.gdshader` mixes grass, earth, cobblestones, concrete slabs and water by a picture of the level, the earth map. Its red, green, blue and alpha channels are explained at the top of the shader. `Scatter` spreads plants and stones. The maps are drawn by the `land.py` of each level in `art_source/`, which also builds the land, coast and river. They share `art_source/ground_kit.py`. Land may be uneven, but must be level on both sides of cover, or guards look over it. What lies outside the playable area is in `Surroundings`, without collision.
 
-**Worn surfaces.** Most materials use `weathered.gdshader`. It adds streaks, stains, damp feet of walls, moss and rust to a texture, by position in the world, so no two copies of a model look the same. Set `world_mapped` for boxes built in Godot, which have no fitting UVs. Seas and rivers share `sea.gdshader`.
+**Worn surfaces.** Most materials use `weathered.gdshader`. It adds streaks, stains, damp feet of walls, moss and rust to a texture, by position in the world, so no two copies of a model look the same. Edges with a vertex colour of alpha 0 show the bare metal or stone under the paint. Set `world_mapped` for boxes built in Godot, which have no fitting UVs. Seas and rivers share `sea.gdshader`.
 
 **Interface.** `ui/theme.tres` is the theme of the whole project. Buttons for actions are `ActionButton`s: they send the same input action as the key they show, so there is one way through the code for both. `ActionBar` builds its buttons from the abilities of the selected operative, and there is one `OperativeCard` for each operative. The `Minimap` shows `MissionData.map`, a picture of `map_area` from above.
 
@@ -159,7 +159,7 @@ The picture of an open peek view adds about 9 W, measured in mission 3. It costs
 
 The benchmark scene of the new look needs 49 W at 60 frames per second, against 37 W for mission 1 on the same day. With smooth edges, 1200 lines look the same as 1440 and save 6 W, so the whole game now uses both. Finer shadows and indirect light (SSIL) were left out because they cost much and showed little.
 
-With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. With smooth edges at 1200 lines, the harbour needs 38 W and the jungle camp 40 W. Mission 1 in the look of Phase 14 needs 47 W, and 56 W while a peek view is open; a frame takes 3.4 ms on the graphics card. The harbour in that look needs 43 W, 52 W and 2.9 ms, and the jungle camp 43 W, 50 W and 2.9 ms.
+With the new look of Phase 11, the first two missions need 38 W at 60 frames per second and 24 W at 30, with a load of 23% and 12%. The jungle camp needs 40 W and 25 W. With smooth edges at 1200 lines, the harbour needs 38 W and the jungle camp 40 W. Mission 1 in the look of Phase 14 needs 47 W, and 56 W while a peek view is open; a frame takes 3.4 ms on the graphics card. The harbour in that look needs 43 W, 52 W and 2.9 ms, and the jungle camp 43 W, 50 W and 2.9 ms. The new buildings and props did not change these figures by more than 1 W.
 
 Two settings were left out because they cost much and showed little: a size for the sun (`light_angular_distance`) and glow in the harbour.
 

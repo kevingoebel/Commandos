@@ -13,3 +13,4 @@ shader_parameter/streaks = 0.3
 shader_parameter/stains = 0.3
 shader_parameter/damp = 0.0
 shader_parameter/rust = 0.4
+shader_parameter/wear = 0.8

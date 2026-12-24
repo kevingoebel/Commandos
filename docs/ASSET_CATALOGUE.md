@@ -156,8 +156,8 @@ At most 20,000 triangles each.
 
 | Model | Triangles | Width x depth x height (m) | Made by | Numbers |
 |---|---|---|---|---|
-| `farmhouse_02_ground` | 1,716 | 10.2 x 9.1 x 3.0 | `farmhouse.ground` |  |
-| `farmhouse_02_upper` | 2,068 | 10.2 x 8.6 x 3.1 | `farmhouse.upper` |  |
+| `farmhouse_02_ground` | 1,684 | 10.2 x 9.1 x 3.0 | `farmhouse.ground` |  |
+| `farmhouse_02_upper` | 2,028 | 10.2 x 8.6 x 3.1 | `farmhouse.upper` |  |
 | `farmhouse_02_roof` | 16,268 | 10.8 x 9.3 x 4.1 | `farmhouse.roof` |  |
 
 ## buildings/barns
@@ -166,5 +166,5 @@ At most 20,000 triangles each.
 
 | Model | Triangles | Width x depth x height (m) | Made by | Numbers |
 |---|---|---|---|---|
-| `barn_02_ground` | 1,372 | 8.2 x 6.2 x 3.0 | `barn.ground` |  |
+| `barn_02_ground` | 1,360 | 8.2 x 6.2 x 3.0 | `barn.ground` |  |
 | `barn_02_roof` | 3,930 | 9.1 x 7.1 x 3.3 | `barn.roof` |  |

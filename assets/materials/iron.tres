@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/weathered.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/noise.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/green_metal_rust_diff.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/green_metal_rust_nor.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/green_metal_rust_arm.jpg" id="5"]
+
+[resource]
+resource_name = "iron"
+shader = ExtResource("1")
+shader_parameter/noise = ExtResource("2")
+shader_parameter/colour_map = ExtResource("3")
+shader_parameter/normal_map = ExtResource("4")
+shader_parameter/orm_map = ExtResource("5")
+shader_parameter/repeats = 1.2
+shader_parameter/fade = 1.0
+shader_parameter/tint = Color(0.785, 0.785, 0.785, 1)
+shader_parameter/roughness = 0.75
+shader_parameter/metallic = 0.4
+shader_parameter/streaks = 0.2
+shader_parameter/stains = 0.35
+shader_parameter/damp = 0.2
+shader_parameter/rust = 0.2
+shader_parameter/worn_colour = Color(0.42, 0.41, 0.4, 1)
+shader_parameter/worn_metallic = 0.7
+shader_parameter/wear = 0.8

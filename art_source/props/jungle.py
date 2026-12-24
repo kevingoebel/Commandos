@@ -1,204 +1,10 @@
-"""Models for the river camp in the jungle: plants, bamboo buildings, a tank and a boat. Built by build.py."""
+"""Models for the river camp in the jungle: bamboo buildings, a tank and a boat. Built by build.py."""
 from kit import *
-from harbour import crate, drum, hull, sandbag, wheel
+from harbour import crate, drum, hull, lamp, sandbag, wheel
 
 COLOURS |= {"ember": (.9, .25, .05), "ash": (.20, .19, .18), "tin": (.45, .45, .44)}
-SKETCH |= {"bamboo": (.62, .52, .30), "bamboo_green": (.40, .48, .20), "bamboo_mat": (.58, .47, .28), "thatch": (.66, .54, .30), "bamboo_leaves": (.30, .42, .14), "palm": (.24, .36, .12), "broad_leaf": (.22, .38, .14),
-           "palm_bark": (.40, .34, .26), "chain_link": (.4, .4, .38), "camo_paint": (.36, .35, .20), "hull_blue": (.34, .38, .36)}
-
-
-# --- Plants ---
-
-def bamboo_clump(seed, count, high, wide):
-    """Culms that lean out of one root and bow at the top, with sprays of narrow leaves."""
-    b = Prop(seed)
-    r = b.rng
-    for i in range(count):
-        t = math.tau * i / count + r.uniform(-.4, .4)
-        out = V((math.cos(t), math.sin(t), 0))
-        root = out * wide * .32 * math.sqrt(r.random())
-        h, lean = high * r.uniform(.66, 1.05), wide * r.uniform(.25, .75)
-        at = lambda k: root + out * lean * (k * .45 + k ** 4 * 1.0) + Z * h * (k - .10 * k ** 5)
-        thick = r.uniform(.038, .058)
-        b.tube("bamboo_green", [at(k / 7) for k in range(8)], [thick * (1 - .85 * (k / 7) ** 1.6) for k in range(8)], 6, False)
-        for j in range(12):
-            k = .34 + .66 * ((j + r.random()) / 12) ** .8
-            s = r.uniform(0, math.tau)
-            d = V((math.cos(s), math.sin(s), r.uniform(-.25, .35)))
-            size = high * .15 * r.uniform(.7, 1.15)
-            p = at(k) + d * size * .35
-            up = (Z * .8 + (d + out) * .4).normalized()
-            b.card(p, (d + Z * r.uniform(.4, 1.3)), size, "bamboo_leaves", up)
-    return b
-
-
-def frond(b, start, out, length, rise, fall, width, material="palm", steps=5):
-    """One feathered leaf: a ridge that rises, then bends down, with its two halves hanging."""
-    side = V((-out.y, out.x, 0)).normalized()
-    at = lambda k: start + out * length * (k - .12 * k * k) + Z * length * (rise * k - fall * k * k)
-    for i in range(steps):
-        k0, k1 = i / steps, (i + 1) / steps
-        a, c = at(k0), at(k1)
-        up = (c - a).normalized().cross(side) * -1
-        up = up if up.z > 0 or abs(up.z) < .2 else -up
-        for s in (-1, 1):
-            low = lambda k, p: p + side * s * width * .90 - up * width * .42
-            q = [a, c, low(k1, c), low(k0, a)]
-            uv = [(k0, .5), (k1, .5), (k1, .5 + s * .5), (k0, .5 + s * .5)]
-            n = (Z * .7 + up * .5 + side * s * .25).normalized()
-            if s > 0:
-                q, uv = q[::-1], uv[::-1]
-            b.poly(q, material, uv, [n] * 4, True)
-            b.poly(q[::-1], material, uv[::-1], [n] * 4, True)
-
-
-def palm(seed, high, lean):
-    b = Prop(seed)
-    r = b.rng
-    at = lambda k: V((lean * k * k, lean * .25 * math.sin(k * 2.4), high * k - .2))
-    n = 14
-    points = [at(k / n) for k in range(n + 1)]
-    b.tube("palm_bark", points, [.19 - .085 * min(k / 4, 1) + (.012 if k % 2 else 0) for k in range(n + 1)], 9, False)
-    top = at(1)
-    count = 19
-    for i in range(count):
-        t = i * 2.4 + r.uniform(-.2, .2)
-        age = i / (count - 1)                  # young leaves stand up, old ones hang
-        frond(b, top + Z * .10, V((math.cos(t), math.sin(t), 0)), high * r.uniform(.38, .47), 1.05 - 1.05 * age, .85 + .25 * age, high * .085)
-    for i in range(6):
-        t = i * 1.05
-        b.tube("palm_bark", [top + V((math.cos(t) * .16, math.sin(t) * .16, -.10)), top + V((math.cos(t) * .20, math.sin(t) * .20, -.32))], [.09, .05], 6)
-    return b
-
-
-def palm_low():
-    """A young palm without a trunk."""
-    b = Prop(204)
-    r = b.rng
-    for i in range(15):
-        t = i * 2.4 + r.uniform(-.2, .2)
-        age = i / 14
-        frond(b, V((0, 0, .05)), V((math.cos(t), math.sin(t), 0)), r.uniform(1.25, 1.7), 1.25 - .8 * age, .95, .27, steps=4)
-    return b
-
-
-def broad_leaf(b, start, out, length, width, rise, fall, steps=4):
-    """A big leaf on a stalk, slightly folded along its middle."""
-    side = V((-out.y, out.x, 0)).normalized()
-    at = lambda k: start + out * length * k + Z * length * (rise * k - fall * k * k)
-    b.tube("palm", [V((0, 0, 0)), start * .6 + Z * .02, start], [.035, .025, .015], 4, False)
-    for i in range(steps):
-        k0, k1 = i / steps, (i + 1) / steps
-        a, c = at(k0), at(k1)
-        for s in (-1, 1):
-            edge = lambda p: p + side * s * width / 2 + Z * width * .10
-            q, uv = [a, c, edge(c), edge(a)], [(k0, .5), (k1, .5), (k1, .5 + s * .5), (k0, .5 + s * .5)]
-            n = (Z + out * .2 * k1 - side * s * .15).normalized()
-            if s > 0:
-                q, uv = q[::-1], uv[::-1]
-            b.poly(q, "broad_leaf", uv, [n] * 4, True)
-            b.poly(q[::-1], "broad_leaf", uv[::-1], [n] * 4, True)
-
-
-def banana():
-    b = Prop(206)
-    r = b.rng
-    for x, y, h in ((0, 0, 1.9), (.5, .35, 1.3), (-.45, .3, 1.0)):
-        base = V((x, y, 0))
-        b.tube("bamboo_green", [base - Z * .1, base + Z * h * .55, base + Z * h], [.12, .10, .05], 8, False)
-        for i in range(8):
-            t = i * 2.4 + r.uniform(-.2, .2) + x
-            age = i / 7
-            out = V((math.cos(t), math.sin(t), 0))
-            length = h * r.uniform(.85, 1.05)
-            start = len(b.verts)
-            broad_leaf(b, out * .06 + Z * .01, out, length, length * .34, 1.15 - .7 * age, .85 + .2 * age)
-            for k in range(start, len(b.verts)):
-                b.verts[k] = b.verts[k] + base + Z * h * .95
-    return b
-
-
-def undergrowth(seed):
-    """A patch of ferns and big leaves, 2.6 m across and as high as someone who crouches."""
-    b = Prop(seed)
-    r = b.rng
-    for i in range(7):
-        t, d = math.tau * i / 6, (0 if i == 6 else r.uniform(.55, .85))
-        root = V((math.cos(t) * d, math.sin(t) * d, 0))
-        start = len(b.verts)
-        if (i + seed) % 3:
-            for j in range(11):
-                a = j * 2.4 + r.uniform(-.3, .3)
-                frond(b, V((0, 0, .03)), V((math.cos(a), math.sin(a), 0)), r.uniform(.75, 1.0), 1.45 - .09 * j, 1.05, .15, steps=3)
-        else:
-            for j in range(9):
-                a = j * 2.4 + r.uniform(-.3, .3)
-                out = V((math.cos(a), math.sin(a), 0))
-                broad_leaf(b, out * r.uniform(.10, .3) + Z * r.uniform(.35, .8), out, r.uniform(.45, .62), r.uniform(.30, .40), .35, .75, 3)
-        for k in range(start, len(b.verts)):
-            b.verts[k] = b.verts[k] + root
-    return b
-
-
-def crown(b, clouds, middle, size, count, material="leaves"):
-    r = b.rng
-    for c, radius in clouds:
-        for i in range(count):
-            d = V([r.gauss(0, 1) for _ in range(3)]).normalized()
-            d.z = d.z * .62 + .16
-            b.card(V(c) + d * radius * r.uniform(.70, 1.0), d + V([r.uniform(-.5, .5) for _ in range(3)]), size * r.uniform(.75, 1.2), material, (V(c) + d * radius - middle).normalized() * .6 + d * .5 + Z * .35)
-
-
-def banyan():
-    """A very old fig tree. Its trunk has grown together from many roots."""
-    b = Prop(210)
-    r = b.rng
-    for i in range(13):
-        t = math.tau * i / 13 + r.uniform(-.15, .15)
-        out, side = V((math.cos(t), math.sin(t), 0)), V((-math.sin(t), math.cos(t), 0))
-        reach, twist = r.uniform(1.5, 2.9), r.uniform(-.5, .5)
-        b.tube("bark", [out * reach + side * twist * 1.6 - Z * .15, out * reach * .62 + side * twist * .8 + Z * .22, out * .74 + Z * .85, out * .50 + side * twist * .5 + Z * 2.2, out * .42 + side * twist + Z * 3.9], [.07, .15, .25, .27, .20], 7, False)
-    b.tube("bark", [(0, 0, 0), (0, 0, 2.5), (.1, 0, 4.6), (.2, .1, 6.6)], [.62, .55, .42, .16], 10, False)
-    clouds = [((.2, .1, 8.3), 2.0)]
-    for i in range(10):
-        t = math.tau * i / 10 + r.uniform(-.22, .22)
-        out = V((math.cos(t), math.sin(t), 0))
-        reach, high = r.uniform(3.2, 4.8), r.uniform(5.4, 7.2)
-        start = out * .3 + Z * r.uniform(3.2, 4.8)
-        knee = out * reach * .5 + Z * (start.z + (high - start.z) * .72) + V((r.uniform(-.4, .4), r.uniform(-.4, .4), 0))
-        tip = out * reach + Z * high
-        b.tube("bark", [start, knee, tip], [.24, .15, .05], 7, False)
-        clouds += [(tip + Z * .3, r.uniform(1.35, 1.8)), (knee + Z * 1.5, 1.3)]
-        for k in range(2):                      # roots in the air
-            p = knee.lerp(tip, r.uniform(.1, .7))
-            b.tube("bark", [p, p + V((r.uniform(-.2, .2), r.uniform(-.2, .2), -r.uniform(1.4, 3.4)))], [.022, .010], 4, False)
-    crown(b, clouds, V((0, 0, 5.6)), 1.35, 34)
-    return b
-
-
-def jungle_tree(seed, high):
-    """A tall tree with a bare trunk and creepers, for the edge of the forest."""
-    b = Prop(seed)
-    r = b.rng
-    bend = r.uniform(-.8, .8)
-    trunk = [V((0, 0, -.3)), V((bend * .3, 0, high * .3)), V((bend * .7, .2, high * .62)), V((bend, .1, high * .86))]
-    for i in range(6):
-        t = math.tau * i / 6 + r.uniform(-.2, .2)
-        out = V((math.cos(t), math.sin(t), 0))
-        b.tube("bark", [out * high * .10 - Z * .1, out * high * .035 + Z * high * .05, out * high * .012 + Z * high * .16], [high * .006, high * .013, high * .010], 5, False)
-    b.tube("bark", trunk, [high * .030, high * .024, high * .018, high * .008], 9, False)
-    clouds = [(trunk[-1] + Z * high * .05, high * .15)]
-    for i in range(6):
-        t = math.tau * i / 6 + r.uniform(-.3, .3)
-        start = trunk[2].lerp(trunk[3], r.uniform(0, .5))
-        tip = start + V((math.cos(t), math.sin(t), r.uniform(.25, .75))) * high * r.uniform(.20, .27)
-        b.tube("bark", [start, start.lerp(tip, .5) + Z * .2, tip], [high * .011, high * .007, high * .003], 6, False)
-        clouds.append((tip, high * r.uniform(.12, .155)))
-    crown(b, clouds, V((bend, 0, high * .66)), high * .14, 30)
-    for i in range(4):
-        p = trunk[1].lerp(trunk[3], r.random()) + V((r.uniform(-.3, .3), r.uniform(-.3, .3), 0))
-        b.card(p, (r.uniform(-1, 1), r.uniform(-1, 1), .4), high * .11)
-    return b
+SKETCH |= {"bamboo": (.62, .52, .30), "bamboo_mat": (.58, .47, .28), "thatch": (.66, .54, .30),
+           "chain_link": (.4, .4, .38), "camo_paint": (.36, .35, .20), "hull_blue": (.34, .38, .36)}
 
 
 # --- Bamboo work ---
@@ -704,28 +510,43 @@ def machine_gun_at(b, c, angle, high):
     """An air-cooled heavy machine gun on a post or tripod, with its muzzle to the front."""
     m = turn(angle)
     q = lambda x, y, z: c + m @ V((x, y, z))
-    b.tube("iron", [q(0, .28, high), q(0, -.22, high)], .055, 8)
-    b.box("iron", q(0, .18, high - .02), (.09, .42, .16), m)
-    b.tube("black", [q(0, -.22, high), q(0, -.62, high + .01), q(0, -.98, high + .02)], [.052, .045, .020], 9)
-    for i in range(9):
-        b.tube("iron", [q(0, -.24 - i * .045, high), q(0, -.262 - i * .045, high)], .064, 9)
-    b.tube("black", [q(0, -.98, high + .02), q(0, -1.05, high + .02)], .030, 7)
-    b.box("brass", q(.20, .05, high + .01), (.30, .10, .012), m)
+    b.box("iron", q(0, .14, high - .01), (.10, .52, .15), m)
+    b.box("iron", q(0, .10, high + .075), (.085, .40, .03), m)
+    line = [(-.10, .055), (-.12, .060)]
+    for i in range(10):
+        y = -.14 - i * .045
+        line += [(y, .044), (y - .004, .066), (y - .020, .066), (y - .024, .044)]
+    line += [(-.60, .044), (-.62, .034), (-.96, .024), (-.98, .040), (-1.06, .046), (-1.07, .030)]
+    b.tube("black", [q(0, y, high) for y, _ in line], [r for _, r in line], 12)
+    for i in range(7):                                         # a strip of rounds
+        b.tube("brass", [q(.10 + i * .045, .13, high + .02), q(.10 + i * .045, -.02, high + .02)], [.013, .008], 6)
+    b.box("brass", q(.23, .08, high), (.34, .10, .012), m)
+    b.box("iron", q(0, -.02, high + .11), (.012, .03, .07), m)
     for s in (-1, 1):
-        b.tube("iron", [q(s * .03, .36, high), q(s * .09, .44, high - .10), q(s * .09, .44, high - .20)], .014, 5)
-    b.tube("iron", [q(0, 0, high - .08), q(0, 0, 0)], [.045, .055], 8)
+        b.tube("iron", [q(s * .03, .38, high + .02), q(s * .10, .46, high + .02)], .012, 6)
+        b.tube("wood", [q(s * .10, .46, high + .04), q(s * .10, .47, high - .10)], .020, 8)
+        b.box("iron", q(s * .065, .02, high - .08), (.022, .12, .18), m)
+    b.tube("iron", [q(0, 0, high - .11), q(0, 0, high - .16), q(0, 0, high - .17), q(0, 0, 0)], [.075, .075, .042, .055], 12)
 
 
 def machine_gun():
     b = Prop(271)
-    c = V((0, 0, 0))
     machine_gun_at(b, V((0, 0, .32)), 0, .58)
     for t in (90, 215, 325):
         d = turn(t) @ V((1, 0, 0))
-        b.tube("iron", [c + Z * .55, c + d * .38 + Z * .34, c + d * .78 + Z * .02], [.035, .030, .028], 6)
-        b.box("iron", c + d * .80 + Z * .02, (.16, .10, .03), turn(t))
-    b.box("paint_olive", (.42, .30, .11), (.36, .20, .22), turn(20))
-    b.box("paint_olive", (.50, -.02, .11), (.36, .20, .22), turn(-12))
+        b.tube("iron", [Z * .58, Z * .55 + d * .05, d * .38 + Z * .34, d * .78 + Z * .03], [.050, .040, .032, .030], 9)
+        b.tube("iron", [d * .38 + Z * .34, d * .40 + Z * .335], .045, 9)
+        b.tube("iron", [d * .80, d * .80 + Z * .02, d * .80 + Z * .05], [.09, .09, .03], 10)
+        b.tube("iron", [d * .30 + Z * .38, Z * .34], .012, 6)
+    for x, y, a in ((.42, .30, 20), (.50, -.02, -12)):
+        m = turn(a)
+        b.box("paint_olive", (x, y, .11), (.36, .20, .20), m)
+        b.box("paint_olive", (x, y, .22), (.375, .215, .035), m)
+        b.box("iron", V((x, y, .19)) + m @ V((.185, 0, 0)), (.02, .05, .09), m)
+        b.tube("iron", [V((x, y, .235)) + m @ V((s, 0, z)) for s, z in ((-.07, 0), (-.05, .035), (.05, .035), (.07, 0))], .009, 5, False)
+    for x, y, a in ((-.42, -.10, 30), (-.48, .02, 70), (-.35, .06, -20), (-.55, -.12, 100)):
+        m = turn(a)
+        b.tube("brass", [V((x, y, .012)) + m @ V((-.035, 0, 0)), V((x, y, .012)) + m @ V((.035, 0, 0))], .011, 6)
     return b
 
 
@@ -792,7 +613,8 @@ def tank():
     b.box(p, (.34, -1.12, 1.36), (.40, .06, .22), turn(-14, "X"))
     b.box("black", (.34, -1.16, 1.38), (.26, .02, .03))
     for s in (-1, 1):
-        b.tube("paint_grey", [(s * .44, -1.82, 1.06), (s * .44, -1.94, 1.06)], [.06, .09], 10)
+        b.tube("camo_paint", [(s * .44, -1.80, 1.06), (s * .44, -1.92, 1.06)], [.05, .085], 12)
+        lamp(b, (s * .44, -1.92, 1.06), .085, paint=p)
     # Turret, a little to the left, with a short gun.
     t, m = V((-.12, .05, 0)), turn(16)
     ring = lambda r, z, y=0.0: [t + m @ V((math.cos(a) * r, math.sin(a) * r + y, z)) for a in [math.tau * i / 14 for i in range(14)]]
@@ -822,15 +644,15 @@ def tank():
             if i % 2:
                 b.box("track", (x, y, z), (.09, .05, .10), turn(angle, "X"))
         for y, z, r in ((-1.88, .72, .25), (1.80, .70, .25)):
-            wheel(b, (x, y, z), r, .16, p)
+            wheel(b, (x, y, z), r, .16, p, bolts=0, sides=(s,), n=16)
         for y in (-1.10, -.42, .42, 1.10):
-            wheel(b, (x, y, .30), .265, .20, p)
+            wheel(b, (x, y, .30), .265, .20, p, bolts=0, sides=(s,), n=18)
         for y in (-.76, .76):                  # bogies and the long spring between them
             b.box(p, (x + s * .10, y, .55), (.07, .80, .12))
             b.box(p, (x + s * .10, y, .70), (.07, .16, .28))
         b.tube("iron", [(x + s * .08, -.70, .80), (x + s * .08, .70, .80)], .07, 10)
         for y in (-.65, .65):
-            wheel(b, (x, y, .92), .085, .14, p)
+            b.tube(p, [(x - .07, y, .92), (x + .07, y, .92)], .085, 10)
         flat(b, p, [(s * .66, -2.15, 1.10), (s * 1.04, -2.15, 1.10), (s * 1.04, 1.98, 1.10), (s * .66, 1.98, 1.10)][:: s], True)
         flat(b, p, [(s * .66, -2.42, .92), (s * 1.04, -2.42, .92), (s * 1.04, -2.15, 1.10), (s * .66, -2.15, 1.10)][:: s], True)
         flat(b, p, [(s * 1.04, -2.15, 1.10), (s * 1.04, 1.98, 1.10), (s * 1.04, 1.98, 1.05), (s * 1.04, -2.15, 1.05)][:: s], True)
@@ -844,60 +666,6 @@ def tank():
 
 
 # --- Pictures ---
-
-def leaf_pictures():
-    """Sprays of bamboo leaves, a palm frond and a single big leaf."""
-    rng = random.Random(15)
-    size = 512
-    image = np.zeros((size, size, 4), np.float32)
-    for i in range(46):                   # twigs with a fan of leaves at their tips
-        k = i / 46
-        t, d = rng.uniform(0, math.tau), size * .36 * math.sqrt(rng.random())
-        x, y, way = size / 2 + d * math.cos(t), size / 2 + d * math.sin(t), t + rng.uniform(-1.0, 1.0)
-        g = .50 + .60 * k + rng.uniform(-.12, .12)
-        dry = rng.random() < .08
-        colour = (.50 * g, .42 * g, .18 * g) if dry else (.29 * g + rng.uniform(0, .07), .42 * g, .13 * g)
-        stamp(image, x - math.cos(way) * 40, y - math.sin(way) * 40, 46, 1.7, way, (.34, .36, .16))
-        for j in range(6):
-            stamp(image, x - math.cos(way) * j * 5, y - math.sin(way) * j * 5, rng.uniform(46, 72), rng.uniform(4.2, 5.8), way + (j - 2.5) * .30 + rng.uniform(-.1, .1), colour)
-    save(image, "bamboo_leaves")
-
-    image = np.zeros((size, size, 4), np.float32)
-    leaflets = []
-    for i in range(66):
-        k = .03 + .95 * i / 65
-        for s in (-1, 1):
-            leaflets.append((k, s))
-    for k, s in leaflets:
-        length = size * .52 * min(1, (k + .10) / .26) ** .7 * min(1, (1.12 - k) / .55) ** .6
-        g = rng.uniform(.72, 1.12) * (.85 + .3 * k)
-        a = s * (1.12 - .62 * k) + rng.uniform(-.07, .07)
-        length = min(length, size * .49 / abs(math.sin(a)))
-        stamp(image, size * k, size / 2, length, 7.4, a, (.25 * g, .37 * g, .11 * g))
-    y, x = np.mgrid[0:size, 0:size]
-    rib = np.abs(y - size / 2) < 5.5 * (1.15 - x / size)
-    image[rib] = (.46, .45, .22, 1)
-    save(image, "palm")
-
-    image = np.zeros((size, size, 4), np.float32)
-    u, v = (x + .5) / size, ((y + .5) / size - .5) * 2
-    half = np.clip(np.sin(np.pi * np.clip(u, 0, 1) ** .82), 0, 1) ** .62 * .96
-    ribs = np.sin((u * 1.0 - np.abs(v) * .28) * 95)
-    torn = np.zeros_like(u)
-    for i in range(9):                    # tears along the ribs, as the wind makes them
-        at, s, deep = rng.uniform(.25, .92), rng.choice((-1, 1)), rng.uniform(.35, .7)
-        torn = np.maximum(torn, (np.abs(u - np.abs(v) * .28 - at) < .008 + .010 * np.abs(v)) * (v * s > deep))
-    inside = (np.abs(v) < half) & (torn < .5)
-    shade = (.86 + .10 * ribs + .10 * np.sin(u * 13 + 2) * .5) * (1.05 - .25 * np.abs(v) ** 3)
-    for c, k in enumerate((.25, .41, .12)):
-        image[..., c] = np.where(inside, k * shade, 0)
-    edge = inside & (np.abs(v) > half - .05)
-    image[edge, :3] = image[edge, :3] * .6 + np.array((.42, .36, .14)) * .4
-    middle = inside & (np.abs(v) < .035 * (1.2 - u))
-    image[middle, :3] = (.48, .54, .24)
-    image[..., 3] = inside
-    save(image, "broad_leaf")
-
 
 def pattern_pictures():
     """A mesh of wire that can be repeated, and paint in three colours."""
@@ -932,14 +700,11 @@ def pattern_pictures():
     save(paint, "camo_paint")
 
 
-PROPS = {"bamboo_01": lambda: bamboo_clump(201, 15, 8.2, 2.3), "bamboo_02": lambda: bamboo_clump(202, 11, 6.6, 1.9), "palm_01": lambda: palm(203, 6.6, 1.1), "palm_02": lambda: palm(205, 4.8, -.7), "palm_low": palm_low,
-         "banana": banana, "undergrowth_01": lambda: undergrowth(207), "undergrowth_02": lambda: undergrowth(209), "banyan": banyan, "jungle_tree_01": lambda: jungle_tree(211, 12.5), "jungle_tree_02": lambda: jungle_tree(212, 10.0),
-         "bamboo_fence": bamboo_fence, "bamboo_gate": bamboo_gate, "bamboo_cage": bamboo_cage, "cage_door": cage_door, "stilt_hut": stilt_hut, "tin_shed": tin_shed, "radio_shack": radio_shack, "junction_box": junction_box,
+PROPS = {"bamboo_fence": bamboo_fence, "bamboo_gate": bamboo_gate, "bamboo_cage": bamboo_cage, "cage_door": cage_door, "stilt_hut": stilt_hut, "tin_shed": tin_shed, "radio_shack": radio_shack, "junction_box": junction_box,
          "rope_bridge": rope_bridge, "river_boat": river_boat, "fuel_drums": fuel_drums, "machine_gun": machine_gun, "campfire": campfire, "log_seat": log_seat, "wire_fence": wire_fence, "tank": tank}
 
 # As in harbour.py: (width, depth, height, x, y, z, angle).
-SOLID = {"bamboo_01": [(1.5, 1.5, 3, 0, 0, 0, 0)], "bamboo_02": [(1.2, 1.2, 3, 0, 0, 0, 0)], "palm_01": [(.35, .35, 3, 0, 0, 0, 0)], "palm_02": [(.35, .35, 3, 0, 0, 0, 0)], "banyan": [(2.0, 2.0, 4, 0, 0, 0, 0), (1.9, 1.9, 1.2, 0, 0, 0, 45)],
-         "bamboo_fence": [(4, .24, 2.2, 0, 0, 0, 0)], "bamboo_gate": [(1.95, .14, 2.1, .95, 0, 0, 0)],
+SOLID = {"bamboo_fence": [(4, .24, 2.2, 0, 0, 0, 0)], "bamboo_gate": [(1.95, .14, 2.1, .95, 0, 0, 0)],
          "bamboo_cage": [(.14, 2.5, 2.0, -1.3, 0, 0, 0), (.14, 2.5, 2.0, 1.3, 0, 0, 0), (2.7, .14, 2.0, 0, 1.2, 0, 0), (.75, .14, 2.0, -.95, -1.2, 0, 0), (.75, .14, 2.0, .95, -1.2, 0, 0)],
          "river_boat": [(2.6, 7.4, .9, 0, .3, 0, 0)], "machine_gun": [(.9, .9, .9, 0, 0, 0, 0)], "campfire": [(1.3, 1.3, .4, 0, 0, 0, 0)], "log_seat": [(1.1, .4, .4, 0, 0, 0, 0)],
          "wire_fence": [(4, .12, .3, 0, 0, 0, 0)], "tank": [(2.1, 4.2, 1.5, 0, 0, 0, 0), (1.2, 1.3, .8, -.1, 0, 1.5, 0)]}

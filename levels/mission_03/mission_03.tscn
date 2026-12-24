@@ -42,7 +42,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/splash.ogg" id="e44"]
 [ext_resource type="PackedScene" path="res://assets/models/props/fuel_drums.glb" id="e45"]
 [ext_resource type="PackedScene" path="res://levels/components/item_container.tscn" id="e46"]
-[ext_resource type="PackedScene" path="res://assets/models/props/metal_office_desk.glb" id="e47"]
+[ext_resource type="PackedScene" path="res://assets/models/props/desk.glb" id="e47"]
 [ext_resource type="PackedScene" path="res://assets/models/props/worn_metal_rack.glb" id="e48"]
 [ext_resource type="PackedScene" path="res://levels/components/extraction_zone.tscn" id="e49"]
 [ext_resource type="Texture2D" path="res://levels/mission_03/earth_map.png" id="e71"]
@@ -496,7 +496,7 @@ items = Array[ExtResource("e82")]([ExtResource("e30"), ExtResource("first_aid_ki
 position = Vector3(-11.5, 1.6, -12)
 rotation_degrees = Vector3(0, 5, 0)
 
-[node name="MetalOfficeDesk" parent="Navigation" instance=ExtResource("e47")]
+[node name="Desk" parent="Navigation" instance=ExtResource("e47")]
 position = Vector3(-11.6, 1.6, -14.6)
 rotation_degrees = Vector3(0, 90, 0)
 

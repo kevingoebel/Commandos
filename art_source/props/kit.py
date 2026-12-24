@@ -8,9 +8,15 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "assets", "models", "props")
 TEXTURES = os.path.join(ROOT, "assets", "textures")
 # Materials without a file in assets/materials/ keep these colours.
-COLOURS = {"iron": (.09, .09, .10), "brass": (.55, .40, .16), "black": (.03, .03, .03), "paper": (.82, .77, .62), "canvas": (.42, .40, .28),
+COLOURS = {"iron": (.09, .09, .10), "brass": (.55, .40, .16), "black": (.03, .03, .03), "paper": (.82, .77, .62), "canvas_light": (.42, .40, .28),
            "cream": (.75, .70, .55), "white_paint": (.72, .72, .68), "shutter": (.16, .27, .24), "red": (.45, .08, .05), "rope": (.17, .14, .09),
-           "rubber": (.035, .035, .037), "dark": (.012, .013, .014), "wire": (.10, .09, .08), "dark_glass": (.03, .045, .05), "steel": (.30, .31, .32), "chalk": (.55, .54, .50)}
+           "rubber": (.035, .035, .037), "dark": (.012, .013, .014), "wire": (.10, .09, .08), "dark_glass": (.03, .045, .05), "steel_bare": (.30, .31, .32), "chalk": (.55, .54, .50)}
+# Sharp outer edges of these are bevelled, at most this wide in metres. The bevel has no alpha in its
+# vertex colour, which weathered.gdshader shows as wear.
+EDGED = {"iron": .012, "black": .010, "brass": .010, "steel_bare": .014, "metal_green": .014, "paint_olive": .018, "paint_grey": .020, "camo_paint": .018, "steel_paint": .014,
+         "white_paint": .012, "rust": .012, "concrete": .035}
+# The grain of these runs along U, so round and curved pieces need their UVs the other way round.
+GRAINED = ("wood", "wood_dark", "planks_grey", "planks_old", "hull_blue")
 
 
 class Prop:
@@ -22,6 +28,10 @@ class Prop:
         # Multiplies the colour of what is added next. Materials in Godot have to use vertex colours.
         self.tint, self.colours = (1.0, 1.0, 1.0), []
         self.rng = random.Random(seed)
+        # Makes bevels wider, for the pressed steel of vehicles.
+        self.round = 1.0
+        # Pieces that are repeated along X meet here, on both sides, so there are no bevels.
+        self.joint = None
 
     def poly(self, points, material, uvs=None, normals=None, smooth=False, colours=None):
         if material not in self.names:
@@ -66,18 +76,26 @@ class Prop:
         radii = radii if isinstance(radii, (list, tuple)) else [radii] * len(points)
         rings, along = [], 0.0
         side = None
+        # Ribs and rims need the slope of the surface in their normals. Gentle tapers look smoother without.
+        ribbed = any(abs(r1 - r0) > .35 * (q - p).length for p, q, r0, r1 in zip(points, points[1:], radii, radii[1:]))
+        way = (points[-1] - points[0]).normalized() if (points[-1] - points[0]).length > 1e-4 else None
         for i, p in enumerate(points):
             d = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+            if ribbed and way and (d.dot(way) < 0 or d.length < .5):
+                d = way if d.length < .5 else -d        # an outline that turns back, such as the inside of a rim
+            way = d
             side = d.orthogonal().normalized() if side is None else (side - d * side.dot(d)).normalized()
             up = d.cross(side)
             if i:
                 along += (p - points[i - 1]).length
             rings.append([(p + (side * math.cos(t) + up * math.sin(t)) * radii[i], side * math.cos(t) + up * math.sin(t), (t / math.tau * max(radii) * 6.28, along))
                           for t in [math.tau * k / sides for k in range(sides + 1)]])
-        for r0, r1 in zip(rings, rings[1:]):
+        for r0, r1, p, q, wide0, wide1 in zip(rings, rings[1:], points, points[1:], radii, radii[1:]):
+            a = r0[0][1].cross(r0[sides // 4][1]).normalized()
+            out, back = ((q - p).dot(a), a * (wide0 - wide1)) if ribbed else (1, V())
             for k in range(sides):
                 q = [r0[k], r0[k + 1], r1[k + 1], r1[k]]
-                self.poly([x[0] for x in q], material, [x[2] for x in q], [x[1] for x in q], True)
+                self.poly([x[0] for x in q], material, [x[2][::-1] if material in GRAINED else x[2] for x in q], [(x[1] * out + back).normalized() for x in q], True)
         if caps:
             self.poly([x[0] for x in rings[0][:-1]][::-1], material)
             self.poly([x[0] for x in rings[-1][:-1]], material)
@@ -101,7 +119,7 @@ class Prop:
             for k in range(m - 1):
                 q = [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]
                 if flip: q.reverse()
-                self.poly([rows[a][b] for a, b in q], material, [(u[a][b], v[a][b]) for a, b in q], [normal(a, b) for a, b in q], True)
+                self.poly([rows[a][b] for a, b in q], material, [(v[a][b], u[a][b]) if material in GRAINED else (u[a][b], v[a][b]) for a, b in q], [normal(a, b) for a, b in q], True)
 
     def leaf(self, points, material, normal):
         """A picture seen from both sides, and lit the same on both."""
@@ -119,7 +137,74 @@ class Prop:
         n = V(normal or f).normalized()
         self.leaf([V(centre) - a * h - b * h, V(centre) + a * h - b * h, V(centre) + a * h + b * h, V(centre) - a * h + b * h], material, n)
 
+    def bevel(self):
+        """Replaces the sharp edges of flat faces by narrow slopes, see EDGED."""
+        flat_ones = [i for i in range(len(self.faces)) if not self.smooth[i] and self.names[self.mats[i]] in EDGED]
+        # Faces that share corners are one piece. A sheet with two sides has no edges to bevel.
+        key = lambda v: (self.mats[i], *(round(c, 4) for c in self.verts[v]))
+        owner, corners, sheets = {}, {}, set()
+        def root(k):
+            while owner[k] != k:
+                owner[k] = owner[owner[k]]
+                k = owner[k]
+            return k
+        for i in flat_ones:
+            corners[i] = [key(v) for v in self.faces[i]]
+            for k in corners[i]:
+                owner.setdefault(k, k)
+                owner[root(k)] = root(corners[i][0])
+        pieces, seen = {}, set()
+        for i in flat_ones:
+            start = root(corners[i][0])
+            pieces.setdefault(start, []).append(i)
+            outline = frozenset(corners[i])
+            if outline in seen or len(outline) != len(corners[i]):
+                sheets.add(start)
+            seen.add(outline)
+        gone = set()
+        for start, piece in pieces.items():
+            points = [self.verts[v] for i in piece for v in self.faces[i]]
+            thin = min(max(p[a] for p in points) - min(p[a] for p in points) for a in range(3))
+            shortest = min((self.verts[f[k]] - self.verts[f[k - 1]]).length for f in (self.faces[i] for i in piece) for k in range(len(f)))
+            width = min(EDGED[self.names[self.mats[piece[0]]]] * self.round, shortest * .3)
+            if start in sheets or thin < .03 or width < .003:
+                continue
+            bm = bmesh.new()
+            uv, tint = bm.loops.layers.uv.new(), bm.loops.layers.float_color.new("tint")
+            points = {}
+            for i in piece:
+                for v, k in zip(self.faces[i], corners[i]):
+                    if k not in points:
+                        points[k] = bm.verts.new(self.verts[v])
+                face = bm.faces.new([points[k] for k in corners[i]])
+                for loop, at, colour in zip(face.loops, self.uvs[i], self.colours[i]):
+                    loop[uv].uv, loop[tint] = at, (*colour, 1.0)[:4]
+            bm.normal_update()
+            sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.is_convex and e.calc_face_angle(0) > math.radians(28)
+                     and not (self.joint and all(abs(abs(v.co.x) - self.joint) < .01 for v in e.verts))]
+            new = set(bmesh.ops.bevel(bm, geom=sharp, offset=width, offset_type="OFFSET", segments=2 if width > .025 else 1, profile=.5, affect="EDGES", clamp_overlap=True, loop_slide=True)["faces"])
+            bm.normal_update()
+            material = self.names[self.mats[piece[0]]]
+            for face in bm.faces:
+                normals = []
+                for v in face.verts:
+                    whole = [f.normal for f in v.link_faces if f not in new] if face in new else []
+                    normals.append(sum(whole, V()).normalized() if whole and sum(whole, V()).length > 1e-6 else (v.normal if face in new else face.normal).copy())
+                self.poly([v.co.copy() for v in face.verts], material, [tuple(l[uv].uv) for l in face.loops], normals, False,
+                          [(*l[tint][:3], 0.0 if face in new else 1.0) for l in face.loops])
+            bm.free()
+            gone.update(piece)
+        if not gone:
+            return
+        for name in ("faces", "uvs", "mats", "normals", "smooth", "colours"):
+            setattr(self, name, [x for i, x in enumerate(getattr(self, name)) if i not in gone])
+        # Corners of the replaced faces.
+        used = sorted({v for f in self.faces for v in f})
+        place = {v: i for i, v in enumerate(used)}
+        self.verts, self.faces = [self.verts[v] for v in used], [tuple(place[v] for v in f) for f in self.faces]
+
     def finish(self, name):
+        self.bevel()
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(self.verts, [], self.faces)
         for n in self.names:
@@ -161,6 +246,16 @@ def rect(w, d, z, x=0.0, y=0.0, cut=0.0):
     return [(x + p, y + q, z) for p, q in points]
 
 
+def shell(b, material, rows, centre, under="dark", thick=.02):
+    """A curved sheet with two sides, through rows of points that bulge away from a centre."""
+    rows = [[V(p) for p in r] for r in rows]
+    i, k, c = len(rows) // 2, len(rows[0]) // 2, V(centre)
+    n = (rows[i][k] - rows[i][k - 1]).cross(rows[i][k] - rows[i - 1][k])
+    flip = n.dot(rows[i][k] - c) < 0
+    b.grid(material, rows, flip=flip)
+    b.grid(under, [[p + (c - p).normalized() * thick for p in r] for r in rows], flip=not flip)
+
+
 def solid(b, material, *rings, top=True, bottom=False, top_material=None):
     """Flat sides between outlines of equally many points, lowest first."""
     for low, high in zip(rings, rings[1:]):
@@ -177,17 +272,29 @@ def wall(b, material, length, high, thick, openings=(), low=0.0, inside=None):
     """An upright wall along X with its outside at the front. Openings are (x0, x1, z0, z1)."""
     cuts = sorted({-length / 2, length / 2, *[x for o in openings for x in o[:2]]})
     y = thick / 2
+    columns = []               # the heights between which each stretch is solid
     for a, c in zip(cuts, cuts[1:]):
-        z = low
+        z, parts = low, []
         for z0, z1 in sorted((o[2], o[3]) for o in openings if o[0] < c - 1e-6 and o[1] > a + 1e-6) + [(high, high)]:
             if z0 > z + 1e-6:
-                flat(b, material, [(a, -y, z), (c, -y, z), (c, -y, z0), (a, -y, z0)])
-                flat(b, inside or material, [(c, y, z), (a, y, z), (a, y, z0), (c, y, z0)])
-                flat(b, material, [(c, -y, z), (c, y, z), (c, y, z0), (c, -y, z0)])
-                flat(b, material, [(a, y, z), (a, -y, z), (a, -y, z0), (a, y, z0)])
-                flat(b, material, [(a, -y, z0), (c, -y, z0), (c, y, z0), (a, y, z0)])
-                flat(b, material, [(a, y, z), (c, y, z), (c, -y, z), (a, -y, z)])
+                parts.append((z, z0))
             z = max(z, z1)
+        columns.append(parts)
+    def bare(part, beside):    # what of a side does not touch the next stretch
+        left = [part]
+        for p, q in beside:
+            left = [s for z, z0 in left for s in ((z, min(z0, p)), (max(z, q), z0)) if s[1] > s[0] + 1e-6]
+        return left
+    for i, (a, c) in enumerate(zip(cuts, cuts[1:])):
+        for z, z0 in columns[i]:
+            flat(b, material, [(a, -y, z), (c, -y, z), (c, -y, z0), (a, -y, z0)])
+            flat(b, inside or material, [(c, y, z), (a, y, z), (a, y, z0), (c, y, z0)])
+            for p, q in bare((z, z0), columns[i + 1] if i + 1 < len(columns) else ()):
+                flat(b, material, [(c, -y, p), (c, y, p), (c, y, q), (c, -y, q)])
+            for p, q in bare((z, z0), columns[i - 1] if i else ()):
+                flat(b, material, [(a, y, p), (a, -y, p), (a, -y, q), (a, y, q)])
+            flat(b, material, [(a, -y, z0), (c, -y, z0), (c, y, z0), (a, y, z0)])
+            flat(b, material, [(a, y, z), (c, y, z), (c, -y, z), (a, -y, z)])
 
 
 def box_uv(p, n):

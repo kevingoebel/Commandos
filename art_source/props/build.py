@@ -42,51 +42,11 @@ def crate(b, size, at=(0, 0, 0), angle=0.0, material="wood"):
     return b
 
 
-def crate_stack():
-    b = Prop(2)
-    for x, y, a in ((-.5, -.5, 1), (.5, -.5, -2), (-.5, .5, -1), (.5, .5, 2)):
-        crate(b, (.97, .97, 1.0), (x, y, 0), a)
-    crate(b, (1.95, .95, .98), (0, -.5, 1.0), 1)
-    crate(b, (.95, .95, .98), (-.5, .5, 1.0), -3)
-    crate(b, (.95, .95, .98), (.5, .5, 1.0), 2)
-    return b
-
-
-def crate_row():
-    b = Prop(3)
-    for x in (-.75, .75):
-        crate(b, (1.46, 1.46, 1.0), (x, 0, 0), x)
-    crate(b, (1.46, 1.46, .98), (-.75, 0, 1.0), -1)
-    crate(b, (1.46, 1.46, .98), (.75, 0, 1.0), 1.5)
-    return b
-
-
-def crate_single(): return crate(Prop(4), (1.38, 1.38, 1.2))
-
-
 def chest():
     b = crate(Prop(5), (1.0, .6, .58))
     for x in (-.3, .3):
         b.box("iron", (x, 0, .3), (.05, .625, .60))
     b.box("brass", (0, -.31, .44), (.10, .03, .12))
-    return b
-
-
-def stone_wall(length):
-    """A dry stone wall: rough sides, and a row of loose stones on top."""
-    b = Prop(int(length))
-    rng, high, thick = b.rng, 1.08, .19
-    n = int(length / .25)
-    for s in (-1, 1):
-        rows = [[(-length / 2 + length * k / n, s * (thick * (1.06 - .1 * i / 5) + (rng.uniform(-.018, .018) if 0 < k < n else 0)), high * i / 5) for k in range(n + 1)] for i in range(6)]
-        b.grid("stone", rows, flip=s > 0)
-        b.box("stone", (s * (length / 2 - .02), 0, high / 2), (.05, thick * 2.05, high))
-    b.box("stone", (0, 0, high - .04), (length, thick * 1.9, .08))
-    x = -length / 2
-    while x < length / 2 - .1:
-        w = min(rng.uniform(.18, .38), length / 2 - x)
-        b.box("stone", (x + w / 2, rng.uniform(-.015, .015), high + .05), (w - .015, thick * 2 + rng.uniform(-.02, .05), rng.uniform(.11, .15)), turn(rng.uniform(-4, 4)), .015)
-        x += w
     return b
 
 
@@ -96,25 +56,6 @@ def foliage(b, points, size, inner=None):
         n = V(n).normalized()
         facing = (n + V([b.rng.uniform(-.7, .7) for _ in range(3)])).normalized()
         b.card(p, facing, size * b.rng.uniform(.75, 1.25), "leaves", (n + Z * .35).normalized())
-
-
-def hedge():
-    b = Prop(7)
-    length, deep, high = 10.0, .40, 1.95
-    b.box("leaves_dark", (0, 0, high / 2 - .06), (length - .16, deep * 2 - .22, high - .12))
-    points, r = [], b.rng
-    for i in range(880):
-        face, x, z = r.random(), r.uniform(-length / 2 + .05, length / 2 - .05), r.uniform(.05, high)
-        if face < .74:
-            s = r.choice((-1, 1))
-            points.append(((x, s * (deep - .07 + r.uniform(-.04, .03)), z), (0, s, .15)))
-        elif face < .94:
-            points.append(((x, r.uniform(-deep + .05, deep - .05), high - .04 + r.uniform(-.05, .05)), (0, 0, 1)))
-        else:
-            s = r.choice((-1, 1))
-            points.append(((s * (length / 2 - .06), r.uniform(-deep, deep), z), (s, 0, .15)))
-    foliage(b, points, .42)
-    return b
 
 
 def ivy():
@@ -176,8 +117,20 @@ def boat():
             return out
         outer.append(ring(0))
         inner.append(ring(.045))
-    b.grid("wood_dark", outer, flip=False)
+    for k in range(8):                      # planks that overlap, each a little outside the one below
+        low, high = (k + 1, k) if k < 4 else (k, k + 1)
+        strake = []
+        for r in outer:
+            n = (V(r[low]) - V((0, r[low][1], .45))).normalized() * .016
+            strake.append([V(r[k]) + (n if k == low else V()), V(r[k + 1]) + (n if k + 1 == low else V())])
+        b.tint = (b.rng.uniform(.80, 1.15),) * 3
+        b.grid("wood_dark", strake, flip=False)
+        lip = [[r[0 if k == low else 1], V(outer[i][low])] for i, r in enumerate(strake)]
+        b.grid("wood_dark", lip, flip=k < 4)
+    b.tint = (1.0, 1.0, 1.0)
     b.grid("wood", inner, flip=True)
+    for y, half, top, keel in stations[1:-1:2] + [(-1.2, .47, .69, .115), (.2, .73, .62, .045)]:      # ribs
+        b.tube("wood_dark", [(-math.cos(a) * (half - .06), y, top - .02 - (top - keel - .10) * math.sin(a) ** .6) for a in [math.pi * k / 8 for k in range(9)]], .018, 5, False)
     for i in range(len(stations) - 1):    # the edge on top
         for k in (0, 8):
             q = [outer[i][k], outer[i + 1][k], inner[i + 1][k], inner[i][k]]
@@ -224,25 +177,74 @@ def radio():
     return b
 
 
+def desk():
+    """A wooden desk with drawers on both sides, and somebody's work on it. The chair side is the front."""
+    b = Prop(37)
+    for s in (-1, 1):
+        b.box("wood_dark", (s * .70, 0, .42), (.50, .78, .62), grain=2)
+        for z, h in ((.63, .15), (.45, .17), (.23, .23)):
+            b.box("wood", (s * .70, -.395, z), (.44, .025, h - .02), grain=0)
+            b.tube("brass", [(s * .70 - .06, -.41, z + .01), (s * .70 - .05, -.435, z), (s * .70 + .05, -.435, z), (s * .70 + .06, -.41, z + .01)], .008, 5, False)
+        for x in (-.22, .22):
+            for y in (-.34, .34):
+                b.box("wood_dark", (s * .70 + x, y, .055), (.06, .06, .11), grain=2)
+    b.box("wood_dark", (0, .33, .52), (.92, .03, .42), grain=0)
+    for i in range(4):
+        b.box("wood", (0, -.33 + i * .22, .765), (2.0, .215, .045), jitter=.002, grain=0)
+    b.box("shutter", (0, -.12, .790), (.80, .50, .006))                               # blotter
+    b.box("paper", (-.06, -.14, .797), (.30, .21, .006), turn(8))
+    b.box("paper", (.16, -.08, .796), (.30, .21, .004), turn(-14))
+    b.box("canvas_light", (-.68, .05, .81), (.26, .34, .035), turn(5))
+    b.box("paper", (-.68, .05, .832), (.24, .32, .010), turn(1))
+    b.tube("black", [(.62, .18, .79), (.62, .18, .81), (.62, .18, .82), (.62, .18, .85)], [.10, .10, .05, .035], 14)      # lamp
+    b.tube("brass", [(.62, .18, .85), (.62, .20, 1.08), (.60, .12, 1.18), (.56, .04, 1.17)], .010, 6, False)
+    b.tube("shutter", [(.55, .02, 1.20), (.545, .01, 1.17), (.52, -.03, 1.09)], [.03, .06, .11], 14, False)
+    b.tube("cream", [(.52, -.03, 1.092), (.545, .01, 1.172)], [.105, .055], 14, False)
+    b.box("black", (.78, -.14, .82), (.16, .20, .06))                                 # telephone
+    b.box("black", (.78, -.14, .865), (.10, .10, .04))
+    b.tube("black", [(.68, -.14, .895), (.70, -.14, .91), (.86, -.14, .91), (.88, -.14, .895)], [.030, .018, .018, .030], 9)
+    return b
+
+
 def generator():
     """An engine and a dynamo on a sledge."""
     b = Prop(13)
+    g = "metal_green"
+    b.round = 1.5
     for y in (-.22, .22):
-        b.box("iron", (0, y, .06), (1.05, .07, .12))
-    b.box("metal_green", (-.24, 0, .36), (.40, .40, .46))
-    for i in range(6):
-        b.box("iron", (-.24, 0, .62 + i * .032), (.36, .34, .012))
-    b.tube("metal_green", [(-.02, 0, .40), (.44, 0, .40)], .21, 20)
-    b.tube("iron", [(.44, 0, .40), (.49, 0, .40)], [.17, .13], 20)
-    b.tube("iron", [(-.50, 0, .38), (-.46, 0, .38)], .20, 20)
-    b.tube("metal_green", [(-.16, .04, .95), (.36, .04, .95)], .125, 16)
+        b.box("iron", (0, y, .06), (1.10, .07, .12))
+        b.tube("iron", [(-.55, y, .06), (-.62, y, .12)], .03, 6)
+    for x in (-.40, .05, .44):
+        b.box("iron", (x, 0, .10), (.06, .44, .05))
+    b.box(g, (-.24, 0, .34), (.42, .38, .40))                                          # crankcase, cylinder and its fins
+    b.box("iron", (-.24, 0, .66), (.28, .26, .26))
+    for i in range(8):
+        b.box("iron", (-.24, 0, .56 + i * .030), (.38, .36, .014))
+    b.box("steel_bare", (-.24, 0, .815), (.24, .20, .05))
+    b.tube("cream", [(-.24, 0, .84), (-.24, 0, .89)], [.02, .014], 8)
+    b.tube("black", [(-.24, 0, .88), (-.16, -.12, .86), (-.04, -.18, .62)], .010, 5, False)
+    line = [(-.03, .17), (-.02, .20), (.02, .205), (.03, .19), (.36, .19), (.37, .205), (.42, .205), (.45, .17), (.50, .11), (.52, .05)]
+    b.tube(g, [(x, 0, .38) for x, _ in line], [r for _, r in line], 24)
+    for i in range(8):
+        t = math.tau * i / 8
+        b.tube("dark", [(.445, math.cos(t) * .125, .38 + math.sin(t) * .125), (.462, math.cos(t) * .12, .38 + math.sin(t) * .12)], .028, 8)
+    fan = [(-.57, .0001), (-.565, .05), (-.555, .06), (-.55, .17), (-.545, .205), (-.50, .21), (-.48, .19), (-.45, .10)]
+    b.tube("iron", [(x, 0, .38) for x, _ in fan], [r for _, r in fan], 22, False)       # flywheel
     for x in (-.05, .26):
-        b.box("iron", (x, .04, .73), (.03, .22, .24))
-    b.box("black", (.22, -.20, .66), (.28, .08, .20))
+        b.box("iron", (x, .04, .72), (.03, .20, .24))
+    tank = [(-.17, .06), (-.165, .10), (-.14, .125), (-.01, .125), (.0, .131), (.02, .131), (.03, .125), (.20, .125), (.21, .131), (.23, .131), (.24, .125), (.33, .125), (.355, .10), (.36, .06)]
+    b.tube(g, [(x + .01, .04, .95) for x, _ in tank], [r for _, r in tank], 20)
+    b.tube("brass", [(.10, .04, 1.07), (.10, .04, 1.11), (.10, .04, 1.12)], [.045, .045, .03], 12)
+    b.tube("brass", [(-.05, -.04, .85), (-.10, -.12, .70), (-.13, -.15, .55)], .009, 5, False)     # fuel pipe
+    b.box("black", (.22, -.20, .66), (.32, .10, .24))
     for x in (.14, .30):
-        b.tube("cream", [(x, -.24, .69), (x, -.25, .69)], .045, 14)
-    b.tube("iron", [(-.36, .14, .74), (-.38, .20, .98), (-.52, .22, 1.06)], .032, 8)
-    b.tube("black", [(.46, -.15, .55), (.60, -.22, .20), (.75, -.30, .02), (1.1, -.35, .02)], .016, 6)
+        b.tube("steel_bare", [(x, -.25, .70), (x, -.262, .70)], .052, 16)
+        b.tube("cream", [(x, -.262, .70), (x, -.265, .70)], .042, 16)
+        b.box("red", (x + .006, -.268, .705), (.005, .003, .05), turn(30 - x * 200, "Y"))
+    for i in range(3):
+        b.tube("iron", [(.13 + i * .09, -.25, .59), (.13 + i * .09, -.28, .585)], .015, 8)
+    b.tube("rust", [(-.36, .13, .72), (-.40, .18, .82), (-.41, .20, .95), (-.42, .20, .96), (-.46, .21, 1.02), (-.55, .22, 1.07)], [.028, .028, .028, .045, .045, .03], 10)
+    b.tube("black", [(.36, -.22, .56), (.60, -.26, .20), (.75, -.30, .02), (1.1, -.35, .02)], .018, 6)
     return b
 
 
@@ -352,7 +354,7 @@ def wall_lamp():
 
 def documents():
     b = Prop(20)
-    b.box("canvas", (0, 0, .012), (.34, .25, .016), turn(8))
+    b.box("canvas_light", (0, 0, .012), (.34, .25, .016), turn(8))
     b.box("paper", (.01, -.01, .024), (.29, .21, .010), turn(3))
     b.box("paper", (-.02, .01, .032), (.29, .21, .006), turn(-9))
     b.box("red", (.09, -.05, .037), (.05, .05, .003), turn(-9))
@@ -441,82 +443,12 @@ def chimney():
     return b
 
 
-def tree(seed, high, spread, lean=0.0):
-    """A broad-leaved tree: a trunk, a few branches, and clouds of leaf cards around their tips."""
-    b = Prop(seed)
-    r = b.rng
-    fork = high * .36
-    trunk = [V((0, 0, -.2)), V((lean * .2, 0, fork * .5)), V((lean * .5, .05, fork)), V((lean, 0, high * .7))]
-    b.tube("bark", trunk, [high * .040, high * .030, high * .025, high * .008], 9, False)
-    clouds = [(trunk[-1] + Z * high * .12, spread * .62)]
-    for i in range(6):
-        t = math.tau * i / 6 + r.uniform(-.3, .3)
-        tip = V((math.cos(t) * spread * .62 + lean, math.sin(t) * spread * .62, high * r.uniform(.50, .72)))
-        start = trunk[2].lerp(trunk[3], r.uniform(0, .4))
-        b.tube("bark", [start, start.lerp(tip, .5) + Z * .15, tip], [high * .013, high * .009, high * .003], 6, False)
-        clouds.append((tip, spread * r.uniform(.42, .55)))
-    middle = V((lean, 0, high * .55))
-    for c, radius in clouds:
-        for i in range(34):
-            d = V([r.gauss(0, 1) for _ in range(3)]).normalized()
-            d.z = d.z * .75 + .1
-            p = c + d * radius * r.uniform(.72, 1.0)
-            foliage(b, [(p, (p - middle).normalized() * .7 + d * .5)], high * .16)
-    return b
-
-
-def bush():
-    b = Prop(31)
-    points = []
-    for _ in range(90):
-        d = V([b.rng.gauss(0, 1) for _ in range(3)]).normalized()
-        d.z = abs(d.z)
-        points.append((V((d.x * .8, d.y * .7, .1 + d.z * .75)) * b.rng.uniform(.7, 1), d))
-    foliage(b, points, .5)
-    return b
-
-
-def blades(b, count, spread, high):
-    """Single blades of grass that bend outwards, so they also look right from above."""
-    for _ in range(count):
-        t = b.rng.uniform(0, math.tau)
-        out = V((math.cos(t), math.sin(t), 0))
-        root = out * spread * b.rng.random()
-        h = high * b.rng.uniform(.6, 1.1)
-        side = V((-out.y, out.x, 0)) * (.010 + h * .012)
-        middle, tip = root + out * h * .18 + Z * h * .6, root + out * h * b.rng.uniform(.4, .8) + Z * h
-        for q in ([root - side, root + side, middle + side * .7, middle - side * .7], [middle - side * .7, middle + side * .7, tip]):
-            b.poly(q, "grass", None, [Z] * len(q), True)
-            b.poly(q[::-1], "grass", None, [Z] * len(q), True)
-
-
-def grass_tuft():
-    b = Prop(32)
-    blades(b, 9, .16, .20)
-    return b
-
-
-def grass_clump():
-    b = Prop(34)
-    blades(b, 17, .20, .40)
-    return b
-
-
-def reeds():
-    b = Prop(33)
-    blades(b, 34, .35, 1.1)
-    return b
-
-
-PROPS = {"crate_single": crate_single, "crate_stack": crate_stack, "crate_row": crate_row, "chest": chest, "stone_wall_5m": lambda: stone_wall(5.0), "stone_wall_6m": lambda: stone_wall(6.0),
-         "hedge_10m": hedge, "ivy": ivy, "ladder": ladder, "haystack": haystack, "boat": boat, "radio": radio, "generator": generator, "antenna": antenna, "door": door,
-         "window": window, "window_closed": window_closed, "lamp": lamp, "wall_lamp": wall_lamp, "documents": documents, "stairs": stairs, "farmhouse_eaves": eaves, "barn_roof": barn_roof, "chimney": chimney,
-         "tree_01": lambda: tree(41, 7.5, 2.9, .3), "tree_02": lambda: tree(42, 6.0, 2.4, -.4), "bush": bush, "grass_tuft": grass_tuft, "grass_clump": grass_clump, "reeds": reeds}
+PROPS = {"chest": chest, "ivy": ivy, "ladder": ladder, "haystack": haystack, "boat": boat, "radio": radio, "desk": desk, "generator": generator, "antenna": antenna, "door": door,
+         "window": window, "window_closed": window_closed, "lamp": lamp, "wall_lamp": wall_lamp, "documents": documents, "stairs": stairs, "farmhouse_eaves": eaves, "barn_roof": barn_roof, "chimney": chimney}
 
 
 # Solid props: the boxes that block walking and sight, as (width, depth, height, x, y, z, angle).
-SOLID = {"crate_single": (1.4, 1.4, 1.2), "crate_stack": (2, 2, 2), "crate_row": (3, 1.5, 2), "stone_wall_5m": (5, .4, 1.2), "stone_wall_6m": (6, .4, 1.2),
-         "hedge_10m": (10, .8, 2), "boat": (1.6, 3.6, .8), "chimney": (.9, .9, 1.5)}
+SOLID = {"boat": (1.6, 3.6, .8), "desk": (2.0, .9, .8), "chimney": (.9, .9, 1.5)}
 SOLID = {name: [(*size, 0, 0, 0, 0)] for name, size in SOLID.items()} | harbour.SOLID | jungle.SOLID
 PROPS |= harbour.PROPS | jungle.PROPS | items.PROPS
 
@@ -566,7 +498,7 @@ def preview(objects, path):
 
 
 def export(name):
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), use_selection=True, export_format="GLB", export_yup=True, export_tangents=False)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), use_selection=True, export_format="GLB", export_yup=True, export_tangents=False, export_vertex_color="ACTIVE", export_all_vertex_colors=False)
 
 
 def main():
@@ -577,9 +509,7 @@ def main():
     only = arguments[1:]
     if not only:
         leaf_texture()
-        harbour.spruce_texture()
         harbour.camo_texture()
-        jungle.leaf_pictures()
         jungle.pattern_pictures()
     objects = []
     for name, make in PROPS.items():
@@ -599,7 +529,7 @@ def main():
         o.select_set(isinstance(made, Prop))
         for i, (w, d, h, x, y, z, angle) in enumerate(SOLID.get(name, ())):
             block = Prop()
-            block.box("black", (0, 0, 0), (w, d, h))
+            block.box("dark", (0, 0, 0), (w, d, h))
             block = block.finish(f"{name}{i or ''}-convcolonly")
             block.location, block.rotation_euler.z = (x, y, z + h / 2), math.radians(angle)
             block.select_set(True)
