@@ -28,7 +28,7 @@ func animate(model: CharacterModel) -> void:
 	elif operative.crouching:
 		model.play(&"crouch_walk" if moves else &"crouch_idle", speed / 1.2 if moves else 1.0)
 	elif not moves:
-		model.play(operative.gesture)
+		model.play(&"turn" if operative.is_turning() else operative.gesture)
 	elif operative.running:
 		model.play(&"run", speed / 5.0)
 	else:
@@ -46,7 +46,7 @@ func physics_update(delta: float) -> void:
 	if operative.states.current != self:
 		return
 
-	operative.walk(direction, operative.ground_speed(), delta)
+	operative.walk(direction, operative.eased(operative.ground_speed(), direction, delta), delta)
 	if operative.carrying:
 		operative.carrying.global_transform = \
 				operative.global_transform.translated(Vector3.UP * CARRY_HEIGHT)

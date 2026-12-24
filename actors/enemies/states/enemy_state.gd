@@ -26,6 +26,8 @@ func animate(model: CharacterModel) -> void:
 		model.play(&"run", speed / 4.0)
 	elif speed > 0.1:
 		model.play(&"walk", speed / 1.5)
+	elif enemy.is_turning() and standing_animation() == &"idle":
+		model.play(&"turn")
 	else:
 		model.play(standing_animation())
 

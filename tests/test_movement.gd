@@ -46,6 +46,24 @@ func test_speed_depends_on_gait() -> void:
 	assert(absf(await _measure_speed(false, true) - data.run_speed) < 0.1)
 
 
+func test_nobody_starts_or_stops_at_once() -> void:
+	await _load_level()
+	_operative.global_position = Vector3(-15, 0, 12)
+	_operative.order_move(Vector3(-5, 0, 12), true)
+	await _wait(3)
+	assert(_operative.ground_velocity() < _operative.data.run_speed * 0.3, "Starts at %s" % _operative.ground_velocity())
+	var fastest := 0.0
+	var last := 0.0
+	for i in 300:
+		await _wait(1)
+		if _operative.is_idle():
+			break
+		last = _operative.ground_velocity()
+		fastest = maxf(fastest, last)
+	assert(fastest > _operative.data.run_speed * 0.95, "Never faster than %s" % fastest)
+	assert(last < _operative.data.run_speed * 0.4, "Stops at %s" % last)
+
+
 func test_running_stands_up() -> void:
 	await _load_level()
 	_operative.crouching = true
@@ -73,7 +91,8 @@ func _measure_speed(crouching: bool, run: bool) -> float:
 	_operative.global_position = Vector3(-15, 0, 12)
 	_operative.crouching = crouching
 	_operative.order_move(Vector3(15, 0, 14), run)
-	await _wait(10)
+	# Time to get up to speed.
+	await _wait(60)
 	var start := _operative.global_position
 	await _wait(60)
 	return _operative.global_position.distance_to(start)

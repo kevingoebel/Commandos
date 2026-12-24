@@ -4,7 +4,16 @@ extends CharacterBody3D
 ## What operatives and enemies have in common: movement and health. What they do is decided by
 ## their current state.
 
+## How quickly a turn follows the wanted direction, and its limits in radians per second.
 const TURN_SPEED := 12.0
+const TURN_LIMIT_MOVING := 9.0
+const TURN_LIMIT_STANDING := 5.0
+## Metres per second, every second.
+const ACCELERATION := 12.0
+const BRAKING := 6.0
+## People stop when their path is done, this far from its end.
+const STOPPING_DISTANCE := 0.2
+const SLOWEST := 0.8
 const GROUND_STEP: AudioStream = preload("res://assets/audio/footstep_ground.tres")
 const WOOD_STEP: AudioStream = preload("res://assets/audio/footstep_wood.tres")
 const BODY_FALL: AudioStream = preload("res://assets/audio/body_fall.tres")
@@ -13,6 +22,9 @@ const BODY_FALL: AudioStream = preload("res://assets/audio/body_fall.tres")
 @onready var health: Health = $Health
 @onready var model: CharacterModel = $Model
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
+
+## Radians per second.
+var _turning := 0.0
 
 
 func _ready() -> void:
@@ -30,10 +42,28 @@ func path_direction() -> Vector3:
 
 
 func face(direction: Vector3, delta: float) -> void:
+	_turning = 0.0
 	if direction:
 		# Models face +Z.
-		var facing := atan2(direction.x, direction.z)
-		rotation.y = lerp_angle(rotation.y, facing, 1.0 - exp(-TURN_SPEED * delta))
+		var left := angle_difference(rotation.y, atan2(direction.x, direction.z))
+		var limit := TURN_LIMIT_MOVING if ground_velocity() > 0.1 else TURN_LIMIT_STANDING
+		_turning = clampf(left * (1.0 - exp(-TURN_SPEED * delta)) / delta, -limit, limit)
+		rotation.y += _turning * delta
+
+
+func is_turning() -> bool:
+	return absf(_turning) > 1.0
+
+
+## The speed right now of someone who wants to go this fast. Nobody starts at full speed, walks
+## sideways or stops at once.
+func eased(speed: float, direction: Vector3, delta: float, stops := true) -> float:
+	speed *= clampf(global_basis.z.dot(direction), 0.3, 1.0)
+	speed = move_toward(ground_velocity(), speed, ACCELERATION * delta)
+	if stops:
+		var left := maxf(_agent.distance_to_target() - STOPPING_DISTANCE, 0.0)
+		speed = minf(speed, maxf(sqrt(2.0 * BRAKING * left), SLOWEST))
+	return speed
 
 
 ## Moves over the ground. A zero direction means standing still.

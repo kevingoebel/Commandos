@@ -8,18 +8,22 @@ const FOUND_SECONDS := 4.0
 const WAKE_HEALTH := 50.0
 
 var wakes_in := 0.0
+## Taken from behind, a guard falls forward instead of on his back.
+# shortcut: not saved, so after loading he lies on his back; save it if players notice.
+var falls_forward := false
 
 
 func enter() -> void:
 	super()
 	wakes_in = UNCONSCIOUS_SECONDS
-	enemy.interaction.lie_down(true)
+	enemy.interaction.lie_down(falls_forward)
 	enemy.add_to_group("bodies")
 
 
 func exit() -> void:
 	super()
-	enemy.interaction.lie_down(false)
+	enemy.interaction.get_up()
+	falls_forward = false
 	enemy.remove_from_group("bodies")
 	enemy.discovered = false
 	enemy.tied = false
@@ -29,10 +33,12 @@ func animate(model: CharacterModel) -> void:
 	model.show_part("Rifle", enemy.carrier == null)
 	if enemy.carrier:
 		model.play(&"carried")
+		falls_forward = false
+		enemy.interaction.lie_down()
 	elif model.current() == &"carried":
 		model.play(&"down")
 	elif model.current() != &"down":
-		model.play(&"die")
+		model.play(&"collapse" if falls_forward else &"die")
 
 
 func update(delta: float) -> void:

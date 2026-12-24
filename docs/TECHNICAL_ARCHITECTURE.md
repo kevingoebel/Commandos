@@ -110,7 +110,11 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Bodies.** Guards who are down join the `bodies` group, which `Perception` checks. While a guard is carried, `carrier` is set and the operative moves the body along. To add a hiding place, put `hiding_place.tscn` in a level under the `NavigationRegion3D` and bake again.
 
-**Animation.** The current state decides what an actor looks like: `animate()` runs every frame and picks an animation by name. Walking and running play at the speed of the actor, so feet do not slide. A new state overrides `animate()`, or `standing_animation()` for a guard who may also walk. Animations never decide anything: damage and movement follow the state, so the game plays the same without them.
+**Animation.** The current state decides what an actor looks like: `animate()` runs every frame and picks an animation by name. Walking and running play at the speed of the actor, so feet do not slide, and the step continues when the gait changes. A new state overrides `animate()`, or `standing_animation()` for a guard who may also walk. Animations never decide anything: damage and movement follow the state, so the game plays the same without them.
+
+**Moving like a person.** `Actor.eased()` lets everyone gather speed, and slow down before a stop. Guards walk on through patrol points without a waiting time. `Actor.face()` turns at a limited speed, slower when standing, and `is_turning()` tells the state to show the steps of a turn. Orders still take effect at once.
+
+**Clothes.** All models share one skeleton, so a disguise moves the body, equipment and helmet of the guard's model onto the operative's skeleton and keeps the operative's head (`CharacterModel.dress_like()`). A guard who has lost his uniform shows his body in underwear (`undress()`).
 
 **Sound.** `Sound.play()` plays something once at a place, with the distance it carries. The listener sits at the camera's focus point, not at the camera. Sounds go to the `Effects` or `Ambience` bus, and a limiter keeps loud moments from distorting. A noise that guards hear is still a separate event, `noise_made`, so give every new noise a sound as well.
 
@@ -238,7 +242,7 @@ To make a mission:
 | Risk | Plan |
 |---|---|
 | Seeing inside multi-storey buildings | Works in the Phase 2 test house. Inner walls can still block the view from low angles |
-| Amount of character animation | One shared skeleton and animation set, built by script |
+| Amount of character animation | One shared skeleton. Animations from two free libraries are fitted to it by script |
 | Moving across ladders, windows and doors | Works, with one climbing animation for ladders, walls and windows |
 | Detection that feels unfair | Cones and suspicion are visible, with values in `EnemyData`. Needs playtesting |
 | Many guards at once | Measured on an RTX 5070 Ti Laptop: with 52 animated guards, a frame of the test level takes 4.5 ms. The missions with all graphics take about 2.4 ms per frame on the graphics card at 1440 lines on the same computer. Not yet tested on slower computers |

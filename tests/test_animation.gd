@@ -29,7 +29,7 @@ func test_takedown_and_carrying() -> void:
 	assert(_operative.model.current() == &"takedown")
 	assert(_guard.model.current() == &"held")
 	await _wait(90)
-	assert(_guard.model.current() == &"die")
+	assert(_guard.model.current() == &"collapse", "Falls away from the attacker")
 	_operative.pick_up(_guard)
 	await _wait(2)
 	assert(_operative.model.current() == &"carry_idle")
@@ -69,17 +69,21 @@ func test_disguise_swaps_the_cap_for_a_helmet() -> void:
 	_level.add_child(spy)
 	var skeleton: Skeleton3D = spy.model.find_children("*", "Skeleton3D", true, false)[0]
 	assert((skeleton.get_node("Cap") as Node3D).visible)
-	assert(not (skeleton.get_node("Helmet") as Node3D).visible)
+	assert(not skeleton.has_node("Helmet"))
+	var jacket := (skeleton.get_node("Body") as MeshInstance3D).mesh
 	(spy.get_ability(&"disguise") as Disguise).put_on(spy, load("res://actors/enemies/sentry/sentry.tres") as EnemyData)
 	assert(not (skeleton.get_node("Cap") as Node3D).visible)
 	assert((skeleton.get_node("Helmet") as Node3D).visible)
+	assert((skeleton.get_node("Body") as MeshInstance3D).mesh != jacket)
+	(spy.get_ability(&"disguise") as Disguise).put_on(spy, load("res://actors/enemies/camp_guard/camp_guard.tres") as EnemyData)
+	assert(skeleton.find_children("Helmet*", "", true, false).size() == 1, "The second uniform replaces the first")
 
 
 func test_every_character_has_all_animations() -> void:
-	var everyone: Array[StringName] = [&"idle", &"walk", &"run", &"talk", &"die", &"down", &"carried"]
+	var everyone: Array[StringName] = [&"idle", &"turn", &"walk", &"run", &"talk", &"die", &"down", &"carried"]
 	var operatives: Array[StringName] = [&"crouch_idle", &"crouch_walk", &"climb", &"swim",
-			&"tread_water", &"punch", &"takedown", &"carry_idle", &"carry_walk"]
-	var guards: Array[StringName] = [&"look_around", &"aim", &"shoot", &"held"]
+			&"tread_water", &"punch", &"takedown", &"throw", &"kneel", &"carry_idle", &"carry_walk"]
+	var guards: Array[StringName] = [&"look_around", &"search", &"aim", &"shoot", &"held", &"collapse", &"sit", &"enjoy"]
 	_check_animations("res://actors/operatives/green_beret/green_beret.tres", everyone + operatives)
 	_check_animations("res://actors/operatives/spy/spy.tres", everyone + operatives)
 	_check_animations("res://actors/enemies/sentry/sentry.tres", everyone + guards)

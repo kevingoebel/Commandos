@@ -29,11 +29,11 @@ Git LFS handles these file types automatically. If you add a new binary file typ
 The models are built by Python scripts, so there are no Blender files to edit. After changing a script, run it from the project folder:
 
 ```
-blender -b --factory-startup -P art_source/characters/build.py
 blender -b --factory-startup -P art_source/props/build.py
+blender -b --factory-startup -P art_source/characters/build.py -- <downloads>
 ```
 
-Each replaces its files in `assets/models/`. Add `-- <folder>` to also save a picture of everything it made in that folder, for a quick look. `props/kit.py` holds the shared building blocks, `props/harbour.py` the models for the harbour, `props/jungle.py` those for the jungle, `props/items.py` the things people carry, and `props/build.py` everything else.
+Each replaces its files in `assets/models/`. For props, add `-- <folder>` to also save a picture of everything in that folder, for a quick look. For characters, see [below](#characters). `props/kit.py` holds the shared building blocks, `props/harbour.py` the models for the harbour, `props/jungle.py` those for the jungle, `props/items.py` the things people carry, and `props/build.py` everything else.
 
 The other scripts explain themselves at the top:
 
@@ -91,11 +91,22 @@ Prefer simple shapes to exact ones.
 
 ### Characters
 
-All human characters share one skeleton so that animations can be reused. It is defined in `art_source/characters/human.py`, and the animations in `animations.py`.
+The people and most of their movements come from Microsoft Rocketbox, and the other movements from Mesh2Motion. The scripts dress them, add the equipment and fit the movements to one skeleton, which all characters share.
 
-- To add a character, add a function and an entry to `build.py`, and choose the exported file as `model` in the character's data.
-- Every character needs the same animation names. A test plays them.
-- Separate meshes, such as `Helmet` and `Rifle`, can be shown and hidden. Materials called `clothes` and `trousers` can be recoloured.
+`<downloads>` is a folder of your choice outside the project. The first run downloads the originals to it, about 600 MB.
+
+| Script in `art_source/characters/` | Holds |
+|---|---|
+| `build.py` | The list of characters: body, heads, equipment and animations |
+| `looks.py`, `people.py` | The pictures of clothes and faces, and the parts of a body |
+| `human.py` | The skeleton, hats, helmets and the rifle |
+| `animations.py`, `recordings.py` | The list of animations, and the downloaded movements they are made of |
+
+- After a change to `looks.py`, add `paint` to the command: it writes the pictures in `assets/textures/` and the materials. To build only some characters, add their names.
+- To add a character, add an entry to `CHARACTERS` in `build.py`, and choose the exported file as `model` in the character's data. In the import settings of the model, set "Import Script" to `core/import_materials.gd`, or the character stays white.
+- To add an animation, add a line to the tables at the end of `animations.py`. Every operative needs the same animation names, and so does every guard. A test plays them.
+- Every model has the mesh `Body` and one or more heads, `Head1` and up. With several heads, the guards of a level get different faces. `Kit`, `Helmet`, `Cap` and `Rifle` can be shown, hidden and passed on to a disguise.
+- Portraits show the same people. Run `ui/portraits.py -- <downloads>` after changing an operative.
 
 ## Poly Haven
 

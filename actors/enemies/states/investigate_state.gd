@@ -53,4 +53,4 @@ func _go() -> void:
 
 
 func standing_animation() -> StringName:
-	return &"look_around"
+	return &"search"

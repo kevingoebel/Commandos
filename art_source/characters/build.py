@@ -1,119 +1,137 @@
-"""Builds every character and writes assets/models/characters/*.glb.
+"""Builds every character and writes assets/models/characters/*.glb. With "paint" it first writes
+their pictures and materials. The first run downloads the originals (600 MB) to the given folder,
+which must be outside the project.
 
-blender -b --factory-startup -P art_source/characters/build.py [-- preview_folder]
-"""
-import bpy, os, sys
+    blender -b --factory-startup -P art_source/characters/build.py -- <folder> [paint] [names]"""
+import bpy, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-import animations, human
+import animations, human, looks, people, recordings
+from people import Surface, flatten_hair, narrow, part, replace_hands
 
 OUT = os.path.join(HERE, "..", "..", "assets", "models", "characters")
-SHARED = {"skin": (.80, .60, .47), "eyes": (.10, .08, .07), "mouth": (.60, .36, .31), "leather": (.20, .13, .08), "metal": (.40, .40, .40), "sole": (.10, .08, .07), "wood": (.34, .20, .11)}
+COLOURS = {"leather": (.17, .115, .075), "metal": (.40, .40, .40), "wood": (.30, .175, .10), "steel": (.23, .26, .235), "steel_khaki": (.40, .365, .24), "webbing": (.47, .43, .30), "canvas": (.40, .37, .26), "tweed": (.31, .27, .22), "tin": (.27, .30, .27)}
+# Shiny ones: roughness and metal.
+SURFACES = {"metal": (.45, .7), "steel": (.55, .1), "steel_khaki": (.6, .1), "leather": (.6, 0), "wood": (.6, 0)}
 
 
-def green_beret(b):
-    human.build_body(b, .86, gaiters=True)
-    human.build_beret(b)
-    chest, hips = {"chest": 1}, {"hips": 1}
-    # Webbing, pouches and a small pack.
+def belt(b, surface, look, height, width, thickness=.008):
+    surface.strap(b, look, [(.33 * math.sin(a), -.33 * math.cos(a), height) for a in (math.tau * i / 16 for i in range(16))], width, thickness, True)
+
+
+def braces(b, surface, look, belt_height, width, apart=.085):
+    """Straps from the front of the belt over the shoulders to the back."""
     for s in (1, -1):
-        b.box("webbing", (.075 * s, -.137, 1.27), (.035, .012, .36), chest)
-        b.box("webbing", (.085 * s, -.140, 1.13), (.09, .05, .11), {"spine": 1})
-    b.box("webbing", (0, .165, 1.30), (.24, .10, .26), chest, taper=.9)
-    b.box("webbing", (-.17, .02, .95), (.05, .09, .15), hips)
-    b.box("leather", (.185, .0, .90), (.025, .035, .22), {"hips": 1, "thigh_l": 1})
+        front = [(apart * s, -.4, belt_height + (1.36 - belt_height) * i / 6) for i in range(7)]
+        over = [((apart + .012) * s, .012 - .4 * math.cos(a), 1.40 + .4 * math.sin(a)) for a in (math.pi * i / 8 for i in range(1, 8))]
+        back = [((apart - .045 * (1 - i / 6)) * s, .4, belt_height + (1.36 - belt_height) * i / 6) for i in reversed(range(7))]
+        surface.strap(b, look, front + over + back, width)
 
 
-def spy(b):
-    human.build_body(b, .60)
-    b.box("shirt", (0, -.126, 1.415), (.07, .02, .10), {"chest": 1}, taper=1.3)
-    b.box("tie", (0, -.140, 1.40), (.024, .012, .12), {"chest": 1})
-
-
-def guard(b):
-    human.build_body(b, .74)
+def green_beret_kit(b, surface):
+    belt(b, surface, "webbing", .985, .056)
+    braces(b, surface, "webbing", 1.00, .036)
     for s in (1, -1):
-        b.box("leather", (.085 * s, -.135, 1.045), (.10, .045, .065), {"hips": 1, "spine": 1})
-        b.box("leather", (.075 * s, -.134, 1.25), (.020, .010, .34), {"chest": 1})
-    b.box("clothes", (-.10, .135, .97), (.17, .07, .15), {"hips": 1})
-    b.loft("metal", [((.13, .150, .90), (.042, 0, 0), (0, .042, 0), {"hips": 1}), ((.13, .150, 1.04), (.042, 0, 0), (0, .042, 0), {"hips": 1})], 12)
+        surface.pouch(b, "webbing", 38 * s, 1.045, (.085, .050, .115), .95)
+        # Short gaiters between the trousers and the boots.
+        shin = "shin_l" if s > 0 else "shin_r"
+        b.loft("webbing", [((.1150 * s, y, z), (w, 0, 0), (0, d, 0), {shin: 1}) for y, z, w, d in ((.000, .085, .058, .078), (.008, .115, .054, .064), (.010, .190, .057, .062), (.008, .265, .063, .067))], 18)
+        for z in (.13, .22):
+            b.box("leather", (.1150 * s + .056 * s, .010, z), (.006, .045, .014), {shin: 1})
+    surface.pouch(b, "canvas", 180, 1.29, (.25, .11, .25), .93)
+    surface.pouch(b, "webbing", -95, .925, (.085, .050, .14))
+    surface.pouch(b, "leather", 100, .895, (.034, .026, .21))
 
 
-def camp_guard(b):
-    human.build_body(b, .80, gaiters=True)
+def sling(b, surface):
+    """The part of the rifle sling at the front of the shoulder, where the hand holds it."""
+    over = [(-.150, .012 - .4 * math.cos(a), 1.37 + .4 * math.sin(a)) for a in (math.pi * i / 8 for i in range(1, 7))]
+    surface.strap(b, "leather", [(-.158, -.4, 1.24), (-.152, -.4, 1.32)] + over, .024, .010)
+
+
+def guard_kit(b, surface):
+    sling(b, surface)
+    belt(b, surface, "leather", 1.03, .048)
+    braces(b, surface, "leather", 1.04, .026)
+    b.box("metal", surface.at((0, -.4, 1.03))[0] + people.V((0, -.010, 0)), (.050, .012, .040), {"hips": 1, "spine": 1})
     for s in (1, -1):
-        b.box("leather", (.080 * s, -.135, 1.045), (.095, .050, .070), {"hips": 1, "spine": 1})
-        b.box("leather", (.070 * s, -.134, 1.25), (.020, .010, .34), {"chest": 1})
-        for i in range(4):         # the turns of the cloth around the shins
-            z = .14 + i * .055
-            b.loft("webbing", [((.1045 * s, .012, z), (.058 + i * .003, 0, 0), (0, .058 + i * .003, 0), {("shin_l" if s > 0 else "shin_r"): 1}), ((.1045 * s, .012, z + .010), (.058 + i * .003, 0, 0), (0, .058 + i * .003, 0), {("shin_l" if s > 0 else "shin_r"): 1})], 12)
-    b.box("webbing", (-.12, .130, .98), (.16, .07, .16), {"hips": 1})
-    b.loft("helmet", [((.14, .140, .90), (.050, 0, 0), (0, .036, 0), {"hips": 1}), ((.14, .140, 1.05), (.044, 0, 0), (0, .034, 0), {"hips": 1})], 12)
+        for angle in (27, 45, 66):
+            surface.pouch(b, "leather", angle * s, 1.022, (.048, .036, .068), .92)
+    surface.pouch(b, "canvas", -150, .985, (.17, .065, .14))
+    place, _out = surface.at((.15, .4, .96), (0, .012, .96))
+    b.loft("tin", [((place.x, place.y + .045, place.z + h), (.052, 0, 0), (0, .052, 0), {"hips": 1}) for h in (-.10, .10)], 14)
 
 
-def informant(b):
-    human.build_body(b, .74, sleeves="clothes")
-    # A cloth tied around the neck.
-    b.loft("scarf", [((0, .008, 1.470), (.098, 0, 0), (0, .090, 0), {"chest": 1}), ((0, .006, 1.500), (.088, 0, 0), (0, .086, 0), {"chest": 1, "neck": 1}), ((0, .010, 1.525), (.066, 0, 0), (0, .066, 0), {"neck": 1})], 16, False)
-    b.box("scarf", (.03, -.105, 1.44), (.05, .02, .10), {"chest": 1})
-    # A headcloth, wound round twice and tied at the side.
-    D = {"head": 1}
-    ring = lambda lean, z, w, d: ((lean, .006, z - .014), (w, 0, lean * .8), (0, d, 0), D)
-    b.loft("headcloth", [ring(0, 1.722, .084, .104), ring(.004, 1.732, .096, .117), ring(.004, 1.756, .099, .120), ring(-.004, 1.768, .092, .112), ring(-.006, 1.778, .097, .117), ring(-.006, 1.800, .092, .110), ring(0, 1.818, .070, .084), ring(0, 1.826, .02, .02)], 22)
-    b.loft("headcloth", [((.095, .010, 1.752), (0, .020, 0), (0, 0, .018), D), ((.125, .012, 1.790), (0, .034, 0), (.008, 0, .016), D), ((.140, .014, 1.822), (0, .016, 0), (.004, 0, .006), D)], 8)
+def camp_guard_kit(b, surface):
+    sling(b, surface)
+    belt(b, surface, "leather", 1.03, .044)
+    b.box("metal", surface.at((0, -.4, 1.03))[0] + people.V((0, -.010, 0)), (.040, .010, .034), {"hips": 1, "spine": 1})
+    for s in (1, -1):
+        surface.pouch(b, "leather", 40 * s, 1.022, (.105, .042, .072), .94)
+    surface.pouch(b, "canvas", -150, .97, (.17, .065, .15))
+    surface.strap(b, "webbing", [(x, -.4, z) for x, z in ((-.17, 1.02), (-.10, 1.15), (0, 1.29), (.085, 1.40))] + [(.115, .012 - .4 * math.cos(a), 1.40 + .4 * math.sin(a)) for a in (math.pi * i / 6 for i in range(1, 6))] + [(x, .4, z) for x, z in ((.07, 1.36), (-.02, 1.22), (-.12, 1.08))], .024)
+    place, _out = surface.at((.15, .4, .96), (0, .012, .96))
+    b.loft("tin", [((place.x, place.y + .032, place.z + h), (w, 0, 0), (0, w * .62, 0), {"hips": 1}) for h, w in ((-.085, .048), (-.02, .056), (.06, .050), (.085, .022))], 14)
 
 
-# name: (build, animations, colours)
+# name: (body, pictures of the body, heads, kit, separate parts, animations)
+WOOD, TUNIC = looks.WOOD, looks.TUNIC
 CHARACTERS = {
-    "green_beret": (green_beret, animations.OPERATIVE, {"clothes": (.36, .35, .23), "trousers": (.33, .32, .21), "gaiters": (.50, .46, .33), "boots": (.14, .10, .07), "webbing": (.52, .48, .34), "beret": (.13, .30, .17), "hair": (.23, .15, .09)}),
-    "spy": (spy, animations.OPERATIVE, {"clothes": (.42, .33, .24), "trousers": (.23, .22, .22), "boots": (.12, .09, .07), "shirt": (.85, .82, .76), "tie": (.42, .12, .11), "cap": (.32, .27, .22), "helmet": (.24, .27, .24), "hair": (.12, .09, .07)}),
-    "guard": (guard, animations.GUARD, {"clothes": (.36, .40, .36), "trousers": (.33, .35, .35), "boots": (.08, .07, .06), "helmet": (.24, .27, .24), "hair": (.45, .33, .20)}),
-    "camp_guard": (camp_guard, animations.GUARD, {"clothes": (.58, .50, .32), "trousers": (.54, .47, .30), "gaiters": (.49, .43, .28), "webbing": (.44, .39, .26), "boots": (.27, .17, .10), "helmet": (.42, .39, .25), "hair": (.06, .05, .05), "skin": (.78, .58, .43)}),
-    "informant": (informant, animations.OPERATIVE, {"clothes": (.66, .62, .50), "trousers": (.27, .30, .36), "boots": (.25, .18, .12), "scarf": (.50, .18, .13), "headcloth": (.62, .36, .30), "hair": (.07, .06, .06), "skin": (.66, .46, .32)}),
+    "green_beret": (WOOD, "green_beret_body", {"green_beret_head": "Professions/Police_Male_04"}, green_beret_kit, {}, animations.OPERATIVE),
+    "spy": (looks.JACKET, "spy_body", {"spy_head": "Professions/Sports_Male_01"}, None, {"Cap": human.build_flat_cap}, animations.OPERATIVE),
+    "informant": (TUNIC, "informant_body", {"informant_head": TUNIC}, None, {}, animations.OPERATIVE),
+    "guard": (looks.GARDENER, "guard_body", {"guard_head_1": "Adults/Male_Adult_11", "guard_head_2": "Adults/Male_Adult_16", "guard_head_3": "Adults/Male_Adult_13"},
+              guard_kit, {"Helmet": human.build_steel_helmet, "Rifle": human.build_rifle}, animations.GUARD),
+    "camp_guard": (looks.GARDENER, "camp_guard_body", {"camp_guard_head_1": "Adults/Male_Adult_10", "camp_guard_head_2": "Professions/Business_Male_02"},
+                   camp_guard_kit, {"Helmet": human.build_round_helmet, "Rifle": human.build_rifle}, animations.GUARD),
 }
 
 
-def build(name):
-    make, clips, colours = CHARACTERS[name]
+def build(name, moving=True):
+    person, look, heads, kit, extra, clips = CHARACTERS[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = animations.FPS
-    materials = {n: human.make_material(n, c, .45 if n in ("metal", "helmet", "boots") else .85, .7 if n == "metal" else 0) for n, c in (SHARED | colours).items()}
     armature = human.make_armature()
+    body = part(armature, person, "body", "Body", look)
+    if person == looks.GARDENER:
+        replace_hands(body, looks.BUILDER)
+        narrow(body, people.SHAFTS, .43, 0, .92 if name == "guard" else .80)
+    if name == "green_beret":
+        narrow(body, people.LEGS, .40, .12, .62)
+    for i, (head_look, head) in enumerate(heads.items()):
+        head = part(armature, head, "head", f"Head{i + 1}", head_look)
+        people.tuck_neck(head)
+        if extra:                  # a hat or helmet
+            flatten_hair(head)
+    materials = {n: human.make_material(n, c, *SURFACES.get(n, (.9, 0))) for n, c in COLOURS.items()}
     b = human.Builder(armature, materials)
-    make(b)
-    b.finish()
-    if name == "spy":
-        b.start("Cap")
-        human.build_flat_cap(b)
+    if kit:
+        b.start("Kit")
+        kit(b, Surface(body))
         b.finish()
-        b.start("Helmet")
-        human.build_steel_helmet(b)
+    for extra_part, make in extra.items():
+        b.start(extra_part)
+        make(b)
         b.finish()
-    if name in ("guard", "camp_guard"):
-        b.start("Helmet")
-        human.build_steel_helmet(b) if name == "guard" else human.build_round_helmet(b)
-        b.finish()
-        b.start("Rifle")
-        human.build_rifle(b)
-        b.finish()
-    animations.bake(armature, clips)
-    return armature, clips
+    if moving:
+        animations.bake(armature, clips)
+    return armature
 
 
 def export(name):
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", export_yup=True, export_apply=False,
                               export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True, export_optimize_animation_size=True,
-                              export_def_bones=False, export_skins=True, export_materials="EXPORT")
+                              export_def_bones=False, export_skins=True, export_materials="EXPORT", export_image_format="NONE")
 
 
 if __name__ == "__main__":
-    extra = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    for name in CHARACTERS:
-        armature, clips = build(name)
-        if extra:
-            import preview
-            preview.sheet(armature, clips, os.path.join(extra[0], name + ".png"), hide="Helmet" if name == "spy" else "")
+    recordings.folder, *rest = sys.argv[sys.argv.index("--") + 1:]
+    if "paint" in rest:
+        looks.paint()
+        rest.remove("paint")
+    for name in rest or CHARACTERS:
+        build(name)
         export(name)
-        print("built", name, sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), "faces")
+        print("built", name, {o.name: len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"})

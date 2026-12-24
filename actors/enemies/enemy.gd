@@ -4,7 +4,6 @@ extends Actor
 
 const WALK_STEP_SECONDS := 0.55
 const RUN_STEP_SECONDS := 0.32
-const UNDERWEAR := Color(0.85, 0.83, 0.78)
 
 @export var data: EnemyData
 ## Route to patrol. Without one, the guard stands at its starting position.
@@ -60,7 +59,7 @@ var _until_step := 0.0
 
 func _ready() -> void:
 	super()
-	model.show_model(data.model)
+	model.show_model(data.model, get_index())
 	perception.data = data
 	perception.heard_noise.connect(_on_heard_noise)
 	perception.saw_body.connect(_on_saw_body)
@@ -91,9 +90,9 @@ func has_arrived() -> bool:
 
 
 ## Follows the path and looks where it is going.
-func follow_path(speed: float, delta: float) -> void:
+func follow_path(speed: float, delta: float, stops := true) -> void:
 	var direction := path_direction()
-	walk(direction, speed, delta)
+	walk(direction, eased(speed, direction, delta, stops), delta)
 	face(direction, delta)
 	_until_step -= delta
 	if direction and _until_step <= 0.0:
@@ -154,8 +153,7 @@ func can_be_lured() -> bool:
 
 func lose_uniform() -> void:
 	uniform_taken = true
-	model.recolour_clothes(UNDERWEAR)
-	model.show_part("Helmet", false)
+	model.undress()
 
 
 func shoot(operative: Operative) -> void:

@@ -15,7 +15,7 @@ func update(delta: float) -> void:
 	var point := current_point()
 	enemy.go_to(point.global_position)
 	if not enemy.has_arrived():
-		enemy.follow_path(enemy.data.walk_speed, delta)
+		enemy.follow_path(enemy.data.walk_speed, delta, point.wait_seconds > 0.0)
 		return
 	enemy.stand_still(delta)
 	if point.wait_seconds > 0.0:

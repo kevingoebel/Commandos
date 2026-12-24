@@ -141,12 +141,12 @@ The Japanese guards in Burma have a grunt, a shout, a yell and a whistle instead
 
 | State | What the player sees |
 |---|---|
-| Idle / Patrol | Standing guard or following a route, rifle across the chest. Some sit by a fire |
-| Suspicious | Stops and looks around, rifle at the hip |
+| Idle / Patrol | Standing guard or following a route, rifle slung over the shoulder. Some sit by a fire |
+| Suspicious | Stops and looks around, rifle in both hands |
 | Investigate | Walks to what was seen or heard |
 | Alert | Warns others. Raises the alarm if the cause is a dead body |
 | Combat | Aims, chases and shoots. Raises the alarm after 4 seconds |
-| Search | Checks around the last known position |
+| Search | Checks around the last known position, rifle in both hands |
 | Talking | Looks at an operative in uniform. Shows "..." |
 | Lured | Fetches cigarettes or wine and enjoys them. Shows "..." |
 | Return to patrol | Walks back to the route |

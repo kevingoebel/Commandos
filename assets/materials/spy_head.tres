@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/spy_head_diff.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/spy_head_nor.jpg" id="2"]
+
+[resource]
+resource_name = "spy_head"
+albedo_texture = ExtResource("1")
+roughness = 0.75
+normal_enabled = true
+normal_texture = ExtResource("2")

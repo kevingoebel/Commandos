@@ -17,14 +17,15 @@ One phase at a time. A phase is finished when its "done when" is true, its tests
 | 10. Environment | Buildings, terrain, props, lighting | The first mission has no placeholder boxes left | Ready to playtest |
 | 11. More missions | The harbour, with the new look and screen layout, then a jungle camp | Both are winnable in at least three ways, and both missions look like the reference pictures | Ready to playtest |
 | 12. Shared mechanics | What every operative can do in [Commandos 2](REFERENCE_ANALYSIS.md): looking through openings, tying up, searching, lures, first aid and swapping items | You can plan a way into a building without entering it, and get past a guard without fighting | Ready to playtest |
-| 13. More operatives | The other four, one at a time | | |
-| 14. Release | Settings, balancing, slower computers, final title | | |
+| 13. Realistic people | Detailed faces and clothes, natural movements, gentle starts, stops and turns | Everyone moves like a person, and you can still tell from above what a guard is doing | Ready to playtest |
+| 14. More operatives | The other four, one at a time | | |
+| 15. Release | Settings, balancing, slower computers, final title | | |
 
 ## Needed from the designer
 
 | Before | Needed |
 |---|---|
-| Phase 13 | Approval of, or changes to, the three proposed missions and the Spy |
-| Phase 13 | Who the other four operatives are |
-| Phase 13 | What happens when one of several operatives dies |
-| Phase 14 | How many missions there will be, and their settings after the harbour and the jungle camp |
+| Phase 14 | Approval of, or changes to, the three proposed missions and the Spy |
+| Phase 14 | Who the other four operatives are |
+| Phase 14 | What happens when one of several operatives dies |
+| Phase 15 | How many missions there will be, and their settings after the harbour and the jungle camp |

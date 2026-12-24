@@ -59,6 +59,7 @@ func physics_update(delta: float) -> void:
 	operative.face(Vector3(to_victim.x, 0.0, to_victim.z).normalized(), delta)
 	if _is_takedown:
 		if _elapsed >= TAKEDOWN_SECONDS:
+			_victim.down_state.falls_forward = true
 			_victim.health.kill()
 			operative.states.change_to(operative.ground_state)
 	elif _victim.is_down():

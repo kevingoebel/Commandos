@@ -1,8 +1,10 @@
-"""Animations for the shared skeleton. Each is a function from time (0 to 1) to a pose, so feet
-never slide: they stand still relative to the ground at the speed noted with each cycle."""
-import math
+"""Animations for the shared skeleton. Each is a function from time (0 to 1) to a pose. Most
+poses come from downloaded animations. What has to be exact, such as hands on a rifle or a body over
+a shoulder, is calculated and laid over the recording."""
+import functools, math
 from mathutils import Euler, Matrix, Quaternion, Vector as V
 from human import ANKLE, BONES
+from recordings import Recording, mix, near, person_rest
 
 FPS = 30
 TAU = 2 * math.pi
@@ -28,18 +30,22 @@ def two_bones(root, target, a, b, pole):
 
 
 def solve(p):
-    """Turns a pose description into {bone: (head position, rotation from rest)}."""
+    """Turns a pose description into {bone: (head position, rotation from rest)}. The turns in the
+    description come on top of the recording, if there is one."""
     out = {}
-    q = p.get("hips_rot", rot())
-    pos = REST["hips"] + V(p.get("hips", (0, 0, 0)))
-    out["hips"] = (pos, q)
+    recorded = p.get("recorded")
+    raw = lambda bone: recorded[bone] if recorded else Quaternion()
     joint = lambda parent, bone: out[parent][0] + out[parent][1] @ (REST[bone] - REST[parent])
-    for bone, parent in (("spine", "hips"), ("chest", "spine"), ("neck", "chest"), ("head", "neck")):
-        head = joint(parent, bone)
-        q = out[parent][1] @ p.get(bone, rot())
+    added = p.get("hips_rot", rot())
+    out["hips"] = (REST["hips"] + V(p.get("hips", (0, 0, 0))) + V(p.get("shift", (0, 0, 0))), added @ raw("hips"))
+    for bone, parent in (("spine", "hips"), ("belly", "spine"), ("chest", "belly"), ("neck", "chest"), ("head", "neck")):
+        added = added @ p.get(bone, rot())
+        q = added @ raw(bone)
         if bone == "head" and p.get("level_head"):
-            q = q.slerp(rot(*p.get("look", (0, 0, 0))), p["level_head"])
-        out[bone] = (head, q)
+            q = q.slerp(rot(*p.get("look", (0, 0, 0))) @ raw(bone), p["level_head"])
+        if bone == "chest":
+            chest_added = added
+        out[bone] = (joint(parent, bone), q)
     chest_pos, chest_q = out["chest"]
     in_chest = lambda v: chest_pos + chest_q @ (V(v) - REST["chest"])
 
@@ -58,31 +64,48 @@ def solve(p):
     else:
         out["weapon"] = (joint("chest", "weapon"), chest_q)
 
+    walked = feet(p, recorded) if recorded else None
     for side, s in S.items():
-        ua, fa, hd = "upper_arm_" + side, "forearm_" + side, "hand_" + side
-        th, sh, ft = "thigh_" + side, "shin_" + side, "foot_" + side
+        sr, ua, fa, hd = "shoulder_" + side, "upper_arm_" + side, "forearm_" + side, "hand_" + side
+        th, sh, ft, to = "thigh_" + side, "shin_" + side, "foot_" + side, "toe_" + side
         arm = p.get("arm_" + side, ("fk", 5, 10, 15))
-        shoulder = joint("chest", ua)
-        if arm[0] == "fk":       # swing forward, spread, bend of the elbow, optional turn inwards
-            swing, spread, bend = (math.radians(v) for v in arm[1:4])
-            turn = math.radians(arm[4]) if len(arm) > 4 else 0
-            frame = chest_q @ Quaternion((0, 1, 0), -spread * s) @ Quaternion((1, 0, 0), -swing)
-            frame_2 = frame @ Quaternion((0, 0, 1), -turn * s) @ Quaternion((1, 0, 0), -bend)
-            elbow = shoulder + frame @ V((0, 0, -LEN[ua]))
-            wrist = elbow + frame_2 @ V((0, 0, -LEN[fa]))
-            hand_dir = frame_2 @ V((0, 0, -1))
-        else:                    # ("ik", point in chest space) or ("grip", distance along the rifle)
-            target = grip(arm[1], .02) if arm[0] == "grip" else in_chest(arm[1])
-            pole = chest_q @ V(arm[2] if len(arm) > 2 else (.5 * s, .3, -1))
-            back = (target - shoulder).normalized() * .07
-            elbow, wrist = two_bones(shoulder, target - back, LEN[ua], LEN[fa], pole)
-            hand_dir = target - wrist
-        chain(out, ua, "chest", shoulder, elbow - shoulder)
-        chain(out, fa, ua, elbow, wrist - elbow)
-        chain(out, hd, fa, wrist, hand_dir)
+        free = recorded and "arm_" + side not in p
+        out[sr] = (joint("chest", sr), chest_added @ raw(sr) if free else chest_q)
+        shoulder = joint(sr, ua)
+        if free:
+            for bone, parent in ((ua, sr), (fa, ua), (hd, fa)):
+                out[bone] = (joint(parent, bone), chest_added @ raw(bone))
+        else:
+            if arm[0] == "fk":       # swing forward, spread, bend of the elbow, optional turn inwards
+                swing, spread, bend = (math.radians(v) for v in arm[1:4])
+                turn = math.radians(arm[4]) if len(arm) > 4 else 0
+                frame = chest_q @ Quaternion((0, 1, 0), -spread * s) @ Quaternion((1, 0, 0), -swing)
+                frame_2 = frame @ Quaternion((0, 0, 1), -turn * s) @ Quaternion((1, 0, 0), -bend)
+                elbow = shoulder + frame @ V((0, 0, -LEN[ua]))
+                wrist = elbow + frame_2 @ V((0, 0, -LEN[fa]))
+                hand_dir = frame_2 @ V((0, 0, -1))
+            else:                    # ("ik", point in chest space) or ("grip", distance along the rifle), direction of the elbow and of the hand
+                target = grip(arm[1], .02) if arm[0] == "grip" else in_chest(arm[1])
+                pole = chest_q @ V(arm[2] if len(arm) > 2 else (.5 * s, .3, -1))
+                back = (target - shoulder).normalized() * .07
+                elbow, wrist = two_bones(shoulder, target - back, LEN[ua], LEN[fa], pole)
+                hand_dir = chest_q @ V(arm[3]) if len(arm) > 3 else target - wrist
+            chain(out, ua, sr, shoulder, elbow - shoulder)
+            chain(out, fa, ua, elbow, wrist - elbow)
+            chain(out, hd, fa, wrist, hand_dir)
 
         hip = joint("hips", th)
         hips_q = out["hips"][1]
+        if recorded and "leg_" + side not in p:
+            # The feet stay where the recording put them, however the hips have moved since.
+            ankle, pole, turns = walked[side]
+            knee, ankle = two_bones(hip, ankle, LEN[th], LEN[sh], pole)
+            for bone, head, end in ((th, hip, knee), (sh, knee, ankle)):
+                was = turns[bone] @ (TIP[bone] - REST[bone])
+                out[bone] = (head, was.rotation_difference(end - head) @ turns[bone])
+            out[ft] = (ankle, turns[ft])
+            out[to] = (joint(ft, to), turns[to])
+            continue
         leg = p.get("leg_" + side, ("foot", (0, 0, 0), 0))
         if leg[0] == "fk":       # swing forward, spread, bend of the knee, foot
             swing, spread, bend = (math.radians(v) for v in leg[1:4])
@@ -98,11 +121,26 @@ def solve(p):
             forward.z = 0
             facing = V((0, -1, 0)) if forward.length < .3 else forward.normalized()
             knee, ankle = two_bones(hip, target, LEN[th], LEN[sh], yaw @ facing)
-            foot_dir = V((0, 0, 1)).rotation_difference(V((0, 0, 1))) @ (yaw @ Quaternion((1, 0, 0), math.radians(leg[2])) @ (TIP[ft] - REST[ft]))
+            foot_dir = yaw @ Quaternion((1, 0, 0), math.radians(leg[2])) @ (TIP[ft] - REST[ft])
         chain(out, th, "hips", hip, knee - hip)
         chain(out, sh, th, knee, ankle - knee)
         chain(out, ft, sh, ankle, foot_dir)
+        out[to] = (joint(ft, to), out[ft][1])
     return out
+
+
+def feet(p, recorded):
+    """Where the recording has the ankles, and where it bends the knees to."""
+    found = {}
+    hips = REST["hips"] + V(p.get("hips", (0, 0, 0)))
+    for side in S:
+        th, sh, ft, to = (bone + "_" + side for bone in ("thigh", "shin", "foot", "toe"))
+        hip = hips + recorded["hips"] @ (REST[th] - REST["hips"])
+        knee = hip + recorded[th] @ (REST[sh] - REST[th])
+        ankle = knee + recorded[sh] @ (REST[ft] - REST[sh])
+        forward = recorded[th] @ V((0, -.05, 0))
+        found[side] = (ankle, knee - (hip + ankle) / 2 + forward, {bone: recorded[bone] for bone in (th, sh, ft, to)})
+    return found
 
 
 def chain(out, bone, parent, head, direction):
@@ -113,31 +151,31 @@ def chain(out, bone, parent, head, direction):
 
 # --- Building blocks ---
 
-def step(phase, stance, length, lift):
-    """Ankle offset and foot pitch during a cycle: on the ground while phase < stance."""
-    phase %= 1.0
-    if phase < stance:
-        t = phase / stance
-        roll = -14 * max(0, 1 - t * 5) + 34 * max(0, (t - .72) / .28) ** 1.5
-        return (0, -length / 2 + length * t, .055 * max(0, (t - .72) / .28) ** 1.5), roll
-    t = (phase - stance) / (1 - stance)
-    ease = t * t * (3 - 2 * t)
-    return (0, length / 2 - length * ease, .055 * (1 - t) + lift * math.sin(math.pi * t)), 34 * (1 - t) ** 2 - 14 * t * t
+@functools.lru_cache(None)
+def recording(name):
+    return Recording(name, person_rest(), REST)
 
 
-def cycle(t, speed, seconds, stance, lift, drop, lean, bounce, arm_swing, elbow, twist=6, spread=8, width=0.0):
-    length = speed * seconds * stance
-    p = {}
-    for side, s in S.items():
-        (dx, dy, dz), pitch = step(t + (0 if side == "l" else .5), stance, length, lift)
-        p["leg_" + side] = ("foot", (dx + width * s, dy, dz), pitch, 5)
-        swing = math.cos(TAU * t) * arm_swing * -s
-        p["arm_" + side] = ("fk", swing + lean * .4, spread, elbow + swing * .35)
-    p["hips"] = (.014 * math.sin(TAU * t), 0, -drop + bounce * math.cos(2 * TAU * t + math.pi))
-    p["hips_rot"] = rot(lean * .5, -twist * math.cos(TAU * t))
-    p["spine"] = rot(lean * .25, twist * .6 * math.cos(TAU * t))
-    p["chest"] = rot(lean * .25, twist * .9 * math.cos(TAU * t))
-    p["level_head"] = .85
+def during(name, t, start=0.0, end=None):
+    """Part of a recording, in seconds."""
+    r = recording(name)
+    return r.at(lerp(start, r.seconds if end is None else end, t))
+
+
+def looped(t, parts, blend=.4):
+    """Recordings one after the other, and round again: (name, start, end) in seconds. Each flows
+    into the next."""
+    parts = [(recording(name), start, end or recording(name).seconds) for name, start, end in parts]
+    now = t * sum(end - start for _r, start, end in parts)
+    for i, (r, start, end) in enumerate(parts):
+        if now <= end - start or i == len(parts) - 1:
+            before, _start, last = parts[i - 1]
+            return mix(before.at(last + now), r.at(start + now), smooth(now, 0, blend))
+        now -= end - start
+
+
+def moved(p, offset):
+    p["hips"] = V(p["hips"]) + V(offset)
     return p
 
 
@@ -151,9 +189,19 @@ def smooth(t, a=0.0, b=1.0):
     return t * t * (3 - 2 * t)
 
 
+def stepping(p, t, amount=.35):
+    """Lifts the feet a little, to turn on the spot."""
+    step = during("m_walk_neutral", t % 1)["recorded"]
+    legs = {bone: near(p["recorded"][bone], step[bone], amount) for bone in step if bone[:-2] in ("thigh", "shin", "foot", "toe")}
+    p["recorded"] = p["recorded"] | legs
+    return p
+
+
+# Butt, muzzle and direction of the top, relative to the chest.
 PORT_ARMS = ((-.26, -.17, .90), (.34, -.25, 1.50), (.3, -1, .3))
 AT_SHOULDER = ((-.13, -.12, 1.47), (-.05, -1.2, 1.62), (0, 0, 1))
 AT_HIP = ((-.17, .02, 1.12), (.06, -1.0, 1.24), (0, 0, 1))
+ON_SHOULDER = ((-.225, .17, .76), (-.165, .19, 1.86), (-.3, 1, 0))
 
 
 def with_rifle(p, hold=PORT_ARMS):
@@ -163,51 +211,38 @@ def with_rifle(p, hold=PORT_ARMS):
     return p
 
 
-# --- Everyone ---
-
-def idle(t):
-    return {"hips": (.01 * breathe(t), 0, -.012 + .003 * breathe(t)), "hips_rot": rot(0, 0, .6 * breathe(t)),
-            "chest": rot(-1 + 1.2 * breathe(t)), "head": rot(1, 4 * math.sin(TAU * t), 0),
-            "leg_l": ("foot", (.045, -.02, 0), 0, 14), "leg_r": ("foot", (-.045, .03, 0), 0, 14),
-            "arm_l": ("fk", 3 + breathe(t), 11, 16), "arm_r": ("fk", 5 + breathe(t), 11, 18)}
-
-
-def walk(t): return cycle(t, 2.2, .92, .60, .075, .045, 4, .014, 24, 20)
-def run(t): return cycle(t, 5.0, .64, .36, .24, .085, 14, .030, 42, 80, 9, 12)
-
-
-def crouch_pose(p):
-    p["hips"] = (p["hips"][0], .10, p["hips"][2])
-    p["hips_rot"] = rot(24) @ p.get("hips_rot", rot())
-    p["spine"] = rot(14)
-    p["chest"] = rot(12)
-    p["level_head"] = .9
+def slung(p, hand=True):
+    """The rifle hangs from the right shoulder, usually with a hand on its sling."""
+    p["weapon"] = ON_SHOULDER
+    if hand:
+        p["arm_r"] = ("ik", (-.175, -.135, 1.27), (-.45, .5, -1), (.45, -.1, .9))
     return p
 
 
-def crouch_idle(t):
-    return crouch_pose({"hips": (0, 0, -.40 + .004 * breathe(t)), "leg_l": ("foot", (.05, -.20, 0), 0, 10), "leg_r": ("foot", (-.05, .20, .06), 32, 12),
-                        "arm_l": ("fk", 45, 8, 60), "arm_r": ("fk", 30, 10, 70)})
+# --- Everyone ---
+
+STANDING = [("m_idle_neutral_01", 0, 0), ("m_idle_look_around_01", 0, 0), ("m_idle_breathe_02", 0, 0)]
+
+
+def idle(t): return looped(t, STANDING)
+def turn(t): return stepping(during("m_idle_neutral_01", 0), t)
+def walk(t): return during("m_walk_fast_02", t)
+def run(t): return during("m_run_fast_01", t)
+def talk(t): return looped(t, [("m_gestic_talk_neutral_01", 5.0, 14.6)])
+def crouch_idle(t): return during("m_crouch_idle", t)
 
 
 def crouch_walk(t):
-    p = cycle(t, 1.2, .95, .60, .07, .37, 0, .008, 14, 60, 5, 10, .03)
-    p["arm_l"] = ("fk", p["arm_l"][1] + 35, 8, 62)
-    p["arm_r"] = ("fk", p["arm_r"][1] + 30, 10, 65)
-    return crouch_pose(p)
+    p = during("m_walk_neutral", t)
+    p["shift"] = (0, .12, -.33)
+    p["hips_rot"], p["spine"], p["chest"], p["level_head"] = rot(24), rot(14), rot(12), .8
+    for side, s in S.items():
+        p["arm_" + side] = ("fk", 52 + 14 * s * math.sin(TAU * t + .4), 12, 62)
+    return p
 
 
 def die(t):
-    fall = smooth(t, .1, .75) ** 1.4
-    knees = smooth(t, 0, .35) * (1 - smooth(t, .35, .8))
-    settle = math.sin(min(max((t - .72) / .28, 0), 1) * math.pi) * .02
-    p = {"hips": (.02 * fall, lerp(0, .82, fall) + .05 * knees, lerp(-.01, -.835, fall) - .16 * knees + settle),
-         "hips_rot": rot(-88 * fall + 6 * knees), "spine": rot(-3 * fall), "chest": rot(14 * knees - 2 * fall),
-         "neck": rot(16 * knees - 6 * fall), "head": rot(0, 24 * fall),
-         "arm_l": ("fk", lerp(15, -6, fall) + 50 * knees, lerp(12, 62, fall), lerp(20, 8, fall) + 40 * knees),
-         "arm_r": ("fk", lerp(15, -6, fall) + 40 * knees, lerp(12, 38, fall), lerp(20, 12, fall) + 40 * knees),
-         "leg_l": ("fk", lerp(4, 14, fall) + 38 * knees, lerp(2, 12, fall), lerp(8, 30, fall) + 62 * knees, 30 * fall),
-         "leg_r": ("fk", lerp(4, 1, fall) + 34 * knees, lerp(2, 9, fall), lerp(8, 3, fall) + 60 * knees, 34 * fall)}
+    p = moved(during("death-d", t, .95), (0, .32 * smooth(t, .1, .5), .12 * smooth(t, .1, .45)))
     k = smooth(t, .05, .6)
     p["weapon"] = tuple(V(a).lerp(V(b), k) for a, b in zip(PORT_ARMS, ((-.62, .13, .75), (-.50, .13, 1.85), (1, .1, 0))))
     return p
@@ -223,69 +258,21 @@ def carried(t):
             "arm_l": ("fk", 118 + sway, 12, 12), "arm_r": ("fk", 124 + sway, 10, 16), "leg_l": ("fk", 62 + sway, 3, 28, 40), "leg_r": ("fk", 56 - sway, 3, 36, 40)}
 
 
-def talk(t):
-    wave = math.sin(TAU * t)
-    p = idle(t)
-    p["arm_r"] = ("fk", 34 + 8 * wave, 12, 78 + 14 * math.sin(2 * TAU * t), 25)
-    p["arm_l"] = ("fk", 16 + 5 * math.sin(TAU * t + 1), 13, 40)
-    p["head"] = rot(3 * math.sin(2 * TAU * t), 5 * wave, 3 * wave)
-    return p
-
-
 # --- Operatives ---
 
-def throw(t):
-    back, out = smooth(t, 0, .35), smooth(t, .38, .62)
-    p = idle(0)
-    p["hips_rot"] = rot(-6 * back + 16 * out, -18 * back + 40 * out)
-    p["chest"] = rot(-8 * back + 18 * out, -14 * back + 30 * out)
-    p["leg_l"] = ("foot", (.05, -.22 * back, 0), 0, 8)
-    p["arm_r"] = ("fk", -50 * back + 190 * out - 60 * smooth(t, .6, 1), 14, 18 + 74 * back - 80 * out)
-    p["arm_l"] = ("fk", 40 * back - 34 * out, 18, 24)
-    return p
-
-
-def climb(t):
-    p = {"hips": (.02 * math.sin(TAU * t), .10, .02), "hips_rot": rot(8), "chest": rot(-2), "neck": rot(-14), "head": rot(-12)}
-    for side, s in S.items():
-        reach = math.cos(TAU * t) * s
-        p["arm_" + side] = ("ik", (.17 * s, -.33, 1.60 + .20 * reach), (1 * s, .4, -.6))
-        p["leg_" + side] = ("foot", (.03 * s, -.17, .19 - .17 * reach), 8, 18)
-    return p
+def throw(t): return during("grenade-throw", t, .55, 1.45)
+def climb(t): return during("climb-ladder", t, 0, 1.21)
+def kneel(t): return moved(looped(t, [("fixing-kneeling", 1.4, 4.4)]), (0, 0, .06))
 
 
 # The surface of the water is 1.2 m above the feet of a standing swimmer.
-def swim(t):
-    pull = .5 - .5 * math.cos(TAU * t)
-    p = {"hips": (0, .10, .11 + .02 * math.sin(TAU * t)), "hips_rot": rot(76), "spine": rot(-6), "chest": rot(-10), "neck": rot(-26), "head": rot(-30)}
-    for side, s in S.items():
-        p["arm_" + side] = ("fk", lerp(168, 80, pull), lerp(6, 58, pull), lerp(8, 60, pull))
-        kick = max(0, math.sin(TAU * t - .6))
-        p["leg_" + side] = ("fk", 34 * kick, 4 + 20 * kick, 8 + 78 * kick, 45)
-    return p
-
-
-def tread_water(t):
-    p = {"hips": (0, .04, -.32 + .02 * breathe(t)), "hips_rot": rot(12), "neck": rot(-8)}
-    for side, s in S.items():
-        p["arm_" + side] = ("fk", 52 + 12 * math.sin(TAU * t), 48 + 14 * s * math.cos(TAU * t), 42)
-        p["leg_" + side] = ("fk", 24 + 18 * math.sin(TAU * t + s), 8, 40, 40)
-    return p
-
-
-def fight_stance(p, turn=0.0):
-    p.update({"hips": (0, 0, -.07), "hips_rot": rot(6, 22 + turn * .4), "leg_l": ("foot", (.05, -.18, 0), 0, 0), "leg_r": ("foot", (-.05, .20, .02), 14, 40)})
-    p["level_head"] = .9
-    return p
+def swim(t): return looped(t, [("swim-fwd", 0, 0)], .25)
+def tread_water(t): return moved(during("swim-idle", t), (0, 0, -.35))
 
 
 def punch(t):
     # Lands at the end, when the game deals the damage; the next one starts by pulling back.
-    jab = smooth(t, .68, .95) + 1 - smooth(t, 0, .35)
-    p = fight_stance({"chest": rot(8 + 6 * jab, -8 + 44 * jab)}, 34 * jab)
-    p["arm_r"] = ("ik", tuple(V((-.13, -.24, 1.40)).lerp(V((.02, -.60, 1.48)), jab)), (-1, .2, -.8))
-    p["arm_l"] = ("ik", (.12, -.30, 1.44), (1, .2, -1))
-    return p
+    return during("punch-cross", t / .4, .30, 1.0) if t < .4 else during("punch-cross", (t - .4) / .6, 0, .30)
 
 
 # From behind: one arm around the neck, the other over the mouth.
@@ -300,54 +287,42 @@ def takedown(t):
 
 def carrying(p):
     p["arm_r"] = ("ik", (-.17, -.26, 1.38), (-1, 0, -.7))
-    p["chest"] = p.get("chest", rot()) @ rot(6, 0, -3)
+    p["chest"] = rot(6, 0, -3)
     p["neck"] = rot(-3, 0, 8)
     return p
 
 
-def carry_idle(t): return carrying(idle(t))
-def carry_walk(t): return carrying(cycle(t, 1.54, .95, .62, .06, .065, 8, .012, 14, 24))
+def carry_idle(t): return carrying(during("m_idle_breathe_02", t))
+def carry_walk(t): return carrying(during("m_walk_neutral", t))
 
 
 # --- Guards ---
 
-def guard_idle(t): return with_rifle(idle(t))
-def guard_walk(t): return with_rifle(cycle(t, 1.5, 1.0, .62, .065, .035, 2, .011, 10, 20, 4))
-def guard_run(t): return with_rifle(cycle(t, 4.0, .68, .38, .20, .075, 12, .026, 20, 60, 6))
+def guard_idle(t): return slung(idle(t))
+def guard_walk(t): return slung(during("m_walk_neutral", t))
+def guard_talk(t): return slung(talk(t))
+def enjoy(t): return slung(looped(t, [("m_drink_drinking", 1.0, 13.0)]), hand=False)
+
+
+def guard_run(t):
+    # Between jogging and sprinting. One recording starts with the other foot.
+    return with_rifle(mix(during("m_run_neutral", (t + .5) % 1), during("m_run_fast_01", t), .4))
 
 
 # On a log half a metre behind the feet, with the rifle across the knees.
 def sit(t):
-    p = {"hips": (0, .40, -.45), "hips_rot": rot(4 + .6 * breathe(t)), "spine": rot(12), "chest": rot(10 + breathe(t)), "head": rot(-4 + 3 * math.sin(TAU * t), 14 * math.sin(TAU * t + .6)),
-         "leg_l": ("foot", (.07, -.14, 0), 0, 14), "leg_r": ("foot", (-.05, .02, 0), 4, 16)}
+    p = moved(during("m_sit_chair_idle_look_around", t), (0, .40, 0))
+    p["shift"] = (0, 0, -.08)
+    p["spine"] = rot(8)
     p["weapon"] = ((-.52, -.30, 1.02), (.55, -.36, 1.08), (0, 0, 1))
     p["arm_r"] = ("grip", .36, (-.7, .4, -.8))
     p["arm_l"] = ("grip", .74, (.7, .4, -.8))
     return p
 
 
-def guard_talk(t):
-    p = with_rifle(idle(t))
-    p["head"] = rot(4 * math.sin(2 * TAU * t), 4 * math.sin(TAU * t), 4 * math.sin(TAU * t + 1))
-    return p
-
-
-# With the rifle on the back and one hand going to the mouth.
-def enjoy(t):
-    up = smooth(t, .12, .28) * (1 - smooth(t, .52, .68))
-    p = idle(t)
-    p["arm_r"] = ("ik", V((-.26, -.20, 1.10)).lerp(V((-.03, -.19, 1.55)), up), (-1, .1, -.8))
-    p["head"] = rot(3 - 9 * up, 5 * math.sin(TAU * t))
-    p["weapon"] = ((-.30, .16, .62), (-.22, .20, 1.72), (-1, 0, 0))
-    return p
-
-
-def look_around(t):
-    p = with_rifle(idle(t), AT_HIP)
-    p["hips"] = (0, 0, -.05)
-    p["chest"] = rot(5, 12 * math.sin(TAU * t))
-    p["head"] = rot(4, 26 * math.sin(TAU * t))
-    return p
+def guard_turn(t): return slung(turn(t))
+def look_around(t): return with_rifle(during("m_idle_breathe_01", t), AT_HIP)
+def search(t): return with_rifle(turn(t), AT_HIP)
 
 
 def aiming(kick):
@@ -363,24 +338,28 @@ def aim(t): return aiming(.04 * breathe(t))
 def shoot(t): return aiming(smooth(t, 0, .06) * (1 - smooth(t, .08, .55)))
 
 
+# On the knees and then forward, away from whoever stands behind.
+def collapse(t): return slung(moved(during("death-a", lerp(t, smooth(t), .3), 2.35), (0, 0, .03 * smooth(t, .5, .9))), hand=False)
+
+
 def held(t):
     s = math.sin(TAU * t)
     p = {"hips": (.02 * s, .08, -.05), "hips_rot": rot(-9, 5 * s), "spine": rot(-6), "chest": rot(-7, 7 * s), "neck": rot(-10), "head": rot(-14, 10 * s),
          "arm_r": ("ik", (-.05, -.15, 1.50), (-1, -.3, -.6)), "arm_l": ("ik", (.07, -.17, 1.55), (1, -.3, -.6)),
          "leg_l": ("foot", (.05, -.12, .03 + .03 * s), -10, 10), "leg_r": ("foot", (-.05, -.02, .03 - .03 * s), -6, 12)}
-    p["weapon"] = ((-.30, .16, .62), (-.22, .20, 1.72), (-1, 0, 0))
-    return p
+    return slung(p, hand=False)
 
 
-# name: (function, seconds, loops, keys)
-EVERYONE = {"idle": (idle, 3.6, True, 8), "die": (die, .9, False, 14), "down": (down, .5, True, 1), "carried": (carried, 1.0, True, 6), "talk": (talk, 2.6, True, 14)}
+# name: (function, seconds, loops, keys). Steps last as long as their length (metres) divided by the
+# speed (metres per second) for which the game plays them at normal speed.
+EVERYONE = {"idle": (idle, 26.3, True, 200), "turn": (turn, .9, True, 24), "die": (die, 1.25, False, 38), "down": (down, .5, True, 1), "carried": (carried, 1.0, True, 6), "talk": (talk, 9.6, True, 130)}
 OPERATIVE = EVERYONE | {
-    "walk": (walk, .92, True, 16), "run": (run, .64, True, 16), "crouch_idle": (crouch_idle, 3.0, True, 6), "crouch_walk": (crouch_walk, .95, True, 16),
-    "climb": (climb, 1.0, True, 10), "swim": (swim, 1.5, True, 14), "tread_water": (tread_water, 1.8, True, 12), "punch": (punch, .6, False, 14),
-    "takedown": (takedown, 1.0, False, 14), "throw": (throw, .6, False, 14), "carry_idle": (carry_idle, 3.0, True, 6), "carry_walk": (carry_walk, .95, True, 16)}
+    "walk": (walk, 1.80 / 2.2, True, 24), "run": (run, 3.50 / 5.0, True, 21), "crouch_idle": (crouch_idle, 6.9, True, 40), "crouch_walk": (crouch_walk, 1.50 / 1.2, True, 30),
+    "climb": (climb, .85, True, 24), "swim": (swim, 1.6, True, 30), "tread_water": (tread_water, 3.0, True, 40), "punch": (punch, .6, False, 18), "kneel": (kneel, 3.0, True, 40),
+    "takedown": (takedown, 1.0, False, 14), "throw": (throw, .6, False, 18), "carry_idle": (carry_idle, 10.0, True, 60), "carry_walk": (carry_walk, 1.50 / 1.54, True, 30)}
 GUARD = EVERYONE | {
-    "idle": (guard_idle, 3.6, True, 8), "walk": (guard_walk, 1.0, True, 16), "run": (guard_run, .68, True, 16), "talk": (guard_talk, 2.6, True, 12), "sit": (sit, 4.4, True, 10),
-    "look_around": (look_around, 3.0, True, 10), "aim": (aim, 2.0, True, 6), "shoot": (shoot, .6, False, 14), "held": (held, .5, True, 8), "enjoy": (enjoy, 3.2, True, 16)}
+    "idle": (guard_idle, 26.3, True, 200), "turn": (guard_turn, .9, True, 24), "walk": (guard_walk, 1.50 / 1.5, True, 30), "run": (guard_run, 2.81 / 4.0, True, 21), "talk": (guard_talk, 9.6, True, 130), "sit": (sit, 8.7, True, 70),
+    "look_around": (look_around, 6.0, True, 50), "search": (search, 1.1, True, 24), "aim": (aim, 2.0, True, 6), "shoot": (shoot, .6, False, 14), "held": (held, .5, True, 8), "collapse": (collapse, 1.4, False, 42), "enjoy": (enjoy, 12.0, True, 150)}
 
 
 def bake(armature, animations):

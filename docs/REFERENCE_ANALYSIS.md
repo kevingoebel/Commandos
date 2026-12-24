@@ -4,7 +4,7 @@ What Commandos 2: Men of Courage lets the player do, and what this game does wit
 
 The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.com/steam/apps/6830/manuals/Commandos2%20PC%20Manual.pdf). The rules of this game are in the [game design](GAME_DESIGN.md).
 
-**Status:** *Yes* is in the game. *Partly* is in the game in a simpler form. *Phase 13* needs one of the four operatives still to be designed. *Open* is not planned yet.
+**Status:** *Yes* is in the game. *Partly* is in the game in a simpler form. *Phase 14* needs one of the four operatives still to be designed. *Open* is not planned yet.
 
 ## What makes it work
 
@@ -31,13 +31,13 @@ The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.c
 |---|---|---|---|
 | Staying low | Crawling: unseen in the far part of a view, and nearly silent | Crouching does this | Yes |
 | Swimming | Everyone | Operatives with the skill | Partly |
-| Diving | Everyone, with limited air. The diver stays down | | Phase 13 |
+| Diving | Everyone, with limited air. The diver stays down | | Phase 14 |
 | Climbing walls | One specialist | Operatives with the skill | Yes |
-| Poles and wires | Three specialists, with limited stamina | | Phase 13 |
+| Poles and wires | Three specialists, with limited stamina | | Phase 14 |
 | Jumping out of windows | One specialist, with injuries | Everyone climbs through, slowly | Open |
 | Keeping close to walls | Not seen in the far part of a view | | Open |
 | Locked doors | Keys, lock picks, explosives or brute force | Keys, and brute force on weak locks | Partly |
-| Fences | Cut with wire cutters, some under current | | Phase 13 |
+| Fences | Cut with wire cutters, some under current | | Phase 14 |
 
 ## Dealing with guards
 
@@ -51,7 +51,7 @@ The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.c
 | Noises | Whistle, noise maker, trained animals | Whistle | Partly |
 | Disguise | Uniforms of three ranks. Higher ranks fool more guards | One kind of uniform | Partly |
 | Giving orders to guards | The spy tells them where to look or go | The Spy holds a guard's attention | Partly |
-| Guns, grenades, traps, poison, sniper rifle | Many, with limited ammunition | Knife and fists | Phase 13 |
+| Guns, grenades, traps, poison, sniper rifle | Many, with limited ammunition | Knife and fists | Phase 14 |
 
 ## Guards
 
@@ -74,4 +74,4 @@ The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.c
 | First-aid kits and food | Give back health | The same | Yes |
 | Leaving things on the ground | Yes | By throwing cigarettes and wine | Partly |
 | Combining items | Such as pills and wine | | Open |
-| Switches, vehicles, boats, explosives | Yes | Sabotage points only | Phase 13 |
+| Switches, vehicles, boats, explosives | Yes | Sabotage points only | Phase 14 |

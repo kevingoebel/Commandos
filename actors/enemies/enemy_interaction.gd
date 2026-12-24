@@ -53,7 +53,7 @@ func _can_be_tied() -> bool:
 func _handle_body(operative: Operative) -> void:
 	if _can_be_tied():
 		# The guard may wake up first, or be found.
-		operative.work_state.start(&"crouch_idle", TYING_SECONDS, func() -> void:
+		operative.work_state.start(&"kneel", TYING_SECONDS, func() -> void:
 			if _can_be_tied():
 				enemy.tied = true
 				Sound.play(enemy, Operative.RUSTLE, 15.0))
@@ -79,7 +79,13 @@ func _prefers_talking(operative: Operative) -> bool:
 	return operative.has_ability(&"distract") and not operative.has_ability(&"melee")
 
 
-## Keeps the clickable shape where the body is.
-func lie_down(lying: bool) -> void:
-	rotation.x = -PI / 2.0 if lying else 0.0
-	position.y = 0.35 if lying else 0.0
+## Keeps the clickable shape where the body is: on its back, or on its belly in front of where
+## the guard stood.
+func lie_down(on_belly := false) -> void:
+	rotation.x = PI / 2.0 if on_belly else -PI / 2.0
+	position.y = 0.35
+
+
+func get_up() -> void:
+	rotation.x = 0.0
+	position.y = 0.0

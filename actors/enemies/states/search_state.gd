@@ -55,4 +55,4 @@ func indicator() -> String:
 
 
 func standing_animation() -> StringName:
-	return &"look_around"
+	return &"search"
