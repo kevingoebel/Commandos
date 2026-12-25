@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/props/submarine_pen.glb" id="walls"]
 [ext_resource type="PackedScene" path="res://assets/models/props/submarine_pen_roof.glb" id="roof"]
 [ext_resource type="PackedScene" path="res://assets/models/props/lamp.glb" id="lamp"]
+[ext_resource type="Resource" path="res://inventory/items/pen_key.tres" id="pen_key"]
 
 [node name="SubmarinePen" type="Node3D" groups=["buildings"]]
 script = ExtResource("1")
@@ -20,6 +21,8 @@ script = ExtResource("2")
 position = Vector3(-9.3, 0, -7.4)
 rotation_degrees = Vector3(0, 180, 0)
 save_id = &"pen_north_door"
+locked = true
+key = ExtResource("pen_key")
 
 [node name="Lamp1" type="OmniLight3D" parent="GroundFloor"]
 position = Vector3(-9.8, 4.6, 5)

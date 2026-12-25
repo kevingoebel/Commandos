@@ -49,7 +49,7 @@ The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.c
 | Cigarettes | A guard who sees the packet fetches it and smokes | The same | Yes |
 | Wine | Makes a guard sleep for a while, or for good with sleeping pills | Makes him sleep. No pills | Partly |
 | Noises | Whistle, noise maker, trained animals | Whistle | Partly |
-| Disguise | Uniforms of three ranks. Higher ranks fool more guards | One kind of uniform | Partly |
+| Disguise | Uniforms of three ranks. Higher ranks fool more guards | Two ranks: officers know their soldiers, and only an officer's uniform fools them | Yes |
 | Giving orders to guards | The spy tells them where to look or go | The Spy holds a guard's attention | Partly |
 | Guns, grenades, traps, poison, sniper rifle | Many, with limited ammunition | Knife and fists | Phase 15 |
 
@@ -61,7 +61,7 @@ The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.c
 | Alarm and searching | Guards search, then calm down slowly | The same | Yes |
 | Guards who never leave their post | Yes | Yes, chosen for each guard | Yes |
 | Lookouts and machine guns | Yes, and the player can take over a gun | Lookouts only | Partly |
-| Patrols in formation | Led by an officer. Some take prisoners | Single guards on routes | Open |
+| Patrols in formation | Led by an officer. Some take prisoners | An officer leads two men through the harbour. Nobody takes prisoners | Partly |
 | Snipers, dogs, grenades | Yes | | Open |
 | Footprints | Guards follow them in snow and sand | | Open |
 

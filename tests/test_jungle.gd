@@ -39,6 +39,8 @@ func test_the_informant_joins_the_team() -> void:
 	controller.select_index(2)
 	assert(controller.selected == _operative)
 	(_level.get_node("Navigation/CageDoor") as Door).interact(_spy)
+	assert(cards.get_child_count() == 2, "Breaking the lock takes a moment")
+	await _wait(200)
 	assert(cards.get_child_count() == 3)
 	controller.select_index(2)
 	assert(controller.selected == _informant)
@@ -49,7 +51,7 @@ func test_the_informant_joins_the_team() -> void:
 
 func test_the_informant_must_live() -> void:
 	await _start(true)
-	(_level.get_node("Navigation/CageDoor") as Door).interact(_spy)
+	(_level.get_node("Navigation/CageDoor") as Door).set_open(true)
 	_informant.health.kill()
 	assert(MissionManager.status == MissionManager.Status.LOST)
 	assert(MissionManager.reason.contains("informant"), MissionManager.reason)
@@ -114,8 +116,8 @@ func test_every_place_on_foot() -> void:
 
 func test_the_mission_can_be_saved() -> void:
 	await _start()
-	(_level.get_node("Navigation/CageDoor") as Door).interact(_spy)
-	(_spy.get_ability(&"disguise") as Disguise).put_on(_spy, (_level.get_node("Enemies/HutGuard") as Enemy).data)
+	(_level.get_node("Navigation/CageDoor") as Door).set_open(true)
+	(_spy.get_ability(&"disguise") as Disguise).put_on(_spy, (_level.get_node("Enemies/YardGuard") as Enemy).data)
 	_informant.global_position = Vector3(-36, 0, -8)
 	await _wait(30)
 	_main.call("quicksave")

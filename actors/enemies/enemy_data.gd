@@ -4,6 +4,8 @@ extends Resource
 
 @export var display_name := ""
 @export var model: PackedScene
+## A uniform only fools guards of the same rank or lower. Officers have rank 1.
+@export var rank := 0
 
 @export var weapon: WeaponData
 

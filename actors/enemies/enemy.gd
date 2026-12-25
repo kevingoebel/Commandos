@@ -8,6 +8,8 @@ const RUN_STEP_SECONDS := 0.32
 @export var data: EnemyData
 ## Route to patrol. Without one, the guard stands at its starting position.
 @export var route: PatrolRoute
+## The guard to walk behind. Give both the same route, so this guard can take over the lead.
+@export var leader: Enemy
 ## Permanent and unique within a level. Saved games use it, so never change it after release.
 @export var save_id: StringName
 ## Sits at its post, with something to sit on half a metre behind it. Only for guards without a route.
@@ -27,6 +29,8 @@ var carrier: Operative
 var hidden_away := false
 ## True once another guard has seen this one lying down.
 var discovered := false
+## True once another guard has noticed that this one is not at his post.
+var missed := false
 var uniform_taken := false
 ## Tied up, so it stays down until another guard comes.
 var tied := false
@@ -64,6 +68,7 @@ func _ready() -> void:
 	perception.heard_noise.connect(_on_heard_noise)
 	perception.saw_body.connect(_on_saw_body)
 	perception.saw_lure.connect(_on_saw_lure)
+	perception.missed_guard.connect(_on_missed_guard)
 	inventory.title = data.display_name
 	inventory.items.assign(carries)
 	health.hurt.connect(_on_hurt)
@@ -117,7 +122,17 @@ func duty_state() -> EnemyState:
 
 ## Where the guard belongs when nothing is wrong.
 func duty_point() -> Vector3:
+	if guard_ahead():
+		return guard_ahead().global_position
 	return patrol_state.current_point().global_position if route else _home.origin
+
+
+## The next guard still standing in the line this one walks in, or null for whoever leads it.
+func guard_ahead() -> Enemy:
+	var ahead := leader
+	while ahead and ahead.is_down():
+		ahead = ahead.leader
+	return ahead
 
 
 func duty_direction() -> Vector3:
@@ -142,7 +157,8 @@ func talk_to(operative: Operative) -> void:
 
 ## What a good look at the guard tells.
 func description() -> String:
-	return "%s with a %s. %s" % [data.display_name, data.weapon.display_name.to_lower(),
+	return "%s with a %s. %s%s" % [data.display_name, data.weapon.display_name.to_lower(),
+			"Knows the faces of his men. " if data.rank else "",
 			"Might leave the post for something tempting." if can_be_lured() else "Will not leave the post."]
 
 
@@ -199,6 +215,7 @@ func save_state() -> Dictionary:
 		"patrol_index": patrol_state.index,
 		"wakes_in": down_state.wakes_in,
 		"discovered": discovered,
+		"missed": missed,
 		"uniform_taken": uniform_taken,
 		"tied": tied,
 		"items": inventory.save_state(),
@@ -213,6 +230,7 @@ func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
 	patrol_state.index = state["patrol_index"]
 	point_of_interest = state["point_of_interest"]
 	discovered = state["discovered"]
+	missed = state.get("missed", false)
 	if state["uniform_taken"]:
 		lose_uniform()
 	tied = state["tied"]
@@ -236,9 +254,18 @@ func _on_saw_body(body: Enemy) -> void:
 	if (states.current as EnemyState).is_hostile():
 		return
 	body.discovered = true
+	if body.uniform_taken:
+		Events.uniform_missed.emit(body.data)
 	point_of_interest = body.global_position
 	alert_state.found_body = body
 	states.change_to(alert_state)
+
+
+func _on_missed_guard(colleague: Enemy) -> void:
+	if states.current in [idle_state, patrol_state, return_state]:
+		colleague.missed = true
+		point_of_interest = colleague.duty_point()
+		states.change_to(suspicious_state)
 
 
 func _on_saw_lure(lure: Pickup) -> void:

@@ -39,7 +39,9 @@ briefing = "Norway, October 1943. A submarine base on a lonely fjord sends out i
 
 Get into the pen and take the book from the desk in its north-west corner. The guns must be silent before anyone can leave by sea. They need the breech of the gun itself, the ammunition hoist in the round bunker, and the rangefinder on the terrace of the command bunker. Any one of them will do.
 
-The Green Beret and the Spy start in the woods to the south. There are gates in the south and west, a beach in the south-east, and an ivy-covered wall on the command bunker. A captured patrol boat is waiting between the piers. Neither of them leaves without the other."
+The Green Beret and the Spy start in the woods to the south. There are gates in the south and west, a beach in the south-east, and an ivy-covered wall on the command bunker. A captured patrol boat is waiting between the piers. Neither of them leaves without the other.
+
+Officers know the faces of their men, so a soldier's uniform does not fool them. One of them leads a patrol through the harbour, and carries the key to the back door of the pen."
 level = "res://levels/mission_02/mission_02.tscn"
 camera_bounds = Rect2(-28, -46, 58, 87)
 map = ExtResource("3")

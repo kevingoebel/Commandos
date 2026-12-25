@@ -121,6 +121,10 @@
 [ext_resource type="PackedScene" path="res://levels/nature/tree_fir_02.tscn" id="tree_fir_02_solid"]
 [ext_resource type="PackedScene" path="res://levels/nature/tree_fir_young_01.tscn" id="tree_fir_young_01_solid"]
 [ext_resource type="PackedScene" path="res://levels/nature/tree_pine_01.tscn" id="tree_pine_01_solid"]
+[ext_resource type="Resource" path="res://actors/enemies/officer/officer.tres" id="officer"]
+[ext_resource type="AudioStream" path="res://assets/audio/horn.ogg" id="horn"]
+[ext_resource type="PackedScene" path="res://levels/components/item_container.tscn" id="item_container"]
+[ext_resource type="Resource" path="res://inventory/items/pen_key.tres" id="pen_key"]
 
 [sub_resource type="PlaneMesh" id="sea"]
 material = ExtResource("sea")
@@ -799,6 +803,27 @@ position = Vector3(6.6, 0.8, -43)
 rotation_degrees = Vector3(0, 80, 0)
 save_id = &"codebook"
 item = ExtResource("e55")
+
+[node name="TruckHorn" parent="Navigation" instance=ExtResource("e49")]
+position = Vector3(3.42, 0, -21.2)
+rotation_degrees = Vector3(0, -82, 0)
+save_id = &"truck_horn"
+light_height = 1.5
+action = "Block the horn"
+result = "Someone will come and see what is wrong with that truck."
+sound = ExtResource("horn")
+fact = &"horn_sounded"
+noise = 17.0
+seconds = 1.0
+
+[node name="SupplyChest" parent="Navigation" instance=ExtResource("item_container")]
+position = Vector3(-6, 0, -9.5)
+rotation_degrees = Vector3(0, -90, 0)
+save_id = &"harbour_chest"
+display_name = "chest"
+
+[node name="Inventory" parent="Navigation/SupplyChest" index="1"]
+items = Array[ExtResource("item_data")]([ExtResource("wine"), ExtResource("wine"), ExtResource("food_tin")])
 
 [node name="PenEntry" type="Node3D" parent="."]
 position = Vector3(16.5, 0, -38)
@@ -3625,40 +3650,103 @@ position = Vector3(8, 0, 20)
 rotation_degrees = Vector3(0, -8, 0)
 save_id = &"harbour_south_gate"
 
-[node name="Courtyard" type="Node3D" parent="Routes"]
+[node name="Rounds" type="Node3D" parent="Routes"]
 script = ExtResource("e77")
 
-[node name="Point1" type="Marker3D" parent="Routes/Courtyard"]
-position = Vector3(2.4, 0, 9.2)
-rotation_degrees = Vector3(0, 20, 0)
+[node name="Point1" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(7.2, 0, 13.6)
+rotation_degrees = Vector3(0, 0, 0)
 script = ExtResource("e78")
-wait_seconds = 2
+wait_seconds = 5
 
-[node name="Point2" type="Marker3D" parent="Routes/Courtyard"]
-position = Vector3(-4, 0, 4.6)
-script = ExtResource("e78")
-
-[node name="Point3" type="Marker3D" parent="Routes/Courtyard"]
-position = Vector3(-3.4, 0, -1.6)
-rotation_degrees = Vector3(0, -60, 0)
-script = ExtResource("e78")
-wait_seconds = 3
-
-[node name="Point4" type="Marker3D" parent="Routes/Courtyard"]
-position = Vector3(3.4, 0, -2)
+[node name="Point2" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(5.2, 0, 12.8)
 script = ExtResource("e78")
 
-[node name="Point5" type="Marker3D" parent="Routes/Courtyard"]
-position = Vector3(6.4, 0, 4.6)
-rotation_degrees = Vector3(0, 60, 0)
+[node name="Point3" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(5.4, 0, 3.6)
 script = ExtResource("e78")
-wait_seconds = 2
 
-[node name="CourtyardGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e76")]
-position = Vector3(2.4, 0, 9.2)
-rotation_degrees = Vector3(0, 20, 0)
+[node name="Point4" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(14.4, 0, 3.4)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("e78")
+wait_seconds = 5
+
+[node name="Point5" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(13.6, 0, 0.8)
+script = ExtResource("e78")
+
+[node name="Point6" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(5, 0, -0.6)
+script = ExtResource("e78")
+
+[node name="Point7" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(-9.6, 0, -0.8)
+rotation_degrees = Vector3(0, -80, 0)
+script = ExtResource("e78")
+wait_seconds = 5
+
+[node name="Point8" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(-9.2, 0, -2.6)
+script = ExtResource("e78")
+
+[node name="Point9" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(1.6, 0, -2.8)
+script = ExtResource("e78")
+
+[node name="Point10" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(1.4, 0, -12)
+script = ExtResource("e78")
+
+[node name="Point11" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(2.6, 0, -17.6)
+script = ExtResource("e78")
+
+[node name="Point12" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(6.3, 0, -18.6)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("e78")
+wait_seconds = 5
+
+[node name="Point13" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(4.9, 0, -13.8)
+script = ExtResource("e78")
+
+[node name="Point14" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(3.2, 0, -10.6)
+script = ExtResource("e78")
+
+[node name="Point15" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(2.8, 0, -5.4)
+script = ExtResource("e78")
+
+[node name="Point16" type="Marker3D" parent="Routes/Rounds"]
+position = Vector3(4.8, 0, 1.6)
+script = ExtResource("e78")
+
+[node name="OfficerGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e76")]
+data = ExtResource("officer")
+carries = Array[ExtResource("item_data")]([ExtResource("pen_key"), ExtResource("first_aid_kit")])
+position = Vector3(7.2, 0, 13.6)
+rotation_degrees = Vector3(0, 0, 0)
+save_id = &"harbour_officer"
+route = NodePath("../../Routes/Rounds")
+
+[node name="CourtyardGuard" parent="Enemies" node_paths=PackedStringArray("route", "leader") instance=ExtResource("e76")]
+position = Vector3(7.2, 0, 12)
+rotation_degrees = Vector3(0, 0, 0)
 save_id = &"harbour_courtyard"
-route = NodePath("../../Routes/Courtyard")
+route = NodePath("../../Routes/Rounds")
+leader = NodePath("../OfficerGuard")
+
+[node name="RearGuard" parent="Enemies" node_paths=PackedStringArray("route", "leader") instance=ExtResource("e76")]
+carries = Array[ExtResource("item_data")]([ExtResource("cigarettes")])
+position = Vector3(7.2, 0, 10.4)
+rotation_degrees = Vector3(0, 0, 0)
+save_id = &"harbour_rear"
+route = NodePath("../../Routes/Rounds")
+leader = NodePath("../CourtyardGuard")
 
 [node name="Tower" type="Node3D" parent="Routes"]
 script = ExtResource("e77")
@@ -3859,6 +3947,7 @@ script = ExtResource("e78")
 wait_seconds = 4
 
 [node name="PenGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e76")]
+data = ExtResource("officer")
 position = Vector3(8, 0, -33)
 rotation_degrees = Vector3(0, 180, 0)
 save_id = &"harbour_pen"
@@ -3938,3 +4027,5 @@ script = ExtResource("e79")
 [editable path="Navigation/PenLadder"]
 
 [editable path="Navigation/PierLadder"]
+
+[editable path="Navigation/SupplyChest"]

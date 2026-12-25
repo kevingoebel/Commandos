@@ -7,6 +7,7 @@ extends Interactable
 
 const OPEN_ANGLE := deg_to_rad(100.0)
 const SWING_SECONDS := 0.3
+const BREAKING_SECONDS := 3.0
 const OPEN: AudioStream = preload("res://assets/audio/door_open.ogg")
 const CLOSE: AudioStream = preload("res://assets/audio/door_close.ogg")
 const LOCKED: AudioStream = preload("res://assets/audio/door_locked.ogg")
@@ -47,15 +48,28 @@ func interact(operative: Operative) -> void:
 			Sound.play(self, UNLOCK, 15.0)
 			operative.notice.emit("Unlocked with the %s." % key.display_name.to_lower())
 		elif breaking_noise:
-			Sound.play(self, BREAK, 25.0 + breaking_noise)
-			operative.make_noise(breaking_noise)
+			operative.work_on(global_position, BREAKING_SECONDS, _break_lock.bind(operative))
+			return
 		else:
 			operative.notice.emit("The door is locked.")
 			Sound.play(self, LOCKED, 15.0)
 			return
-		locked = false
-		_link.enabled = true
+		_unlock()
 	set_open(not is_open)
+
+
+func _break_lock(operative: Operative) -> void:
+	# A colleague may have had the key.
+	if locked:
+		Sound.play(self, BREAK, 25.0 + breaking_noise)
+		operative.make_noise(breaking_noise)
+		_unlock()
+		set_open(true)
+
+
+func _unlock() -> void:
+	locked = false
+	_link.enabled = true
 
 
 func look_prompt(_operative: Operative) -> String:

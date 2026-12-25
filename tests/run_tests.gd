@@ -68,6 +68,8 @@ func _run() -> void:
 			var errors_before := errors.count
 			await test.call(method_name)
 			test.free()
+			# A mission that ends opens a menu, which pauses the game.
+			paused = false
 			var ok := errors.count == errors_before
 			print("%s  %s: %s" % ["PASS" if ok else "FAIL", file, method_name])
 			if ok:

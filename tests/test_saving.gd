@@ -13,7 +13,7 @@ func test_the_level_comes_back() -> void:
 	storeroom.locked = false
 	var crate: ItemContainer = _node("Navigation/House/GroundFloor/StoreroomCrate")
 	assert(crate.inventory.move_to(_operative.inventory, crate.inventory.items[0]))
-	_node("Navigation/RadioCodes").call("interact", _operative)
+	_node("Navigation/RadioCodes").call("_take", _operative)
 	_operative.global_position = Vector3(12, 0, -14)
 	_operative.crouching = true
 	_operative.health.take_damage(30.0, Vector3.ZERO)
@@ -82,18 +82,6 @@ func test_bodies_and_the_alarm_come_back() -> void:
 	assert((_node("Alarm") as Alarm).active)
 	assert(_guard("HouseGuard").perception.alertness == Alarm.ALERTNESS)
 	assert(MissionManager.facts.has(&"alarm_raised"))
-
-
-func test_a_dead_operative_stays_dead() -> void:
-	await _start()
-	_operative.health.kill()
-	assert(_selected() != _operative)
-	var second := _selected().save_id
-	await _save_and_load()
-	assert(_operative.is_down())
-	assert(_operative.states.current == _operative.dead_state)
-	assert(_selected().save_id == second)
-	assert(MissionManager.status == MissionManager.Status.RUNNING)
 
 
 func test_saving_is_refused_during_an_attack() -> void:

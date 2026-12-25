@@ -54,6 +54,8 @@ func test_a_sabotaged_machine_falls_silent() -> void:
 	var player: AudioStreamPlayer3D = radio.get_node("Hum")
 	assert(player.playing)
 	radio.interact(_operative)
+	assert(player.playing, "It takes a moment")
+	await _wait(200)
 	assert(not player.playing)
 
 

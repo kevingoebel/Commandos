@@ -58,6 +58,19 @@ func test_the_pen_opens_for_a_swimmer() -> void:
 	assert(pen.hides(above), "The roof hides the swimmer")
 
 
+func test_the_officer_has_the_key_to_the_back_door() -> void:
+	await _start()
+	var door: Door = _level.get_node("Navigation/SubmarinePen/GroundFloor/NorthDoor")
+	assert(door.locked)
+	door.interact(_spy)
+	assert(door.locked, "Opened without the key")
+	var officer: Enemy = _level.get_node("Enemies/OfficerGuard")
+	assert(officer.carries.has(door.key))
+	_spy.inventory.add(door.key)
+	door.interact(_spy)
+	assert(not door.locked)
+
+
 func test_the_dead_stay_at_the_surface() -> void:
 	await _start(true)
 	_operative.global_position = Vector3(24, -1.6, 20)
@@ -79,8 +92,8 @@ func test_every_place_on_foot() -> void:
 
 func test_the_mission_can_be_saved() -> void:
 	await _start()
-	_level.get_node("Navigation/Codebook").call("interact", _spy)
-	_level.get_node("Navigation/AmmunitionHoist").call("interact", _operative)
+	_level.get_node("Navigation/Codebook").call("_take", _spy)
+	_level.get_node("Navigation/AmmunitionHoist").call("_finish", _operative)
 	_operative.global_position = Vector3(27, -1.6, 20)
 	var guard: Enemy = _level.get_node("Enemies/WoodsGuard")
 	(guard.states.current as EnemyState).warn(Vector3(-6, 0, 30))
@@ -117,7 +130,7 @@ func test_cover_hides_from_guards() -> void:
 
 func test_guards_stay_on_duty() -> void:
 	await _start()
-	await _watch_guards(13)
+	await _watch_guards(15)
 
 
 func _win_with(point_name: String) -> void:

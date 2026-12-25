@@ -52,9 +52,11 @@ Everyone can walk, run, crouch, look through openings, use objects and items, th
 
 - **Disguise:** the Spy takes the uniform of a guard who is dead or unconscious, so someone else must deal with that guard first. Each guard has one uniform.
 - A uniform fools guards while the Spy stands or walks. Crouching, running and climbing give the Spy away.
+- **Ranks:** an officer knows the faces of his men, so a soldier's uniform does not fool him. An officer's uniform fools everyone. The Spy can change into a higher uniform.
 - Guards who are searching or fighting are not fooled, and nobody is during an alarm.
+- Working with the hands, such as sabotage or breaking a lock, gives the Spy away to every guard who sees it.
+- When guards find the man without his uniform, or he wakes up, that uniform fools nobody any more. Hide him well, or take another uniform.
 - **Distraction:** in uniform, the Spy can talk to a guard. The guard looks at the Spy until the Spy walks away, but still notices others in view. That is the moment for the Green Beret to come from behind.
-- Guards do not yet object when they see someone in uniform sabotage something.
 
 The other four are still to be designed.
 
@@ -65,6 +67,7 @@ The other four are still to be designed.
 - Pointing at an object shows what a click will do, such as "Open door".
 - The operative walks to the object and uses it once within reach. Walls block reaching.
 - Doors open when an operative walks through them. A locked door needs its key, and stays unlocked afterwards. Weak locks, such as that of a bamboo cage, can be broken without the key, which is loud.
+- Sabotage and breaking a lock take 3 seconds on the knees, and picking up the goal of a mission 1.5 seconds. Kneeling is as hard to see as crouching. A new order ends the work, and nothing has happened then.
 - Searching a container shows its items next to the operative's own. Clicking an item moves it across. Moving away ends the search.
 - Each operative has a limited number of inventory slots. The Green Beret has eight.
 - The game does not pause while the inventory is open.
@@ -137,6 +140,9 @@ A building opens up when the selected operative goes inside: higher storeys and 
 
 The Japanese guards in Burma have a grunt, a shout, a yell and a whistle instead, until there are good recordings.
 
+- **Empty posts:** a guard who passes the fixed post of a colleague and does not see him goes to look there. Each empty post is noticed once. Guards on a route are not missed.
+- **Patrols:** some guards walk in line behind a leader. When he falls, the next man takes the lead.
+
 ### Guard behaviour
 
 | State | What the player sees |
@@ -159,13 +165,13 @@ Being seen should be dangerous but survivable. Silence is the stronger weapon.
 
 - **Takedown:** attacking a guard who does not see the operative kills him silently in 1 second. It cannot be interrupted, but being shot dead frees the guard.
 - **Fist fight:** attacking a guard who does see the operative takes three punches and knocks him out. It makes some noise, and a new order ends it.
-- **Guards shoot** at up to 9 m, every 1.2 seconds, for 20 of the operative's 100 health. They only fire at what they can see, so cover stops shots. Other guards hear the shots.
+- **Guards shoot** at up to 9 m, every 1.2 seconds, for 20 of the operative's 100 health. Officers have a submachine gun: 10 health every 0.6 seconds. They only fire at what they can see, so cover stops shots. Other guards hear the shots.
 - **Unconscious guards** wake after 60 seconds, or 4 seconds after another guard finds them. They then search for the attacker.
 - **Tying up** takes 1.5 seconds. A tied guard stays down until another guard finds him. An unconscious guard must be tied before he can be carried or his uniform taken.
 - **Bodies** are noticed only in the near part of a cone. Carrying one is slow, and rules out running, crouching, climbing and swimming.
 - **Hiding places** such as haystacks hold two bodies. Guards never find them, and unconscious guards do not wake up there.
 - **Alarm:** raised by a guard who finds a dead body, or who has been fighting for 4 seconds. Every guard comes to search, and recognises operatives twice as fast. It ends after 30 seconds without fighting.
-- **Dead operatives** stay where they fell, and the next living operative is selected. When all are down, the mission fails.
+- **A dead operative** ends the mission in failure. So does the death of someone who has to be rescued.
 
 ## Missions
 
@@ -178,7 +184,7 @@ The first mission must be winnable in at least three clearly different ways.
 
 ### Mission 1: Operation Nightjar (proposal)
 
-Occupied France, May 1943, in the evening sun. A radio station in a farmhouse reports Allied aircraft, and has to fall silent before tonight's bombers cross the coast. Six guards protect it. The Green Beret and the Spy go in, and both must reach the boat if both are alive.
+Occupied France, May 1943, in the evening sun. A radio station in a farmhouse reports Allied aircraft, and has to fall silent before tonight's bombers cross the coast. Six guards protect it, and the one inside is an officer. The Green Beret and the Spy go in, and both must reach the boat.
 
 | Objective | Kind |
 |---|---|
@@ -197,7 +203,7 @@ The codes are in the locked storeroom. The key is upstairs, but the storeroom al
 
 ### Mission 2: Operation Stormlantern (proposal)
 
-Norway, October 1943, under a grey sky. Submarines leave a small harbour under the protection of coastal guns. The Green Beret and the Spy steal the codebook from the submarine pen and leave on a captured patrol boat. Thirteen guards protect the harbour, one of them on a tower and one on the terrace of the command bunker.
+Norway, October 1943, under a grey sky. Submarines leave a small harbour under the protection of coastal guns. The Green Beret and the Spy steal the codebook from the submarine pen and leave on a captured patrol boat. Fifteen guards protect the harbour, one of them on a tower and one on the terrace of the command bunker. An officer leads two men on a round through the south gate, past the boat, the west gate and the north yard. A second officer guards the pen.
 
 | Objective | Kind |
 |---|---|
@@ -212,12 +218,18 @@ Norway, October 1943, under a grey sky. Submarines leave a small harbour under t
 | South gate or west gate, on foot or in uniform | Everyone |
 | Ivy on the command bunker, up to its terrace | Green Beret |
 | From the beach in the south-east through the sea, then up a ladder at the quay, in the pen or at the pier | Green Beret |
+| Back door of the pen, on the side of the woods. It is locked, and the officer of the patrol has the key | Everyone |
 
 | Way to silence the guns | Where | Drawback |
 |---|---|---|
 | Jam the breech | At the gun, next to the south gate | In view of the quay |
 | Wreck the ammunition hoist | Inside the round bunker | Loud |
 | Blind the rangefinder | Terrace of the command bunker | A guard stands there |
+
+| Help on the way | Where |
+|---|---|
+| The horn of a truck calls the guards of the north yard and the inner gate, and the patrol when it is near. Whoever sounds it should wear a uniform, or be quick | Between the trucks |
+| Two bottles of wine, for instance for the guard of the north yard | Chest in the round bunker |
 
 ### Mission 3: Operation Glass Orchid (proposal)
 
@@ -239,7 +251,7 @@ Burma, February 1944. A Japanese river camp controls the only crossing for miles
 | Patrol boat | Wreck the engine, from the jetty | Some noise |
 | | Jam the propeller, from the water | Green Beret only |
 | | Water down the fuel, beside the gate | In the middle of the camp |
-| Informant | Unlock the cage with the key from the hut on stilts | A guard stands at the door of the hut |
+| Informant | Unlock the cage with the key from the hut on stilts | An officer stands at the door of the hut. A ladder leads up behind his back |
 | | Break the lock | Loud |
 
 The informant cannot fight or swim. The strip of undergrowth between the fence and the river leads from the gate to the bridge.
@@ -273,5 +285,4 @@ The pause menu lists the controls. The volume is set in the briefing and the pau
 - Should everyone be able to swim and to carry bodies, as in Commandos 2? For now both are skills of the Green Beret.
 - Are the three proposed missions right?
 - Should a mission fail when the person to rescue dies? For now it does.
-- What happens when one operative dies: does the mission fail, or continue without them? For now it continues.
 - What is the final title? "Commandos" is an existing game series, so a public release needs a different name.

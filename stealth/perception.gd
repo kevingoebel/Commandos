@@ -7,6 +7,7 @@ extends Node3D
 signal heard_noise(point: Vector3)
 signal saw_body(body: Enemy)
 signal saw_lure(lure: Pickup)
+signal missed_guard(colleague: Enemy)
 
 ## Who a guard would see at a place: nobody, only someone who stands, or also someone who crouches.
 enum View { NOTHING, STANDING, EVERYONE }
@@ -51,6 +52,7 @@ func _physics_process(delta: float) -> void:
 		_look()
 		_look_for_bodies()
 		_look_for_lures()
+		_look_for_empty_posts()
 
 
 func _look() -> void:
@@ -86,6 +88,16 @@ func _look_for_lures() -> void:
 		var point := lure.global_position + Vector3.UP * 0.2
 		if lure.wanted_by == null and _is_in_cone(point, data.vision_range) and not _is_blocked(point, SIGHT_MASK):
 			saw_lure.emit(lure)
+
+
+## A guard who stands at a fixed post is missed once, by whoever passes and does not see him.
+func _look_for_empty_posts() -> void:
+	for colleague: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if colleague.route or not colleague.is_down() or colleague.missed:
+			continue
+		var point := colleague.duty_point() + Vector3.UP
+		if _is_in_cone(point, data.vision_range * data.near_part) and not _is_blocked(point, SIGHT_MASK):
+			missed_guard.emit(colleague)
 
 
 ## Whether the guard would see someone at a place.

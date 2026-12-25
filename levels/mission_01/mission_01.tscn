@@ -102,6 +102,7 @@
 [ext_resource type="Environment" path="res://levels/late_sun.tres" id="late_sun"]
 [ext_resource type="Texture2D" path="res://levels/mission_01/height.png" id="height"]
 [ext_resource type="Script" path="res://levels/components/scatter.gd" id="scatter"]
+[ext_resource type="Resource" path="res://actors/enemies/officer/officer.tres" id="officer"]
 
 [node name="Mission01" type="Node3D"]
 
@@ -1741,6 +1742,7 @@ rotation_degrees = Vector3(0, -90, 0)
 route = NodePath("../../Routes/SouthField")
 
 [node name="IndoorGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
+data = ExtResource("officer")
 save_id = &"guard_indoor"
 position = Vector3(3, 0, -4)
 rotation_degrees = Vector3(0, 0, 0)

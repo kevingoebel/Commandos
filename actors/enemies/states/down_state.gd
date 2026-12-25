@@ -26,6 +26,7 @@ func exit() -> void:
 	falls_forward = false
 	enemy.remove_from_group("bodies")
 	enemy.discovered = false
+	enemy.missed = false
 	enemy.tied = false
 
 
@@ -54,5 +55,7 @@ func update(delta: float) -> void:
 		wakes_in = minf(wakes_in, FOUND_SECONDS)
 	if wakes_in <= 0.0:
 		enemy.health.wake_up(WAKE_HEALTH)
+		if enemy.uniform_taken:
+			Events.uniform_missed.emit(enemy.data)
 		enemy.point_of_interest = enemy.global_position
 		enemy.states.change_to(enemy.alert_state)

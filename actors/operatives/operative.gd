@@ -199,9 +199,10 @@ func walking_distance(to: Vector3) -> float:
 	return length
 
 
-## Crouching and swimming operatives are harder to see.
+## Crouching, kneeling and swimming operatives are harder to see.
 func is_low() -> bool:
-	return crouching or states.current == swim_state
+	return crouching or states.current == swim_state \
+			or states.current == work_state and work_state.kneeling
 
 
 func head_position() -> Vector3:
@@ -215,6 +216,16 @@ func chest_position() -> Vector3:
 ## Guards within the radius may hear it.
 func make_noise(radius: float) -> void:
 	Events.noise_made.emit(chest_position(), radius)
+
+
+## Keeps the hands busy for a while before something happens. Guards who see it are not fooled by a
+## uniform. Swimmers cannot kneel, so theirs happens at once.
+func work_on(place: Vector3, work_seconds: float, finished: Callable) -> void:
+	if states.current == ground_state:
+		face_at_once(place)
+		work_state.start(&"kneel", work_seconds, finished)
+	else:
+		finished.call()
 
 
 ## Crosses a ladder, window or climbable wall, and stays on the other side.
@@ -398,6 +409,7 @@ func _on_link_reached(details: Dictionary) -> void:
 func _on_went_down() -> void:
 	if data.death_fact:
 		MissionManager.set_fact(data.death_fact)
+	MissionManager.fail("The %s is dead." % data.display_name)
 	put_down()
 	for water: Water in get_tree().get_nodes_in_group("water"):
 		water.set_wanted("%s goal" % data.id, false)

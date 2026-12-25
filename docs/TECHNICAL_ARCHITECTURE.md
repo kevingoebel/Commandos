@@ -88,7 +88,7 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Camera.** The camera only corrects itself when it would end up under geometry. It then moves in front of the wall, or above the roof if there is no room. A building that merely blocks the view does not move it.
 
-**Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Guards carry one as a child, `EnemyInteraction`, which decides what a click does from the abilities of the operative: attack, talk, pick up the body or take its uniform.
+**Interaction.** Usable objects extend `Interactable`, a physics body with a prompt and an `interact` method. The operative walks over and calls `interact` when within reach. Guards carry one as a child, `EnemyInteraction`, which decides what a click does from the abilities of the operative: attack, talk, pick up the body or take its uniform. `Operative.work_on()` keeps the hands busy before something happens, as sabotage does.
 
 **Looking.** An `Interactable` with something to see returns a `look_prompt()` and overrides `look()`, which is called within reach, like `interact()`. Openings call `Operative.peek()` with a place on the far side and a direction. The `PeekView` puts its camera there; it shares the world with the game and only draws while it is open. A `WatchMarker` asks every guard with `Perception.view_of()`, which uses the same distances, angles and rays as their sight.
 
@@ -102,7 +102,9 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Enemy states.** Idle, Patrol and Return are calm states: they turn to Suspicious when suspicion passes 0.35 or a noise is heard. At full suspicion, every state except Alert and Combat turns to Alert. Held and Down switch the senses off.
 
-**Placing guards.** Add `enemy.tscn` to a level and turn it to face its post. For a patrol, add a `PatrolRoute` with `PatrolPoint` children and select it as the guard's route. For a post on a tower or a roof, set `lookout_height` to its height above the ground, so that the guard watches the ground and the cone is drawn there. To make another kind of enemy, duplicate `sentry.tres` or `camp_guard.tres` and change its values: model, weapon, senses and voice. The disguise copies the uniform from the model. `sits` is for a guard with a seat behind it.
+**Placing guards.** Add `enemy.tscn` to a level and turn it to face its post. For a patrol, add a `PatrolRoute` with `PatrolPoint` children and select it as the guard's route. For a post on a tower or a roof, set `lookout_height` to its height above the ground, so that the guard watches the ground and the cone is drawn there. To make another kind of enemy, duplicate `sentry.tres` or `camp_guard.tres` and change its values: model, weapon, senses and voice. The disguise copies the uniform from the model. `sits` is for a guard with a seat behind it. An officer has a higher `rank`.
+
+**A patrol in line.** Give all men the same route, and set each man's `leader` to the one in front of him. `Enemy.guard_ahead()` skips those who are down. Use a closed route: where it turns back on itself, the leader walks through his men.
 
 **Undergrowth.** Put a large bush from `levels/nature/` in a level to hide whoever crouches in it. It holds a low shape on the `sight_blockers` layer, so people walk through it.
 
@@ -114,7 +116,7 @@ The mesh allows steps of up to 0.1 m, because that is what a character body can 
 
 **Moving like a person.** `Actor.eased()` lets everyone gather speed, and slow down before a stop. Guards walk on through patrol points without a waiting time. `Actor.face()` turns at a limited speed, slower when standing, and `is_turning()` tells the state to show the steps of a turn. Orders still take effect at once.
 
-**Clothes.** All models share one skeleton, so a disguise moves the body, equipment and helmet of the guard's model onto the operative's skeleton and keeps the operative's head (`CharacterModel.dress_like()`). A guard who has lost his uniform shows his body in underwear (`undress()`).
+**Clothes.** All models share one skeleton, so a disguise moves the body, equipment and helmet of the guard's model onto the operative's skeleton and keeps the operative's head (`CharacterModel.dress_like()`). It fools guards up to the `rank` of its owner, until `Events.uniform_missed` says that someone found that owner undressed. A guard who has lost his uniform shows his body in underwear (`undress()`).
 
 **Sound.** `Sound.play()` plays something once at a place, with the distance it carries. The listener sits at the camera's focus point, not at the camera. Sounds go to the `Effects` or `Ambience` bus, and a limiter keeps loud moments from distorting. A noise that guards hear is still a separate event, `noise_made`, so give every new noise a sound as well.
 
@@ -190,7 +192,7 @@ Objectives wait for a **fact**, such as `radio_disabled`. Anything in the level 
 - `Door`: when opened for the first time
 - `CharacterData`: when the character dies
 - `EntryZone`: once any operative has been inside
-- `ExtractionZone`: while every living operative is inside
+- `ExtractionZone`: while the whole team is inside
 - the alarm: `alarm_raised`
 
 An objective can be optional, and can be something to **avoid**. A required objective to avoid is how a mission gets a failure condition. A mission also fails when all operatives are down.

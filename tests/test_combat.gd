@@ -198,7 +198,7 @@ func test_abilities_decide_who_fights_and_carries() -> void:
 	assert(notices == ["I can't fight him.", "I can't carry him."], str(notices))
 
 
-func test_losing_operatives() -> void:
+func test_losing_an_operative_loses_the_mission() -> void:
 	var main: Node = (load("res://core/main.tscn") as PackedScene).instantiate()
 	add_child(main)
 	await _wait(5)
@@ -208,12 +208,8 @@ func test_losing_operatives() -> void:
 	first.health.take_damage(40.0, Vector3.ZERO)
 	assert((hud.get_node("%Cards").get_child(0) as OperativeCard).health_bar.value == 60.0)
 	first.health.kill()
-	assert(controller.selected != first and controller.selected != null)
-	assert(MissionManager.status == MissionManager.Status.RUNNING)
-	controller.select(first)
-	assert(controller.selected != first, "The dead cannot be selected")
-	controller.selected.health.kill()
 	assert(MissionManager.status == MissionManager.Status.LOST)
+	assert(MissionManager.reason == "The Green Beret is dead.", MissionManager.reason)
 
 
 func test_clicking_a_guard_attacks_him() -> void:

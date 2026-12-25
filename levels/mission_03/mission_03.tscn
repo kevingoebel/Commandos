@@ -102,6 +102,7 @@
 [ext_resource type="Texture2D" path="res://levels/mission_03/height.png" id="height"]
 [ext_resource type="Script" path="res://levels/components/scatter.gd" id="scatter"]
 [ext_resource type="Material" path="res://assets/materials/blades_jungle.tres" id="blades_jungle"]
+[ext_resource type="Resource" path="res://actors/enemies/camp_officer/camp_officer.tres" id="camp_officer"]
 
 [sub_resource type="PlaneMesh" id="river"]
 material = ExtResource("river")
@@ -4591,11 +4592,11 @@ save_id = &"camp_cage"
 data = ExtResource("e77")
 
 [node name="HutGuard" parent="Enemies" instance=ExtResource("e80")]
+data = ExtResource("camp_officer")
 leaves_post = false
 position = Vector3(-6.35, 1.6, -13.6)
 rotation_degrees = Vector3(0, 80, 0)
 save_id = &"camp_hut"
-data = ExtResource("e77")
 
 [node name="Jetty" type="Node3D" parent="Routes"]
 script = ExtResource("e78")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="Resource" path="res://combat/weapons/submachine_gun.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/officer.glb" id="9"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Officer"
+model = ExtResource("9")
+weapon = ExtResource("2")
+rank = 1

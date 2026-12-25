@@ -25,8 +25,6 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	get_window().size_changed.connect(_limit_resolution)
 	_limit_resolution()
-	_player_controller.all_operatives_down.connect(
-			MissionManager.fail.bind("All operatives are down."))
 	if MissionManager.saved_game:
 		var state := MissionManager.saved_game
 		MissionManager.saved_game = {}

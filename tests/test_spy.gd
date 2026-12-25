@@ -4,6 +4,9 @@ extends "res://tests/guard_test.gd"
 const IN_FRONT := POST + Vector3(5, 0, 0)
 const FAR_AWAY := Vector3(14, 0, -14)
 
+const SENTRY: EnemyData = preload("res://actors/enemies/sentry/sentry.tres")
+const OFFICER: EnemyData = preload("res://actors/enemies/officer/officer.tres")
+
 var _spy: Operative
 
 
@@ -98,7 +101,59 @@ func test_talking_needs_a_uniform() -> void:
 	_spy.notice.connect(notices.append)
 	await _use(_guard.interaction)
 	assert(_state() != "Talking")
-	assert(notices == ["I need a uniform, and a guard who isn't on edge."], str(notices))
+	assert(notices == ["I need a uniform that fools him, and he must not be on edge."], str(notices))
+
+
+func test_an_officer_sees_through_the_uniform_of_a_sentry() -> void:
+	await _start_with_spy(IN_FRONT, true)
+	_guard.data = OFFICER
+	assert(not _guard.is_fooled_by(_spy))
+	_disguise().put_on(_spy, OFFICER)
+	assert(_guard.is_fooled_by(_spy))
+	_guard.data = SENTRY
+	assert(_guard.is_fooled_by(_spy), "An officer's uniform fools everyone")
+
+
+func test_a_better_uniform_replaces_the_old_one() -> void:
+	await _start_with_spy(POST + Vector3(0, 0, -3), true)
+	_guard.health.kill()
+	assert(_guard.interaction.prompt(_spy) == "Pick up body", "One sentry's uniform is enough")
+	_guard.data = OFFICER
+	assert(_guard.interaction.prompt(_spy) == "Take uniform")
+	await _use(_guard.interaction)
+	assert(_disguise().uniform == OFFICER)
+
+
+func test_an_undressed_body_gives_the_uniform_away() -> void:
+	await _start_with_spy(FAR_AWAY, true)
+	var body := _add_guard(POST + Vector3(4, 0, 0), Vector3.RIGHT)
+	await _wait(2)
+	body.lose_uniform()
+	body.health.kill()
+	await _until_state("Alert", 60)
+	assert(_disguise().known and not _guard.is_fooled_by(_spy))
+	_disguise().put_on(_spy, SENTRY)
+	assert(not _disguise().known, "A fresh uniform is safe again")
+
+
+func test_an_officers_uniform_survives_the_body_of_a_sentry() -> void:
+	await _start_with_spy(FAR_AWAY)
+	_disguise().put_on(_spy, OFFICER)
+	Events.uniform_missed.emit(SENTRY)
+	assert(not _disguise().known)
+
+
+func test_sabotage_in_view_gives_the_spy_away() -> void:
+	await _start_with_spy(IN_FRONT, true)
+	var machine: SabotagePoint = (load("res://levels/components/sabotage_point.tscn") as PackedScene).instantiate()
+	_level.add_child(machine)
+	machine.global_position = IN_FRONT + Vector3(0, 0, 1)
+	await _wait(60)
+	assert(_guard.perception.suspicion == 0.0)
+	machine.interact(_spy)
+	assert(not machine.done)
+	assert(_spy.is_low() and _spy.head_position().y < Operative.CROUCHING_HEIGHT)
+	await _until_state("Alert", 200)
 
 
 func test_the_disguise_is_saved() -> void:

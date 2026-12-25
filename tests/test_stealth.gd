@@ -166,6 +166,50 @@ func test_doors_block_sight_until_opened() -> void:
 	await _until_state("Combat", 240)
 
 
+func test_an_empty_post_is_noticed() -> void:
+	await _start(Vector3(14, 0, -14))
+	var colleague := _add_guard(POST + Vector3(5, 0, 0), Vector3.RIGHT)
+	await _wait(2)
+	colleague.health.kill()
+	# Someone carried him away.
+	colleague.hide_away()
+	await _until_state("Suspicious", 60)
+	await _until_state("Investigate", 200)
+	await _until_state("Idle", 1200)
+	await _wait(120)
+	assert(_state() == "Idle", "He is only missed once")
+
+
+func test_a_patrol_walks_in_line() -> void:
+	await _start(Vector3(14, 0, -14), POST, Vector3.BACK)
+	var route := PatrolRoute.new()
+	for place: Vector3 in [Vector3(-14, 0, 14), Vector3(14, 0, 14)]:
+		var point := PatrolPoint.new()
+		point.position = place
+		route.add_child(point)
+	_level.add_child(route)
+	var line: Array[Enemy] = [_guard, _add_guard(POST + Vector3(0, 0, -2), Vector3.BACK), _add_guard(POST + Vector3(0, 0, -4), Vector3.BACK)]
+	for i in line.size():
+		line[i].route = route
+		line[i].leader = line[i - 1] if i else null
+		line[i].states.change_to(line[i].patrol_state)
+	await _wait(400)
+	assert(line[0].global_position.x > -10.0, "The first follows the route")
+	for i in [1, 2]:
+		var gap := line[i].global_position.distance_to(line[i - 1].global_position)
+		assert(gap > 1.0 and gap < 2.5, "%.1f m behind" % gap)
+	# Out of sight of the others, so nobody raises the alarm.
+	line[1].health.kill()
+	line[1].hide_away()
+	assert(line[2].guard_ahead() == line[0])
+	line[0].health.kill()
+	line[0].hide_away()
+	assert(line[2].guard_ahead() == null)
+	var before := line[2].global_position
+	await _wait(300)
+	assert(line[2].global_position.distance_to(before) > 5.0, "The last one takes over")
+
+
 func test_guards_in_the_stealth_level_stay_on_duty() -> void:
 	var main: Node = (load("res://core/main.tscn") as PackedScene).instantiate()
 	add_child(main)

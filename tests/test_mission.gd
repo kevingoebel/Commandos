@@ -83,8 +83,6 @@ func test_death_opens_the_menu() -> void:
 	await _start(true)
 	var menu: Control = _main.get_node("UI/MissionMenu")
 	_spy.health.kill()
-	assert(MissionManager.status == MissionManager.Status.RUNNING)
-	_operative.health.kill()
 	assert(MissionManager.status == MissionManager.Status.LOST)
 	assert(not menu.visible, "First show what happened")
 	await _wait(120)

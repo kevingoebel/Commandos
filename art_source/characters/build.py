@@ -11,7 +11,7 @@ import animations, human, looks, people, recordings
 from people import Surface, flatten_hair, narrow, part, replace_hands
 
 OUT = os.path.join(HERE, "..", "..", "assets", "models", "characters")
-COLOURS = {"leather": (.17, .115, .075), "metal": (.40, .40, .40), "wood": (.30, .175, .10), "steel": (.23, .26, .235), "steel_khaki": (.40, .365, .24), "webbing": (.47, .43, .30), "canvas": (.40, .37, .26), "tweed": (.31, .27, .22), "tin": (.27, .30, .27)}
+COLOURS = {"leather": (.17, .115, .075), "metal": (.40, .40, .40), "wood": (.30, .175, .10), "steel": (.23, .26, .235), "steel_khaki": (.40, .365, .24), "webbing": (.47, .43, .30), "canvas": (.40, .37, .26), "tweed": (.31, .27, .22), "tin": (.27, .30, .27), "cap_grey": (.42, .45, .43), "cap_khaki": (.42, .38, .26)}
 # Shiny ones: roughness and metal.
 SURFACES = {"metal": (.45, .7), "steel": (.55, .1), "steel_khaki": (.6, .1), "leather": (.6, 0), "wood": (.6, 0)}
 
@@ -75,6 +75,16 @@ def camp_guard_kit(b, surface):
     b.loft("tin", [((place.x, place.y + .032, place.z + h), (w, 0, 0), (0, w * .62, 0), {"hips": 1}) for h, w in ((-.085, .048), (-.02, .056), (.06, .050), (.085, .022))], 14)
 
 
+def officer_kit(b, surface):
+    """A belt with a strap over the shoulder, a holster and a map case."""
+    sling(b, surface)
+    belt(b, surface, "leather", 1.03, .052)
+    b.box("metal", surface.at((0, -.4, 1.03))[0] + people.V((0, -.010, 0)), (.046, .010, .044), {"hips": 1, "spine": 1})
+    surface.strap(b, "leather", [(x, -.4, z) for x, z in ((.17, 1.04), (.10, 1.17), (0, 1.30), (-.085, 1.41))] + [(-.115, .012 - .4 * math.cos(a), 1.40 + .4 * math.sin(a)) for a in (math.pi * i / 6 for i in range(1, 6))] + [(x, .4, z) for x, z in ((-.07, 1.36), (.02, 1.22), (.12, 1.08))], .026)
+    surface.pouch(b, "leather", 58, 1.000, (.095, .046, .125), .82)
+    surface.pouch(b, "leather", -128, .940, (.185, .040, .165))
+
+
 # name: (body, pictures of the body, heads, kit, separate parts, animations)
 WOOD, TUNIC = looks.WOOD, looks.TUNIC
 CHARACTERS = {
@@ -85,6 +95,10 @@ CHARACTERS = {
               guard_kit, {"Helmet": human.build_steel_helmet, "Rifle": human.build_rifle}, animations.GUARD),
     "camp_guard": (looks.GARDENER, "camp_guard_body", {"camp_guard_head_1": "Adults/Male_Adult_10", "camp_guard_head_2": "Professions/Business_Male_02"},
                    camp_guard_kit, {"Helmet": human.build_round_helmet, "Rifle": human.build_rifle}, animations.GUARD),
+    "officer": (looks.GARDENER, "officer_body", {"guard_head_3": "Adults/Male_Adult_13"},
+                officer_kit, {"Helmet": human.build_peaked_cap, "Rifle": human.build_submachine_gun}, animations.GUARD),
+    "camp_officer": (looks.GARDENER, "camp_officer_body", {"camp_guard_head_2": "Professions/Business_Male_02"},
+                     officer_kit, {"Helmet": lambda b: human.build_peaked_cap(b, "cap_khaki"), "Rifle": human.build_submachine_gun}, animations.GUARD),
 }
 
 
@@ -96,7 +110,7 @@ def build(name, moving=True):
     body = part(armature, person, "body", "Body", look)
     if person == looks.GARDENER:
         replace_hands(body, looks.BUILDER)
-        narrow(body, people.SHAFTS, .43, 0, .92 if name == "guard" else .80)
+        narrow(body, people.SHAFTS, .43, 0, .80 if name == "camp_guard" else .92)
     if name == "green_beret":
         narrow(body, people.LEGS, .40, .12, .62)
     for i, (head_look, head) in enumerate(heads.items()):

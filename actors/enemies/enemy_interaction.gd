@@ -37,7 +37,7 @@ func interact(operative: Operative) -> void:
 		if enemy.is_fooled_by(operative):
 			enemy.talk_to(operative)
 		else:
-			operative.notice.emit("I need a uniform, and a guard who isn't on edge.")
+			operative.notice.emit("I need a uniform that fools him, and he must not be on edge.")
 	elif operative.has_ability(&"takedown") and not enemy.is_watching(operative):
 		operative.attack_state.start(enemy, true)
 	elif operative.has_ability(&"melee"):
@@ -53,7 +53,7 @@ func _can_be_tied() -> bool:
 func _handle_body(operative: Operative) -> void:
 	if _can_be_tied():
 		# The guard may wake up first, or be found.
-		operative.work_state.start(&"kneel", TYING_SECONDS, func() -> void:
+		operative.work_on(enemy.global_position, TYING_SECONDS, func() -> void:
 			if _can_be_tied():
 				enemy.tied = true
 				Sound.play(enemy, Operative.RUSTLE, 15.0))
@@ -71,7 +71,7 @@ func _handle_body(operative: Operative) -> void:
 
 func _wants_uniform(operative: Operative) -> bool:
 	var disguise := operative.get_ability(&"disguise") as Disguise
-	return disguise != null and not disguise.worn
+	return disguise != null and disguise.wants(enemy)
 
 
 ## Operatives who can fight never talk.

@@ -3,6 +3,8 @@ extends Interactable
 ## A single item lying in the level.
 
 const TAKE: AudioStream = preload("res://assets/audio/pickup.ogg")
+## Goals of a mission take a moment, so guards who look on are not fooled by a uniform.
+const GOAL_SECONDS := 1.5
 const FLYING_SECONDS := 0.5
 const FLYING_HEIGHT := 1.2
 ## Things that guards want.
@@ -56,6 +58,15 @@ func prompt(_operative: Operative) -> String:
 
 
 func interact(operative: Operative) -> void:
+	if item.fact:
+		operative.work_on(global_position, GOAL_SECONDS, _take.bind(operative))
+	else:
+		_take(operative)
+
+
+func _take(operative: Operative) -> void:
+	if is_queued_for_deletion():
+		return
 	if operative.inventory.add(item):
 		Sound.play(self, TAKE, 15.0)
 		operative.notice.emit("Picked up the %s." % item.display_name.to_lower())

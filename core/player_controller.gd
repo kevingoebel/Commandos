@@ -3,7 +3,6 @@ extends Node
 ## Turns player input into orders for the selected operative.
 
 signal selection_changed(operative: Operative)
-signal all_operatives_down
 
 const PICK_DISTANCE := 500.0
 const MAX_OPERATIVES := 6
@@ -54,7 +53,6 @@ func _hover(screen_position: Vector2) -> void:
 
 
 func _watch_over(operative: Operative) -> void:
-	operative.health.went_down.connect(_on_operative_down)
 	operative.peeking_changed.connect(func() -> void:
 		if operative.peeking:
 			watched = _nearest_guard(operative.peek_eye.origin))
@@ -86,7 +84,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			select_index(i)
 	if not selected:
 		return
-	# Only possible when nobody is left.
+	# The mission is lost, but its last seconds are still shown.
 	if selected.is_down():
 		return
 	for ability: Ability in selected.abilities.get_children():
@@ -159,16 +157,6 @@ func _look_at(screen_position: Vector2) -> void:
 
 func _is_colleague(operative: Operative) -> bool:
 	return operative != null and operative != selected and operative.is_in_group(Operative.TEAM)
-
-
-func _on_operative_down() -> void:
-	if not selected.is_down():
-		return
-	for operative: Operative in get_tree().get_nodes_in_group("operatives"):
-		if not operative.is_down():
-			select(operative)
-			return
-	all_operatives_down.emit()
 
 
 ## Shows what every guard sees, or only the one being watched and those who are on to someone.

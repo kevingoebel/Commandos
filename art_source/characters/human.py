@@ -193,6 +193,28 @@ def build_flat_cap(b):
     b.loft("tweed", [((0, -.112, 1.724), x(.078), (0, .010, .007), {"head": 1}), ((0, -.142, 1.715), x(.070), (0, .012, .005), {"head": 1}), ((0, -.166, 1.705), x(.044), (0, .010, .004), {"head": 1})], 14)
 
 
+def build_peaked_cap(b, material="cap_grey"):
+    """An officer's cap: a stiff band, a wide crown and a leather peak."""
+    dome(b, material, [(1.712, .090, .112), (1.752, .092, .115), (1.768, .112, .138, -.006), (1.786, .118, .146, -.008), (1.800, .100, .124, -.006), (1.806, .050, .062, -.004), (1.807, .008, .010, -.004)])
+    for v in b.verts:          # higher at the front
+        if v.z > 1.76:
+            v.z -= .16 * (v.y + .02)
+    b.loft("leather", [((0, -.024, z), x(w), y(d), {"head": 1}) for z, w, d in ((1.714, .0935, .1155), (1.722, .0945, .1165), (1.730, .0935, .1155))], 28, False)
+    b.loft("leather", [((0, -.112, 1.732), x(.080), (0, .008, .005), {"head": 1}), ((0, -.148, 1.722), x(.070), (0, .008, .004), {"head": 1}), ((0, -.172, 1.712), x(.042), (0, .006, .003), {"head": 1})], 14)
+
+
+def build_submachine_gun(b):
+    """Lies like the rifle, but is a hand shorter: a tube with a wooden stock and a magazine."""
+    W = {"weapon": 1}
+    o = V(BONES["weapon"][1])
+    r = lambda along, up, half_x, half_y: ((o.x, o.y + up, o.z + along), x(half_x), y(half_y), W)
+    b.loft("wood", [r(.08, .035, .018, .056), r(.13, .032, .020, .054), r(.28, .012, .016, .032), r(.36, .004, .016, .025), r(.44, .002, .021, .028), r(.66, .0, .019, .022)], 10)
+    b.loft("metal", [r(.40, -.022, .017, .017), r(.68, -.022, .017, .017)], 10)
+    b.loft("metal", [r(.68, -.022, .020, .020), r(.88, -.022, .020, .020), r(.885, -.022, .010, .010)], 10)
+    b.box("metal", (o.x + .10, o.y - .022, o.z + .60), (.17, .020, .034), W)
+    b.loft("leather", [r(along, sag, .010, .002) for along, sag in ((.12, .080), (.32, .090), (.52, .075), (.72, .030))], 6)
+
+
 def build_rifle(b):
     """A bolt-action rifle lying along the weapon bone: butt at its head, muzzle 1.1 m further."""
     W = {"weapon": 1}

@@ -20,6 +20,8 @@ const INTERACTABLE_LAYER := 4
 @export var hum: AudioStream
 ## How far the noise carries, in metres. Zero is silent.
 @export var noise := 0.0
+## How long it takes. A new order ends the work without a result.
+@export var seconds := 3.0
 
 var done := false:
 	set(value):
@@ -44,6 +46,13 @@ func prompt(_operative: Operative) -> String:
 
 
 func interact(operative: Operative) -> void:
+	operative.work_on(global_position, seconds, _finish.bind(operative))
+
+
+func _finish(operative: Operative) -> void:
+	# A colleague may have been quicker.
+	if done:
+		return
 	done = true
 	operative.notice.emit(result)
 	Sound.play(self, sound, 25.0 + noise)
