@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://inventory/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/cutters.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wire_cutters.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Wire cutters"
+description = "Click a wire fence to cut a hole in it."
+icon = ExtResource("icon")
+model = ExtResource("model")

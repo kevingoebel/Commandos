@@ -17,7 +17,14 @@ extends Resource
 @export var enjoyed_for := 0.0
 ## Whoever enjoys it falls asleep.
 @export var sedates := false
+## Nobody can wake whoever fell asleep from it.
+@export var sleeps_on := false
+## How far it can be heard once it has been thrown, a while later. Zero: it makes no noise.
+@export var rings := 0.0
+## Mixing the two turns them into another item, such as pills and wine.
+@export var goes_into: ItemData
+@export var makes: ItemData
 
 
 func can_be_used() -> bool:
-	return heals > 0.0 or enjoyed_for > 0.0
+	return heals > 0.0 or enjoyed_for > 0.0 or rings > 0.0 or goes_into != null

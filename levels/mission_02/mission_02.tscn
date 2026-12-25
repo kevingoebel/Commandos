@@ -125,6 +125,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/horn.ogg" id="horn"]
 [ext_resource type="PackedScene" path="res://levels/components/item_container.tscn" id="item_container"]
 [ext_resource type="Resource" path="res://inventory/items/pen_key.tres" id="pen_key"]
+[ext_resource type="Resource" path="res://inventory/items/lock_picks.tres" id="lock_picks"]
+[ext_resource type="Resource" path="res://inventory/items/wire_cutters.tres" id="wire_cutters"]
+[ext_resource type="PackedScene" path="res://levels/components/wire_fence.tscn" id="cut_fence"]
 
 [sub_resource type="PlaneMesh" id="sea"]
 material = ExtResource("sea")
@@ -234,8 +237,9 @@ position = Vector3(1.4, 0, 18.3)
 [node name="YardWall15" parent="Navigation" instance=ExtResource("e11")]
 position = Vector3(11.3, 0, 18.3)
 
-[node name="YardWall16" parent="Navigation" instance=ExtResource("e11")]
+[node name="YardFence" parent="Navigation" instance=ExtResource("cut_fence")]
 position = Vector3(15.3, 0, 18.3)
+save_id = &"harbour_fence"
 
 [node name="GatePost" parent="Navigation" instance=ExtResource("e12")]
 position = Vector3(-13.2, 0, 1)
@@ -823,7 +827,7 @@ save_id = &"harbour_chest"
 display_name = "chest"
 
 [node name="Inventory" parent="Navigation/SupplyChest" index="1"]
-items = Array[ExtResource("item_data")]([ExtResource("wine"), ExtResource("wine"), ExtResource("food_tin")])
+items = Array[ExtResource("item_data")]([ExtResource("wine"), ExtResource("wine"), ExtResource("food_tin"), ExtResource("lock_picks")])
 
 [node name="PenEntry" type="Node3D" parent="."]
 position = Vector3(16.5, 0, -38)
@@ -4009,7 +4013,7 @@ script = ExtResource("e78")
 wait_seconds = 3
 
 [node name="WoodsGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e76")]
-carries = Array[ExtResource("item_data")]([ExtResource("food_tin")])
+carries = Array[ExtResource("item_data")]([ExtResource("food_tin"), ExtResource("wire_cutters")])
 position = Vector3(-16.4, 0, 8.6)
 rotation_degrees = Vector3(0, -90, 0)
 save_id = &"harbour_woods"

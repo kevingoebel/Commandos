@@ -3,6 +3,9 @@ extends Interactable
 ## A single item lying in the level.
 
 const TAKE: AudioStream = preload("res://assets/audio/pickup.ogg")
+const RINGING: AudioStream = preload("res://assets/audio/alarm_clock.ogg")
+## Time to get away before it rings.
+const RINGING_DELAY := 8.0
 ## Goals of a mission take a moment, so guards who look on are not fooled by a uniform.
 const GOAL_SECONDS := 1.5
 const FLYING_SECONDS := 0.5
@@ -51,6 +54,16 @@ func fly_from(hand: Vector3) -> void:
 		Sound.play(self, TAKE, 20.0)
 		if item.enjoyed_for > 0.0:
 			add_to_group(LURES))
+	# Taking it back in time stops it.
+	# shortcut: a clock that is still waiting stays silent after loading; save the time if players notice.
+	if item.rings > 0.0:
+		flight.tween_interval(RINGING_DELAY)
+		flight.tween_callback(_ring)
+
+
+func _ring() -> void:
+	Sound.play(self, RINGING, 25.0 + item.rings)
+	Events.noise_made.emit(global_position + Vector3.UP * 0.2, item.rings)
 
 
 func prompt(_operative: Operative) -> String:

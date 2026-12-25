@@ -106,7 +106,7 @@ func test_swimming_rules() -> void:
 	# Picks up something on the far bank straight from the water.
 	_operative.order_interact(_main.get_node("World/Level/Navigation/RadioCodes") as Interactable, true)
 	await _until_arrived()
-	assert(_operative.inventory.items.size() == 1)
+	assert(_operative.inventory.items.size() == _operative.data.items.size() + 1)
 	_assert_on_ground()
 
 

@@ -3,11 +3,14 @@
 [ext_resource type="Script" path="res://actors/operatives/character_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://abilities/disguise/disguise.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://abilities/distract/distract.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://abilities/swim/swim.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://abilities/carry_bodies/carry_bodies.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/spy.glb" id="9"]
 [ext_resource type="Texture2D" path="res://assets/ui/portrait_spy.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/disguise.svg" id="11"]
 [ext_resource type="Script" path="res://inventory/item_data.gd" id="12"]
 [ext_resource type="Resource" path="res://inventory/items/cigarettes.tres" id="13"]
+[ext_resource type="Resource" path="res://inventory/items/sleeping_pills.tres" id="14"]
 
 [resource]
 script = ExtResource("1")
@@ -18,5 +21,5 @@ portrait = ExtResource("10")
 emblem = ExtResource("11")
 run_speed = 4.5
 walk_noise = 1.0
-abilities = Array[PackedScene]([ExtResource("2"), ExtResource("3")])
-items = Array[ExtResource("12")]([ExtResource("13")])
+abilities = Array[PackedScene]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
+items = Array[ExtResource("12")]([ExtResource("13"), ExtResource("14")])

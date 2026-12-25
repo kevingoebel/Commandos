@@ -34,6 +34,7 @@ func update(delta: float) -> void:
 	if _enjoyed < _item.enjoyed_for:
 		return
 	if _item.sedates:
+		enemy.drugged = _item.sleeps_on
 		enemy.health.fall_asleep()
 	else:
 		enemy.states.change_to(enemy.return_state)

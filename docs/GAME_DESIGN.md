@@ -27,7 +27,7 @@ Every action also has a button on the screen, which shows its key.
 | Tab | Mark everything usable and all guards |
 | C | Crouch or stand |
 | 1 to 6 | Select an operative |
-| I | Open or close the backpack. Click an item to use or throw it |
+| I | Open or close the backpack. Click an item to use, mix or throw it |
 | T | Whistle (Green Beret) |
 | G | Put down the body being carried |
 | Esc | Pause menu |
@@ -46,9 +46,11 @@ The game will have six operatives. Several can be in a level at once, and unsele
 
 Everyone can walk, run, crouch, look through openings, use objects and items, throw lures, tie up and search guards, swap items, climb ladders and climb through windows.
 
-**Green Beret (first operative):** climbing walls, swimming, whistling to distract guards, melee combat, stealth takedowns, and carrying and hiding bodies.
+All operatives can also swim, and carry and hide bodies. People to rescue cannot.
 
-**Spy (second operative, proposal):** disguise and distraction. Treads softly, but cannot fight, carry bodies, climb walls or swim. Starts with a packet of cigarettes.
+**Green Beret (first operative):** climbing walls, whistling to distract guards, melee combat and stealth takedowns. Starts with an alarm clock.
+
+**Spy (second operative, proposal):** disguise and distraction. Treads softly, but cannot fight or climb walls. Starts with a packet of cigarettes and sleeping pills.
 
 - **Disguise:** the Spy takes the uniform of a guard who is dead or unconscious, so someone else must deal with that guard first. Each guard has one uniform.
 - A uniform fools guards while the Spy stands or walks. Crouching, running and climbing give the Spy away.
@@ -66,7 +68,7 @@ The other four are still to be designed.
 
 - Pointing at an object shows what a click will do, such as "Open door".
 - The operative walks to the object and uses it once within reach. Walls block reaching.
-- Doors open when an operative walks through them. A locked door needs its key, and stays unlocked afterwards. Weak locks, such as that of a bamboo cage, can be broken without the key, which is loud.
+- Doors open when an operative walks through them. A locked door needs its key or lock picks, and stays unlocked afterwards. Picking a lock takes 6 seconds and is silent. Weak locks, such as that of a bamboo cage, can be broken without the key, which is loud.
 - Sabotage and breaking a lock take 3 seconds on the knees, and picking up the goal of a mission 1.5 seconds. Kneeling is as hard to see as crouching. A new order ends the work, and nothing has happened then.
 - Searching a container shows its items next to the operative's own. Clicking an item moves it across. Moving away ends the search.
 - Each operative has a limited number of inventory slots. The Green Beret has eight.
@@ -90,6 +92,11 @@ Looking is never noticed, and the game goes on meanwhile.
 |---|---|
 | Cigarettes | Thrown. A guard who sees them fetches them and smokes for 14 seconds, half as watchful as usual. They can be taken back from his pockets |
 | Wine | Thrown. A guard who sees it drinks it and falls asleep, like an unconscious guard |
+| Sleeping pills | Mixed into a bottle of wine in the same backpack, once |
+| Drugged wine | Like wine, but the guard never wakes up. He can be carried and undressed without being tied |
+| Alarm clock | Thrown. Rings after 8 seconds, and guards within 14 m come to look. Taking it back in time stops it, and it can be used again |
+| Lock picks | Open any locked door, again and again |
+| Wire cutters | Cut a hole in a wire fence in 4 seconds, again and again |
 | First-aid kit | Heals all wounds |
 | Tinned food | Gives back 40 health |
 | Keys and papers | Open locks, or are the goal of a mission |
@@ -106,7 +113,8 @@ Looking is never noticed, and the game goes on meanwhile.
 | Windows with a frame | Everyone |
 | Ladders | Everyone |
 | Climbable walls, such as ivy | Operatives who can climb walls |
-| Water | Operatives who can swim, on the surface only |
+| Water | Operatives, on the surface only |
+| Holes cut in a wire fence | Operatives. Guards never use them, but everyone sees through the fence |
 
 - Clicking a ladder, window or climbable wall always uses it, starting from the end that is the shortest walk away.
 - An ordinary move order prefers doors and stairs, however long the walk. It uses another route only when there is no other way. The player therefore decides when to take a risk.
@@ -199,7 +207,7 @@ Occupied France, May 1943, in the evening sun. A radio station in a farmhouse re
 | Cut the antenna cable | Farmhouse roof, by ladder, climbing or hatch | Exposed climb. Silent |
 | Wreck the generator | Barn, by door or window | Loud: nearby guards come to look |
 
-The codes are in the locked storeroom. The key is upstairs, but the storeroom also has windows.
+The codes are in the locked storeroom. The key is upstairs, but the storeroom also has windows, and the guard in the south carries lock picks.
 
 ### Mission 2: Operation Stormlantern (proposal)
 
@@ -217,8 +225,9 @@ Norway, October 1943, under a grey sky. Submarines leave a small harbour under t
 |---|---|
 | South gate or west gate, on foot or in uniform | Everyone |
 | Ivy on the command bunker, up to its terrace | Green Beret |
-| From the beach in the south-east through the sea, then up a ladder at the quay, in the pen or at the pier | Green Beret |
-| Back door of the pen, on the side of the woods. It is locked, and the officer of the patrol has the key | Everyone |
+| From the beach in the south-east through the sea, then up a ladder at the quay, in the pen or at the pier | Everyone |
+| Wire fence between the beach and the coastal gun. The guard in the woods has wire cutters | Everyone |
+| Back door of the pen, on the side of the woods. It is locked, and the officer of the patrol has the key. Lock picks open it too | Everyone |
 
 | Way to silence the guns | Where | Drawback |
 |---|---|---|
@@ -229,7 +238,7 @@ Norway, October 1943, under a grey sky. Submarines leave a small harbour under t
 | Help on the way | Where |
 |---|---|
 | The horn of a truck calls the guards of the north yard and the inner gate, and the patrol when it is near. Whoever sounds it should wear a uniform, or be quick | Between the trucks |
-| Two bottles of wine, for instance for the guard of the north yard | Chest in the round bunker |
+| Two bottles of wine, for instance for the guard of the north yard, and lock picks | Chest in the round bunker |
 
 ### Mission 3: Operation Glass Orchid (proposal)
 
@@ -249,9 +258,10 @@ Burma, February 1944. A Japanese river camp controls the only crossing for miles
 | Communications | Tap the radio | An operator sits in front of it |
 | | Tap the telephone line behind the shack | In view of the north tower |
 | Patrol boat | Wreck the engine, from the jetty | Some noise |
-| | Jam the propeller, from the water | Green Beret only |
+| | Jam the propeller, from the water | In the open river |
 | | Water down the fuel, beside the gate | In the middle of the camp |
 | Informant | Unlock the cage with the key from the hut on stilts | An officer stands at the door of the hut. A ladder leads up behind his back |
+| | Pick the lock. The guard in the west has lock picks | Takes 6 seconds |
 | | Break the lock | Loud |
 
 The informant cannot fight or swim. The strip of undergrowth between the fence and the river leads from the gate to the bridge.
@@ -282,7 +292,6 @@ The pause menu lists the controls. The volume is set in the briefing and the pau
 
 - Is the Spy right as the second operative?
 - Who are the other four operatives? A proposal: a diver, an explosives expert, a sniper and a driver.
-- Should everyone be able to swim and to carry bodies, as in Commandos 2? For now both are skills of the Green Beret.
 - Are the three proposed missions right?
 - Should a mission fail when the person to rescue dies? For now it does.
 - What is the final title? "Commandos" is an existing game series, so a public release needs a different name.

@@ -47,7 +47,8 @@ func interact(operative: Operative) -> void:
 
 
 func _can_be_tied() -> bool:
-	return enemy.health.condition == Health.Condition.UNCONSCIOUS and not enemy.tied
+	return enemy.health.condition == Health.Condition.UNCONSCIOUS \
+			and not enemy.tied and not enemy.drugged
 
 
 func _handle_body(operative: Operative) -> void:

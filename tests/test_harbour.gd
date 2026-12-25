@@ -71,6 +71,52 @@ func test_the_officer_has_the_key_to_the_back_door() -> void:
 	assert(not door.locked)
 
 
+func test_lock_picks_open_the_back_door() -> void:
+	await _start(true)
+	var door: Door = _level.get_node("Navigation/SubmarinePen/GroundFloor/NorthDoor")
+	_spy.inventory.add(Door.LOCK_PICKS)
+	_spy.order_interact(door)
+	_spy.global_position = door.to_global(Vector3(0, 0, -1))
+	await _wait(200)
+	assert(door.locked, "It takes a while")
+	await _wait(300)
+	assert(not door.locked and door.is_open)
+
+
+func test_wire_cutters_open_the_fence() -> void:
+	await _start(true)
+	var fence: WireFence = _level.get_node("Navigation/YardFence")
+	var outside := fence.to_global(fence.near_end)
+	_spy.global_position = outside
+	await _wait(5)
+	fence.interact(_spy)
+	await _wait(300)
+	assert(not fence.cut, "Not with bare hands")
+	_spy.inventory.add(WireFence.WIRE_CUTTERS)
+	fence.interact(_spy)
+	await _wait(300)
+	assert(fence.cut)
+	fence.interact(_spy)
+	await _wait(200)
+	assert(_spy.global_position.distance_to(fence.to_global(fence.far_end)) < 0.5)
+	assert(fence.save_state()["cut"])
+
+
+func test_the_spy_swims_and_carries() -> void:
+	await _start()
+	_spy.global_position = Vector3(24, -1.6, 20)
+	await _wait(5)
+	assert(_spy.states.current == _spy.swim_state)
+	var guard: Enemy = _level.get_node("Enemies/WoodsGuard")
+	guard.health.kill()
+	guard.lose_uniform()
+	_spy.global_position = guard.global_position + Vector3(1, 0, 0)
+	await _wait(5)
+	(_spy.get_ability(&"disguise") as Disguise).put_on(_spy, guard.data)
+	guard.interaction.interact(_spy)
+	assert(_spy.carrying == guard)
+
+
 func test_the_dead_stay_at_the_surface() -> void:
 	await _start(true)
 	_operative.global_position = Vector3(24, -1.6, 20)

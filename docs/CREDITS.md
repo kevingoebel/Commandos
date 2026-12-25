@@ -52,4 +52,4 @@ Barlow Condensed in `assets/fonts/`, by The Barlow Project Authors, under the [S
 
 ## Made for this project
 
-All other models, the equipment of the people, icons and interface graphics, the pictures of leaves, nets, wire and camouflage in `assets/textures/` without one of the endings above, the sound of the sea (`sea_loop.ogg`), both whistles, the truck's horn, the breaking lock, the generator's hum and the Morse code. The scripts for the models are in `art_source/`.
+All other models, the equipment of the people, icons and interface graphics, the pictures of leaves, nets, wire and camouflage in `assets/textures/` without one of the endings above, the sound of the sea (`sea_loop.ogg`), both whistles, the truck's horn, the alarm clock, the breaking lock, the generator's hum and the Morse code. The scripts for the models are in `art_source/`.

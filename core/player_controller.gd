@@ -116,10 +116,12 @@ func cancel_target() -> void:
 	target_text = ""
 
 
-## Remedies work at once, and things guards like can be thrown.
+## Remedies and mixing work at once. Other things are thrown at the next click.
 func use_item(item: ItemData) -> void:
 	if item.heals:
 		selected.use_remedy(item)
+	elif item.goes_into:
+		selected.mix(item)
 	else:
 		choose_target("Throw %s" % item.display_name.to_lower(), func(at: Vector2) -> void:
 			var hit := _pick(at)

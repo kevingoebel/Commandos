@@ -91,7 +91,7 @@ func test_reloading_the_level_restores_items() -> void:
 	await _load_main()
 	chest = _house.get_node("UpperFloor/BedroomChest")
 	assert(chest.inventory.has(KEY))
-	assert(_operative.inventory.items.is_empty())
+	assert(not _operative.inventory.has(KEY))
 
 
 func test_storeys_open_around_the_selected_operative() -> void:

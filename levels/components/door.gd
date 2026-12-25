@@ -8,11 +8,15 @@ extends Interactable
 const OPEN_ANGLE := deg_to_rad(100.0)
 const SWING_SECONDS := 0.3
 const BREAKING_SECONDS := 3.0
+const PICKING_SECONDS := 6.0
 const OPEN: AudioStream = preload("res://assets/audio/door_open.ogg")
 const CLOSE: AudioStream = preload("res://assets/audio/door_close.ogg")
 const LOCKED: AudioStream = preload("res://assets/audio/door_locked.ogg")
 const UNLOCK: AudioStream = preload("res://assets/audio/door_unlock.ogg")
 const BREAK: AudioStream = preload("res://assets/audio/break_wood.ogg")
+
+## Whoever carries these can open any lock without a sound.
+const LOCK_PICKS: ItemData = preload("res://inventory/items/lock_picks.tres")
 
 @export var locked := false
 ## Item that unlocks the door. Without one, a locked door stays locked.
@@ -37,8 +41,13 @@ func _ready() -> void:
 
 
 func prompt(operative: Operative) -> String:
+	if locked and not _has_key(operative):
+		if operative.inventory.has(LOCK_PICKS):
+			return "Pick the lock"
+		if breaking_noise:
+			return "Break the lock (loud)"
 	if locked:
-		return "Break the lock (loud)" if breaking_noise and not _has_key(operative) else "Unlock door"
+		return "Unlock door"
 	return "Close door" if is_open else "Open door"
 
 
@@ -47,6 +56,9 @@ func interact(operative: Operative) -> void:
 		if _has_key(operative):
 			Sound.play(self, UNLOCK, 15.0)
 			operative.notice.emit("Unlocked with the %s." % key.display_name.to_lower())
+		elif operative.inventory.has(LOCK_PICKS):
+			operative.work_on(global_position, PICKING_SECONDS, _pick_lock)
+			return
 		elif breaking_noise:
 			operative.work_on(global_position, BREAKING_SECONDS, _break_lock.bind(operative))
 			return
@@ -63,6 +75,13 @@ func _break_lock(operative: Operative) -> void:
 	if locked:
 		Sound.play(self, BREAK, 25.0 + breaking_noise)
 		operative.make_noise(breaking_noise)
+		_unlock()
+		set_open(true)
+
+
+func _pick_lock() -> void:
+	if locked:
+		Sound.play(self, UNLOCK, 15.0)
 		_unlock()
 		set_open(true)
 

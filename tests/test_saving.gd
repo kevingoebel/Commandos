@@ -19,7 +19,7 @@ func test_the_level_comes_back() -> void:
 	_operative.health.take_damage(30.0, Vector3.ZERO)
 	await _wait(5)
 	var items := _operative.inventory.items.duplicate()
-	assert(items.size() == 2)
+	assert(items.size() == _operative.data.items.size() + 2)
 
 	await _save_and_load()
 	assert((_node("Navigation/House/GroundFloor/FrontDoor") as Door).is_open)

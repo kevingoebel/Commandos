@@ -145,6 +145,16 @@ func use_remedy(item: ItemData) -> void:
 		Sound.play(self, RUSTLE, 15.0)
 
 
+## Puts something from the backpack into something else in there.
+func mix(item: ItemData) -> void:
+	if not inventory.has(item.goes_into):
+		notice.emit("I need %s for that." % item.goes_into.display_name.to_lower())
+	elif inventory.remove(item) and inventory.remove(item.goes_into):
+		inventory.add(item.makes)
+		Sound.play(self, RUSTLE, 15.0)
+		notice.emit("Now I have %s." % item.makes.display_name.to_lower())
+
+
 ## Throws something from the backpack. It lies there until someone takes it.
 func throw(item: ItemData, place: Vector3) -> void:
 	var hand := head_position()

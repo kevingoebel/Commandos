@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/characters/green_beret.glb" id="9"]
 [ext_resource type="Texture2D" path="res://assets/ui/portrait_green_beret.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/takedown.svg" id="11"]
+[ext_resource type="Script" path="res://inventory/item_data.gd" id="12"]
+[ext_resource type="Resource" path="res://inventory/items/alarm_clock.tres" id="13"]
 
 [resource]
 script = ExtResource("1")
@@ -19,3 +21,4 @@ model = ExtResource("9")
 portrait = ExtResource("10")
 emblem = ExtResource("11")
 abilities = Array[PackedScene]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+items = Array[ExtResource("12")]([ExtResource("13")])

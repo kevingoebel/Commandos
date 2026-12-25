@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://inventory/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/clock.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/props/alarm_clock.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Alarm clock"
+description = "Click to throw it. It rings 8 seconds later, and guards who hear it come to look. You can take it back."
+icon = ExtResource("icon")
+model = ExtResource("model")
+rings = 14.0

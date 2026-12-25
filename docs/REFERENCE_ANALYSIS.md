@@ -30,13 +30,13 @@ The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.c
 | Mechanic | In Commandos 2 | Here | Status |
 |---|---|---|---|
 | Staying low | Crawling: unseen in the far part of a view, and nearly silent | Crouching does this | Yes |
-| Swimming | Everyone | Operatives with the skill | Partly |
+| Swimming | Everyone | All operatives, but not people to rescue | Yes |
 | Diving | Everyone, with limited air. The diver stays down | | Phase 15 |
 | Climbing walls | One specialist | Operatives with the skill | Yes |
 | Poles and wires | Three specialists, with limited stamina | | Phase 15 |
 | Jumping out of windows | One specialist, with injuries | Everyone climbs through, slowly | Open |
 | Keeping close to walls | Not seen in the far part of a view | | Open |
-| Locked doors | Keys, lock picks, explosives or brute force | Keys, and brute force on weak locks | Partly |
+| Locked doors | Keys, lock picks, explosives or brute force | Keys, lock picks, and brute force on weak locks | Partly |
 | Fences | Cut with wire cutters, some under current | | Phase 15 |
 
 ## Dealing with guards
@@ -45,10 +45,10 @@ The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.c
 |---|---|---|---|
 | Knocking out and tying up | Tied guards stay down until another guard frees them | The same | Yes |
 | Searching bodies | Weapons, ammunition, uniforms and keys | Items. The uniform is taken with a click | Yes |
-| Carrying and hiding bodies | Everyone can carry | Operatives with the skill | Partly |
+| Carrying and hiding bodies | Everyone can carry | All operatives, but not people to rescue | Yes |
 | Cigarettes | A guard who sees the packet fetches it and smokes | The same | Yes |
-| Wine | Makes a guard sleep for a while, or for good with sleeping pills | Makes him sleep. No pills | Partly |
-| Noises | Whistle, noise maker, trained animals | Whistle | Partly |
+| Wine | Makes a guard sleep for a while, or for good with sleeping pills | The same | Yes |
+| Noises | Whistle, noise maker, trained animals | Whistle, alarm clock, truck horn | Partly |
 | Disguise | Uniforms of three ranks. Higher ranks fool more guards | Two ranks: officers know their soldiers, and only an officer's uniform fools them | Yes |
 | Giving orders to guards | The spy tells them where to look or go | The Spy holds a guard's attention | Partly |
 | Guns, grenades, traps, poison, sniper rifle | Many, with limited ammunition | Knife and fists | Phase 15 |
@@ -72,6 +72,6 @@ The main source is the [official PC manual](https://cdn.cloudflare.steamstatic.c
 | Backpack | Limited space | Limited to eight items | Yes |
 | Swapping items between operatives | Yes | Yes | Yes |
 | First-aid kits and food | Give back health | The same | Yes |
-| Leaving things on the ground | Yes | By throwing cigarettes and wine | Partly |
-| Combining items | Such as pills and wine | | Open |
+| Leaving things on the ground | Yes | By throwing cigarettes, wine and the alarm clock | Partly |
+| Combining items | Such as pills and wine | Pills and wine | Partly |
 | Switches, vehicles, boats, explosives | Yes | Sabotage points only | Phase 15 |

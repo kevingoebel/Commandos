@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://inventory/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/bottle.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wine_bottle.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Drugged wine"
+description = "Click to throw it. A guard who sees it will drink it on the spot, and nobody can wake him any more."
+icon = ExtResource("icon")
+model = ExtResource("model")
+enjoyed_for = 7.0
+sedates = true
+sleeps_on = true

@@ -103,6 +103,7 @@
 [ext_resource type="Texture2D" path="res://levels/mission_01/height.png" id="height"]
 [ext_resource type="Script" path="res://levels/components/scatter.gd" id="scatter"]
 [ext_resource type="Resource" path="res://actors/enemies/officer/officer.tres" id="officer"]
+[ext_resource type="Resource" path="res://inventory/items/lock_picks.tres" id="lock_picks"]
 
 [node name="Mission01" type="Node3D"]
 
@@ -1735,7 +1736,7 @@ rotation_degrees = Vector3(0, -90, 0)
 route = NodePath("../../Routes/Yard")
 
 [node name="SouthGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("3")]
-carries = Array[ExtResource("13")]([ExtResource("food_tin")])
+carries = Array[ExtResource("13")]([ExtResource("food_tin"), ExtResource("lock_picks")])
 save_id = &"guard_south"
 position = Vector3(10, 0, 18.5)
 rotation_degrees = Vector3(0, -90, 0)

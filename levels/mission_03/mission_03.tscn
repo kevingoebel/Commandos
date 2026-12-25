@@ -103,6 +103,7 @@
 [ext_resource type="Script" path="res://levels/components/scatter.gd" id="scatter"]
 [ext_resource type="Material" path="res://assets/materials/blades_jungle.tres" id="blades_jungle"]
 [ext_resource type="Resource" path="res://actors/enemies/camp_officer/camp_officer.tres" id="camp_officer"]
+[ext_resource type="Resource" path="res://inventory/items/lock_picks.tres" id="lock_picks"]
 
 [sub_resource type="PlaneMesh" id="river"]
 material = ExtResource("river")
@@ -4790,7 +4791,7 @@ script = ExtResource("e79")
 wait_seconds = 3
 
 [node name="WestGuard" parent="Enemies" node_paths=PackedStringArray("route") instance=ExtResource("e80")]
-carries = Array[ExtResource("e82")]([ExtResource("food_tin")])
+carries = Array[ExtResource("e82")]([ExtResource("food_tin"), ExtResource("lock_picks")])
 position = Vector3(-37, 0, -5)
 rotation_degrees = Vector3(0, -100, 0)
 save_id = &"camp_west"

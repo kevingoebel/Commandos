@@ -7,6 +7,9 @@ const CIGARETTES: ItemData = preload("res://inventory/items/cigarettes.tres")
 const WINE: ItemData = preload("res://inventory/items/wine.tres")
 const KIT: ItemData = preload("res://inventory/items/first_aid_kit.tres")
 const TIN: ItemData = preload("res://inventory/items/food_tin.tres")
+const CLOCK: ItemData = preload("res://inventory/items/alarm_clock.tres")
+const PILLS: ItemData = preload("res://inventory/items/sleeping_pills.tres")
+const DRUGGED_WINE: ItemData = preload("res://inventory/items/drugged_wine.tres")
 
 
 func test_cigarettes_lure_a_guard_away() -> void:
@@ -33,6 +36,55 @@ func test_wine_puts_a_guard_to_sleep() -> void:
 	await _until_state("Down", 900)
 	assert(_guard.health.condition == Health.Condition.UNCONSCIOUS)
 	assert(not _guard.inventory.has(WINE), "Drunk")
+
+
+func test_pills_go_into_wine() -> void:
+	await _start(FAR_AWAY)
+	_operative.inventory.add(PILLS)
+	_operative.mix(PILLS)
+	assert(_operative.inventory.has(PILLS), "Nothing to put them into")
+	_operative.inventory.add(WINE)
+	_operative.mix(PILLS)
+	assert(_operative.inventory.has(DRUGGED_WINE))
+	assert(not _operative.inventory.has(PILLS) and not _operative.inventory.has(WINE))
+
+
+func test_nobody_wakes_from_drugged_wine() -> void:
+	await _start(FAR_AWAY)
+	Pickup.drop(_level, DRUGGED_WINE, POST + Vector3(4, 0, 0))
+	await _until_state("Down", 900)
+	assert(_guard.health.condition == Health.Condition.UNCONSCIOUS)
+	assert(_guard.interaction.prompt(_operative) == "Pick up body", "No need to tie him up")
+	_guard.discovered = true
+	_guard.down_state.wakes_in = 0.5
+	await _wait(120)
+	assert(_state() == "Down")
+	assert(_guard.save_state()["drugged"])
+
+
+func test_an_alarm_clock_rings_later() -> void:
+	await _start(BEHIND)
+	var place := POST + Vector3(-1, 0, -6)
+	_operative.throw(CLOCK, place)
+	assert(not _operative.inventory.has(CLOCK))
+	_operative.global_position = FAR_AWAY
+	_operative.order_move(FAR_AWAY)
+	await _wait(400)
+	assert(_state() == "Idle", "Too early")
+	await _until_state("Investigate", 400)
+	await _wait(300)
+	assert(_guard.global_position.distance_to(place) < 2.5)
+
+
+func test_taking_the_clock_back_stops_it() -> void:
+	await _start(BEHIND)
+	_operative.throw(CLOCK, BEHIND + Vector3(-1, 0, 0))
+	assert(not _operative.inventory.has(CLOCK))
+	await _wait(60)
+	(get_tree().get_first_node_in_group(Pickup.DROPPED) as Pickup).interact(_operative)
+	assert(_operative.inventory.has(CLOCK))
+	await _wait(600)
+	assert(_state() == "Idle")
 
 
 func test_some_guards_stay_at_their_post() -> void:

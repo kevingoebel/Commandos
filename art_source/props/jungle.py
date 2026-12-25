@@ -581,16 +581,27 @@ def log_seat():
     return b
 
 
-def wire_fence():
-    """Four metres of chain-link between wooden posts, 2.2 m high."""
+def wire_fence(cut=False):
+    """Four metres of chain-link between wooden posts, 2.2 m high. Cut: with a hole to crawl through."""
     b = Prop(274)
     for x in (-2, 2):
         b.tube("wood_dark", [(x, 0, -.4), (x, 0, 2.35)], [.075, .065], 7)
     rows = [[(4 * (i / 8 - .5), .035 * math.sin(i * 1.7 + j), 2.15 * j / 3 + .02) for i in range(9)] for j in range(4)]
-    b.grid("chain_link", rows)
-    b.grid("chain_link", rows, flip=True)
+    parts = [rows]
+    if cut:
+        # The mesh is folded back on both sides of the hole.
+        parts = [[row[:4] for row in rows], [row[5:] for row in rows], [row[3:6] for row in rows[2:]]]
+        for s in (-1, 1):
+            parts.append([[(s * .5, .02, z), (s * .62, -.22, z + .02), (s * .84, -.38, z - .05)] for z in (.03, .72, 1.38)])
+    for part in parts:
+        b.grid("chain_link", part)
+        b.grid("chain_link", part, flip=True)
     for z in (.05, 1.1, 2.16):
-        b.tube("wire", [(-2, 0, z), (0, .02, z - .03), (2, 0, z)], .010, 4, False)
+        if cut and z < 2:
+            for s in (-1, 1):
+                b.tube("wire", [(s * 2, 0, z), (s * .55, .02, z - .02), (s * .72, -.24, z + .05), (s * .95, -.30, z - .03)], .010, 4, False)
+        else:
+            b.tube("wire", [(-2, 0, z), (0, .02, z - .03), (2, 0, z)], .010, 4, False)
     return b
 
 
@@ -701,10 +712,10 @@ def pattern_pictures():
 
 
 PROPS = {"bamboo_fence": bamboo_fence, "bamboo_gate": bamboo_gate, "bamboo_cage": bamboo_cage, "cage_door": cage_door, "stilt_hut": stilt_hut, "tin_shed": tin_shed, "radio_shack": radio_shack, "junction_box": junction_box,
-         "rope_bridge": rope_bridge, "river_boat": river_boat, "fuel_drums": fuel_drums, "machine_gun": machine_gun, "campfire": campfire, "log_seat": log_seat, "wire_fence": wire_fence, "tank": tank}
+         "rope_bridge": rope_bridge, "river_boat": river_boat, "fuel_drums": fuel_drums, "machine_gun": machine_gun, "campfire": campfire, "log_seat": log_seat, "wire_fence": wire_fence, "wire_fence_cut": lambda: wire_fence(True), "tank": tank}
 
 # As in harbour.py: (width, depth, height, x, y, z, angle).
 SOLID = {"bamboo_fence": [(4, .24, 2.2, 0, 0, 0, 0)], "bamboo_gate": [(1.95, .14, 2.1, .95, 0, 0, 0)],
          "bamboo_cage": [(.14, 2.5, 2.0, -1.3, 0, 0, 0), (.14, 2.5, 2.0, 1.3, 0, 0, 0), (2.7, .14, 2.0, 0, 1.2, 0, 0), (.75, .14, 2.0, -.95, -1.2, 0, 0), (.75, .14, 2.0, .95, -1.2, 0, 0)],
          "river_boat": [(2.6, 7.4, .9, 0, .3, 0, 0)], "machine_gun": [(.9, .9, .9, 0, 0, 0, 0)], "campfire": [(1.3, 1.3, .4, 0, 0, 0, 0)], "log_seat": [(1.1, .4, .4, 0, 0, 0, 0)],
-         "wire_fence": [(4, .12, .3, 0, 0, 0, 0)], "tank": [(2.1, 4.2, 1.5, 0, 0, 0, 0), (1.2, 1.3, .8, -.1, 0, 1.5, 0)]}
+         "wire_fence": [(4, .12, .3, 0, 0, 0, 0)], "wire_fence_cut": [(4, .12, .3, 0, 0, 0, 0)], "tank": [(2.1, 4.2, 1.5, 0, 0, 0, 0), (1.2, 1.3, .8, -.1, 0, 1.5, 0)]}

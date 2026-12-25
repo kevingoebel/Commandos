@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://inventory/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pills.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sleeping_pills.glb" id="model"]
+[ext_resource type="Resource" path="res://inventory/items/wine.tres" id="wine"]
+[ext_resource type="Resource" path="res://inventory/items/drugged_wine.tres" id="drugged"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Sleeping pills"
+description = "Click to put them into wine from the backpack. Whoever drinks it does not wake up any more."
+icon = ExtResource("icon")
+model = ExtResource("model")
+goes_into = ExtResource("wine")
+makes = ExtResource("drugged")

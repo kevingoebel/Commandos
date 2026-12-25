@@ -34,6 +34,8 @@ var missed := false
 var uniform_taken := false
 ## Tied up, so it stays down until another guard comes.
 var tied := false
+## Asleep for good. Nobody can wake him.
+var drugged := false
 
 var _destination := Vector3.INF
 var _until_step := 0.0
@@ -218,6 +220,7 @@ func save_state() -> Dictionary:
 		"missed": missed,
 		"uniform_taken": uniform_taken,
 		"tied": tied,
+		"drugged": drugged,
 		"items": inventory.save_state(),
 		"found_body": body.save_id if body else &"",
 	}
@@ -234,6 +237,7 @@ func load_state(state: Dictionary, nodes: Dictionary[StringName, Node]) -> void:
 	if state["uniform_taken"]:
 		lose_uniform()
 	tied = state["tied"]
+	drugged = state.get("drugged", false)
 	inventory.load_state(state["items"])
 	alert_state.found_body = nodes.get(state["found_body"])
 	health.restore(state["health"], state["condition"])

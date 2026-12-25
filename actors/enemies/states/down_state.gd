@@ -46,7 +46,7 @@ func update(delta: float) -> void:
 	if enemy.carrier or enemy.hidden_away:
 		return
 	enemy.stand_still(delta)
-	if enemy.health.condition != Health.Condition.UNCONSCIOUS:
+	if enemy.health.condition != Health.Condition.UNCONSCIOUS or enemy.drugged:
 		return
 	if not enemy.tied:
 		wakes_in -= delta

@@ -39,4 +39,49 @@ def food_tin():
     return b
 
 
-PROPS = {"cigarettes": cigarettes, "wine_bottle": wine_bottle, "first_aid": first_aid, "food_tin": food_tin}
+def alarm_clock():
+    """Two bells on a round case, with a handle."""
+    b = Prop(305)
+    b.tube("red", [(0, .06, .20), (0, -.06, .20)], .15, 20)
+    b.tube("paper", [(0, -.06, .20), (0, -.066, .20)], .13, 20)
+    for tip, thick in (((.0, -.072, .29), .008), ((.06, -.072, .17), .010)):
+        b.tube("dark", [(0, -.072, .20), tip], thick, 5)
+    for s in (-1, 1):
+        b.tube("brass", [(s * .10, 0, .335), (s * .115, 0, .365), (s * .13, 0, .39)], [.075, .06, .02], 12)
+        b.tube("iron", [(s * .08, 0, .09), (s * .13, 0, 0)], .014, 6)
+    b.tube("iron", [(-.05, 0, .37), (-.03, 0, .46), (.03, 0, .46), (.05, 0, .37)], .011, 6, False)
+    return b
+
+
+def wire_cutters():
+    b = Prop(306)
+    for s in (-1, 1):
+        b.tube("red", [(s * .13, -.34, .03), (s * .10, -.18, .03), (s * .03, .02, .03)], [.026, .026, .020], 8)
+        b.tube("steel_bare", [(s * .03, .02, .03), (-s * .045, .10, .03), (-s * .012, .24, .03)], [.026, .034, .010], 7)
+    b.tube("iron", [(0, .06, 0), (0, .06, .065)], .030, 10)
+    return b
+
+
+def lock_picks():
+    """A roll of cloth with thin tools."""
+    b = Prop(307)
+    b.box("cream", (0, 0, .012), (.44, .30, .024))
+    b.box("rubber", (0, -.05, .030), (.45, .05, .014))
+    for i in range(5):
+        x = -.16 + .08 * i
+        b.tube("steel_bare", [(x, -.12, .034), (x, .12, .034), (x + .025 * (i % 3 - 1), .16, .036)], [.012, .008, .006], 5)
+    return b
+
+
+def sleeping_pills():
+    b = Prop(308)
+    b.tube("dark_glass", [(0, 0, 0), (0, 0, .20), (0, 0, .23)], [.085, .085, .055], 14)
+    b.tube("paper", [(0, 0, .04), (0, 0, .16)], .088, 14, False)
+    b.tube("white_paint", [(0, 0, .23), (0, 0, .29)], .065, 14)
+    for x, y in ((.16, -.03), (.13, -.13), (.21, -.10)):
+        b.tube("white_paint", [(x, y, 0), (x, y, .022)], .028, 10)
+    return b
+
+
+PROPS = {"cigarettes": cigarettes, "wine_bottle": wine_bottle, "first_aid": first_aid, "food_tin": food_tin,
+         "alarm_clock": alarm_clock, "wire_cutters": wire_cutters, "lock_picks": lock_picks, "sleeping_pills": sleeping_pills}
